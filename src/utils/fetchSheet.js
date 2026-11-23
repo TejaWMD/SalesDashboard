@@ -42,16 +42,100 @@ export const MONTH_ORDER = [
   'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
 ];
 
+const MONTH_NAME_MAP = {
+  JANUARY: 'JAN',
+  FEBRUARY: 'FEB',
+  MARCH: 'MAR',
+  APRIL: 'APR',
+  MAY: 'MAY',
+  JUNE: 'JUN',
+  JULY: 'JUL',
+  AUGUST: 'AUG',
+  SEPTEMBER: 'SEP',
+  SEPT: 'SEP',
+  OCTOBER: 'OCT',
+  OKTOBER: 'OCT',
+  NOVEMBER: 'NOV',
+  DECEMBER: 'DEC',
+  DISEMBER: 'DEC',
+};
+
 /**
- * Normalizes month strings so variations like "JULY" and "SEPT"
- * map to standard 3-letter codes ("JUL", "SEP")
+ * Normalizes month strings so variations like "JULY", "SEPT",
+ * "NOVEMBER", "OKTOBER 2026" map to standard 3-letter codes ("JUL", "SEP", "NOV", "OCT")
  */
 export function normalizeMonth(monthStr) {
   if (!monthStr) return '';
   const clean = String(monthStr).trim().toUpperCase();
-  if (clean === 'JULY') return 'JUL';
-  if (clean === 'SEPT') return 'SEP';
+  if (MONTH_ORDER.includes(clean)) return clean;
+  if (MONTH_NAME_MAP[clean]) return MONTH_NAME_MAP[clean];
+
+  // Handle strings like "NOVEMBER 2026" or "OCT 2026"
+  const firstToken = clean.split(/[\s\-_/]+/)[0];
+  if (MONTH_ORDER.includes(firstToken)) return firstToken;
+  if (MONTH_NAME_MAP[firstToken]) return MONTH_NAME_MAP[firstToken];
+
   return clean;
+}
+
+/**
+ * Returns the 3-letter month code for the given date (e.g. 'NOV', 'DEC').
+ */
+export function getCurrentMonthCode(date = new Date()) {
+  return MONTH_ORDER[date.getMonth()] || 'JAN';
+}
+
+/**
+ * Picks the default Sales month: current calendar month if available,
+ * otherwise the latest available month.
+ */
+export function getDefaultSalesMonth(availableMonths = [], date = new Date()) {
+  const currentCode = getCurrentMonthCode(date);
+  if (!Array.isArray(availableMonths) || availableMonths.length === 0) {
+    return currentCode;
+  }
+  if (availableMonths.includes(currentCode)) {
+    return currentCode;
+  }
+  return availableMonths[availableMonths.length - 1];
+}
+
+/**
+ * Picks the default Collection month entry: current calendar month if configured,
+ * otherwise the latest configured month.
+ */
+export function getDefaultCollectionMonth(collectionMonths = COLLECTION_MONTHS, date = new Date()) {
+  if (!Array.isArray(collectionMonths) || collectionMonths.length === 0) {
+    return null;
+  }
+  const currentCode = getCurrentMonthCode(date);
+  const matched = collectionMonths.find(
+    (m) => normalizeMonth(m.label || m.tab) === currentCode
+  );
+  return matched || collectionMonths[collectionMonths.length - 1];
+}
+
+/**
+ * Picks the default Online tab: current calendar month & year if available
+ * (supporting aliases like OKTOBER/OCTOBER), otherwise the latest available tab.
+ */
+export function getDefaultOnlineTab(tabs = [], date = new Date()) {
+  if (!Array.isArray(tabs) || tabs.length === 0) {
+    return '';
+  }
+  const currentCode = getCurrentMonthCode(date);
+  const currentYear = String(date.getFullYear());
+
+  const exactMatch = tabs.find((tab) => {
+    const upper = String(tab).trim().toUpperCase();
+    return normalizeMonth(upper) === currentCode && upper.includes(currentYear);
+  });
+  if (exactMatch) return exactMatch;
+
+  const monthOnlyMatch = tabs.find(
+    (tab) => normalizeMonth(tab) === currentCode
+  );
+  return monthOnlyMatch || tabs[tabs.length - 1];
 }
 
 /**

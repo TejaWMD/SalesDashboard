@@ -24,6 +24,10 @@ import {
   fetchOnlineData,
   fetchOnlineTabs,
   COLLECTION_MONTHS,
+  getCurrentMonthCode,
+  getDefaultSalesMonth,
+  getDefaultCollectionMonth,
+  getDefaultOnlineTab,
 } from './utils/fetchSheet';
 import { fetchPaymentUpdateData } from './utils/fetchPaymentUpdate';
 import { generateExecutivePdfReport } from './utils/generatePdfReport';
@@ -69,19 +73,20 @@ function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // Sales data states
+  // Sales data states (default to current calendar month)
   const [salesRows, setSalesRows] = useState([]);
-  const [availableMonths, setAvailableMonths] = useState(['OCT']);
-  const [selectedMonth, setSelectedMonth] = useState('OCT');
+  const [availableMonths, setAvailableMonths] = useState(() => [getCurrentMonthCode()]);
+  const [selectedMonth, setSelectedMonth] = useState(() => getCurrentMonthCode());
+  const hasManuallySelectedSalesMonthRef = useRef(false);
 
   // Payment data states
   const [paymentData, setPaymentData] = useState({ rows: [], picList: [], summary: {} });
   const [paymentUpdateData, setPaymentUpdateData] = useState({ rows: [], columns: [], sections: [] });
 
-  // Collection month tabs (configured with GIDs in fetchSheet.js)
+  // Collection month tabs (default to current calendar month, fallback to latest)
   const [selectedCollectionGid, setSelectedCollectionGid] = useState(() => {
-    const novMonth = COLLECTION_MONTHS.find((m) => m.gid === '182735412');
-    return novMonth ? novMonth.gid : (COLLECTION_MONTHS[COLLECTION_MONTHS.length - 1]?.gid || '182735412');
+    const defaultCol = getDefaultCollectionMonth(COLLECTION_MONTHS);
+    return defaultCol ? defaultCol.gid : '';
   });
   const selectedCollectionGidRef = useRef(selectedCollectionGid);
 
@@ -191,10 +196,7 @@ function App() {
           let tab = selectedOnlineTabRef.current;
           if (!tabs.includes(tab)) {
             // Default: current calendar month if it has a tab, otherwise the latest tab
-            const monthNames = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DECEMBER'];
-            const nowDate = new Date();
-            const currentName = `${monthNames[nowDate.getMonth()]} ${nowDate.getFullYear()}`;
-            tab = tabs.includes(currentName) ? currentName : tabs[tabs.length - 1];
+            tab = getDefaultOnlineTab(tabs);
           }
           const data = await fetchOnlineData(tab);
           return { tabs, tab, data };
@@ -216,11 +218,9 @@ function App() {
         setOnlineData(onlineRes.data);
       }
 
-      // Default month to OCT or latest available month
-      if (salesRes.availableMonths.length > 0 && (!selectedMonth || selectedMonth === 'ALL')) {
-        const preferred = salesRes.availableMonths.includes('OCT')
-          ? 'OCT'
-          : salesRes.availableMonths[salesRes.availableMonths.length - 1];
+      // Default Sales month to current calendar month (or latest available) until user manually picks one
+      if (salesRes.availableMonths.length > 0 && !hasManuallySelectedSalesMonthRef.current) {
+        const preferred = getDefaultSalesMonth(salesRes.availableMonths);
         setSelectedMonth(preferred);
       }
 
@@ -234,7 +234,7 @@ function App() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedMonth]);
+  }, []);
 
   // Initial load & automatic refresh every 60s
   useEffect(() => {
@@ -405,6 +405,7 @@ function App() {
   };
 
   const handleMonthChange = (newMonth) => {
+    hasManuallySelectedSalesMonthRef.current = true;
     setSelectedMonth(newMonth);
     if (currentUserEmail) {
       const nextLoc = formatDashboardLocation(
