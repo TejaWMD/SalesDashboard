@@ -85,6 +85,99 @@ function getKpiStatus(avgKpi) {
   return { label: 'Needs Push', color: [153, 27, 27], bg: [254, 226, 226] };
 }
 
+const MONTH_INDEX_MAP = {
+  JAN: 0,
+  FEB: 1,
+  MAR: 2,
+  APR: 3,
+  MAY: 4,
+  JUN: 5,
+  JUL: 6,
+  AUG: 7,
+  SEP: 8,
+  OCT: 9,
+  NOV: 10,
+  DEC: 11,
+};
+
+function getPaceStatus(pacePct) {
+  if (pacePct === null || isNaN(pacePct)) {
+    return { label: 'Pending', color: [100, 116, 139], bg: [241, 245, 249] };
+  }
+  if (pacePct >= 105) {
+    return { label: 'Ahead', color: [22, 101, 52], bg: [220, 252, 231] };
+  }
+  if (pacePct >= 95) {
+    return { label: 'On Pace', color: [5, 150, 105], bg: [209, 250, 229] };
+  }
+  if (pacePct >= 75) {
+    return { label: 'Lagging', color: [180, 83, 9], bg: [254, 243, 199] };
+  }
+  return { label: 'Behind', color: [153, 27, 27], bg: [254, 226, 226] };
+}
+
+/**
+ * Computes how much of the selected report month has elapsed as of referenceDate.
+ * - Current month: calendar day / total days in month
+ * - Past month: 100% elapsed (month completed)
+ * - Future month: 0% elapsed
+ */
+export function computeMonthPacing(monthCode = '', monthLabel = '', referenceDate = new Date()) {
+  const now = referenceDate instanceof Date ? referenceDate : new Date();
+  const normalizedCode = normalizeMonth(monthCode);
+  const reportMonthIdx = MONTH_INDEX_MAP[normalizedCode];
+
+  const yearMatch = String(monthLabel || '').match(/\b(20\d{2})\b/);
+  const reportYear = yearMatch ? Number(yearMatch[1]) : now.getFullYear();
+
+  if (reportMonthIdx === undefined) {
+    const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const elapsedDays = Math.min(now.getDate(), totalDays);
+    const elapsedPct = (elapsedDays / totalDays) * 100;
+    return {
+      mode: 'current',
+      elapsedDays,
+      totalDays,
+      elapsedPct,
+      summaryText: `Day ${elapsedDays} of ${totalDays} (${elapsedPct.toFixed(1)}% Elapsed)`,
+    };
+  }
+
+  const totalDays = new Date(reportYear, reportMonthIdx + 1, 0).getDate();
+  const nowYear = now.getFullYear();
+  const nowMonthIdx = now.getMonth();
+
+  if (reportYear < nowYear || (reportYear === nowYear && reportMonthIdx < nowMonthIdx)) {
+    return {
+      mode: 'past',
+      elapsedDays: totalDays,
+      totalDays,
+      elapsedPct: 100,
+      summaryText: `Month Completed (${totalDays}/${totalDays} Days • 100.0% Elapsed)`,
+    };
+  }
+
+  if (reportYear > nowYear || (reportYear === nowYear && reportMonthIdx > nowMonthIdx)) {
+    return {
+      mode: 'future',
+      elapsedDays: 0,
+      totalDays,
+      elapsedPct: 0,
+      summaryText: `Upcoming Month (0/${totalDays} Days • 0.0% Elapsed)`,
+    };
+  }
+
+  const elapsedDays = Math.min(now.getDate(), totalDays);
+  const elapsedPct = (elapsedDays / totalDays) * 100;
+  return {
+    mode: 'current',
+    elapsedDays,
+    totalDays,
+    elapsedPct,
+    summaryText: `Day ${elapsedDays} of ${totalDays} (${elapsedPct.toFixed(1)}% Elapsed)`,
+  };
+}
+
 function fmtShortMoney(val) {
   if (val === null || val === undefined || isNaN(val)) return '-';
   return formatCurrency(val, true, '-');
@@ -102,8 +195,11 @@ function fmtPct(val) {
 export function computeMonthlyReportData({
   salesRows = [],
   monthCode = '',
+  monthLabel = '',
   paymentData = {},
+  referenceDate = new Date(),
 }) {
+  const pacing = computeMonthPacing(monthCode, monthLabel, referenceDate);
   const targetCode = normalizeMonth(monthCode);
   const monthSalesRows = targetCode && targetCode !== 'ALL'
     ? salesRows.filter((r) => normalizeMonth(r.month) === targetCode)
@@ -206,6 +302,28 @@ export function computeMonthlyReportData({
 
     const avgKpi = (salesRate + collectionRate) / 2;
 
+    // Month-to-Date (MTD) Pacing metrics (scaled to how much of the month has elapsed)
+    const elapsedPct = pacing.elapsedPct;
+    const expectedSalesToDate = salesTarget * (elapsedPct / 100);
+    const expectedCollToDate = collBasis * (elapsedPct / 100);
+    const salesPace =
+      elapsedPct > 0 && salesTarget > 0
+        ? (salesRate / elapsedPct) * 100
+        : null;
+    const collectionPace =
+      elapsedPct > 0 && collBasis > 0
+        ? (collectionRate / elapsedPct) * 100
+        : null;
+
+    let avgPace = null;
+    if (salesPace !== null && collectionPace !== null) {
+      avgPace = (salesPace + collectionPace) / 2;
+    } else if (salesPace !== null) {
+      avgPace = salesPace;
+    } else if (collectionPace !== null) {
+      avgPace = collectionPace;
+    }
+
     return {
       key: amKey,
       name: theme.displayName,
@@ -224,6 +342,12 @@ export function computeMonthlyReportData({
       topPending,
       avgKpi,
       status: getKpiStatus(avgKpi),
+      expectedSalesToDate,
+      expectedCollToDate,
+      salesPace,
+      collectionPace,
+      avgPace,
+      paceStatus: getPaceStatus(avgPace),
     };
   });
 
@@ -244,6 +368,7 @@ export function computeMonthlyReportData({
   const amSubAvgKpi = (amSubSalesRate + amSubCollRate) / 2;
 
   return {
+    pacing,
     overall: {
       salesTarget: hasOverallSalesTarget ? overallSalesTarget : 0,
       salesActual: hasOverallSalesActual ? overallSalesActual : 0,
@@ -277,13 +402,16 @@ export async function generateExecutivePdfReport({
   paymentData = {},
   currentUserEmail = '',
 }) {
+  const now = new Date();
   const report = computeMonthlyReportData({
     salesRows,
     monthCode: selectedMonth,
+    monthLabel,
     paymentData,
+    referenceDate: now,
   });
 
-  const periodDisplay = (monthLabel || `${selectedMonth} ${new Date().getFullYear()}`).trim();
+  const periodDisplay = (monthLabel || `${selectedMonth} ${now.getFullYear()}`).trim();
   const periodFileSlug = periodDisplay.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 
   const doc = new jsPDF({
@@ -299,7 +427,6 @@ export async function generateExecutivePdfReport({
 
   const logoInfo = await loadImageData(wmdLogoUrl);
 
-  const now = new Date();
   const dateFormatted = now.toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
@@ -794,7 +921,146 @@ export async function generateExecutivePdfReport({
     },
   });
 
-  curY = doc.lastAutoTable.finalY + 7.5;
+  curY = doc.lastAutoTable.finalY + 4.2;
+
+  // =========================================================================
+  // MONTH-TO-DATE (MTD) PACING CHECK — LINDA, KAVITA & SHAKTI
+  // Compares actual % achieved vs. how much of the month has elapsed today.
+  // =========================================================================
+  const pacingHeaderH = 5.8;
+  doc.setFillColor(238, 242, 255);
+  doc.setDrawColor(199, 210, 254);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(marginX, curY, contentWidth, pacingHeaderH, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.6);
+  doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+  doc.text('MONTH-TO-DATE PACE CHECK  •  LINDA, KAVITA & SHAKTI', marginX + 3.2, curY + 3.9);
+
+  const pacingRightLabel =
+    report.pacing.elapsedPct > 0
+      ? `${report.pacing.summaryText}  •  100% Pace = ${report.pacing.elapsedPct.toFixed(1)}% Target`
+      : report.pacing.summaryText;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.1);
+  doc.setTextColor(30, 58, 108);
+  doc.text(
+    fitTextToWidth(doc, pacingRightLabel, contentWidth - 88),
+    marginX + contentWidth - 3.2,
+    curY + 3.9,
+    { align: 'right' }
+  );
+
+  curY += pacingHeaderH + 1.8;
+
+  const paceCardGap = 3.5;
+  const paceCardW = (contentWidth - paceCardGap * 2) / 3; // ~59mm
+  const paceCardH = 26.2;
+
+  report.rankedAMs.forEach((am, idx) => {
+    const px = marginX + idx * (paceCardW + paceCardGap);
+    const { accent, border } = am.theme;
+
+    // Card shell
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(border[0], border[1], border[2]);
+    doc.setLineWidth(0.28);
+    doc.roundedRect(px, curY, paceCardW, paceCardH, 2.0, 2.0, 'FD');
+
+    // Left vertical accent bar
+    doc.setFillColor(accent[0], accent[1], accent[2]);
+    doc.roundedRect(px + 0.3, curY + 0.3, 1.8, paceCardH - 0.6, 0.9, 0.9, 'F');
+
+    const innerLeft = px + 4.0;
+    const innerRight = px + paceCardW - 2.8;
+    const innerW = innerRight - innerLeft;
+
+    // Row 1: AM Name + Pace Status Pill
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.6);
+    doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+    doc.text(am.name.toUpperCase(), innerLeft, curY + 5.0);
+
+    const statusLabel = am.paceStatus.label;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(5.7);
+    const statusPillW = doc.getTextWidth(statusLabel) + 4.4;
+    const statusPillX = innerRight - statusPillW;
+    doc.setFillColor(am.paceStatus.bg[0], am.paceStatus.bg[1], am.paceStatus.bg[2]);
+    doc.roundedRect(statusPillX, curY + 1.7, statusPillW, 4.2, 1.4, 1.4, 'F');
+    doc.setTextColor(am.paceStatus.color[0], am.paceStatus.color[1], am.paceStatus.color[2]);
+    doc.text(statusLabel, statusPillX + statusPillW / 2, curY + 4.5, { align: 'center' });
+
+    // Row 2: Sales Pace
+    const salesPaceColor =
+      am.salesPace === null
+        ? TEXT_MUTED
+        : am.salesPace >= 95
+          ? GREEN
+          : am.salesPace >= 75
+            ? AMBER
+            : RED;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.7);
+    doc.setTextColor(TEXT_MUTED[0], TEXT_MUTED[1], TEXT_MUTED[2]);
+    doc.text('Sales Pace', innerLeft, curY + 10.1);
+
+    const salesPaceText =
+      am.salesPace !== null
+        ? `${fmtPct(am.salesPace)}  (${fmtPct(am.salesRate)} act.)`
+        : '-';
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.1);
+    doc.setTextColor(salesPaceColor[0], salesPaceColor[1], salesPaceColor[2]);
+    doc.text(fitTextToWidth(doc, salesPaceText, innerW - 14), innerRight, curY + 10.1, { align: 'right' });
+
+    drawProgressBar(innerLeft, curY + 11.4, innerW, 2.0, am.salesPace ?? 0, salesPaceColor);
+
+    // Row 3: Collection Pace
+    const collPaceColor =
+      am.collectionPace === null
+        ? TEXT_MUTED
+        : am.collectionPace >= 95
+          ? GREEN
+          : am.collectionPace >= 75
+            ? AMBER
+            : RED;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.7);
+    doc.setTextColor(TEXT_MUTED[0], TEXT_MUTED[1], TEXT_MUTED[2]);
+    doc.text('Coll. Pace', innerLeft, curY + 17.4);
+
+    const collPaceText =
+      am.collectionPace !== null
+        ? `${fmtPct(am.collectionPace)}  (${fmtPct(am.collectionRate)} act.)`
+        : '-';
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.1);
+    doc.setTextColor(collPaceColor[0], collPaceColor[1], collPaceColor[2]);
+    doc.text(fitTextToWidth(doc, collPaceText, innerW - 14), innerRight, curY + 17.4, { align: 'right' });
+
+    drawProgressBar(innerLeft, curY + 18.7, innerW, 2.0, am.collectionPace ?? 0, collPaceColor);
+
+    // Footer row: Avg Pace
+    doc.setDrawColor(238, 242, 247);
+    doc.setLineWidth(0.18);
+    doc.line(innerLeft, curY + 21.8, innerRight, curY + 21.8);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.6);
+    doc.setTextColor(TEXT_MUTED[0], TEXT_MUTED[1], TEXT_MUTED[2]);
+    doc.text('Avg MTD Pace', innerLeft, curY + 24.7);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.6);
+    doc.setTextColor(NAVY[0], NAVY[1], NAVY[2]);
+    doc.text(fmtPct(am.avgPace), innerRight, curY + 24.7, { align: 'right' });
+  });
+
+  curY += paceCardH + 4.8;
 
   // =========================================================================
   // SECTION 2: ACCOUNT MANAGERS — SALES BREAKDOWN (FITS CLEANLY ON PAGE 1)
@@ -805,7 +1071,7 @@ export async function generateExecutivePdfReport({
     'Linda, Kavita & Shakti (Ranked by Sales %)',
     NAVY
   );
-  curY += 8.8;
+  curY += 8.4;
 
   const salesRankedAMs = [...report.rankedAMs].sort(
     (a, b) => b.salesRate - a.salesRate || a.name.localeCompare(b.name)
@@ -814,7 +1080,7 @@ export async function generateExecutivePdfReport({
   // Dynamically size card height to evenly fill remaining Page 1 space down to footer
   const page1BottomTarget = pageHeight - 15;
   const page1AvailH = page1BottomTarget - curY;
-  const page1CardGap = 3.2;
+  const page1CardGap = 2.8;
   const page1CardH = Math.min(43, (page1AvailH - page1CardGap * 2) / 3);
 
   salesRankedAMs.forEach((am, idx) => {
