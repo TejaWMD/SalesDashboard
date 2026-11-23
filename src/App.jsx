@@ -16,6 +16,7 @@ import CollectionTableDashboard from './components/CollectionTableDashboard';
 import PaymentUpdateTable from './components/PaymentUpdateTable';
 import OnlineSalesDashboard from './components/OnlineSalesDashboard';
 import AdminActivityDashboard from './components/AdminActivityDashboard';
+import MonthlyReportModal from './components/MonthlyReportModal';
 import TvControls from './components/TvControls';
 import wmdLogo from './assets/wmd-logo.jpg';
 import {
@@ -116,7 +117,8 @@ function App() {
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Executive PDF Report Generation state
+  // Monthly PDF Report Modal & Generation state (Admin only)
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [reportToast, setReportToast] = useState(null);
 
@@ -435,22 +437,68 @@ function App() {
     }
   };
 
-  // Download Executive PDF Report for Admin
-  const handleDownloadReport = async (overrideMonth) => {
-    const monthToUse = overrideMonth || selectedMonth;
+  // Download Monthly PDF Report for Admin (fetches exact data for the chosen month only)
+  const handleDownloadReport = async (monthEntry) => {
+    if (!isAdmin || !monthEntry) return;
     setIsGeneratingReport(true);
     try {
+      const emptyPayment = {
+        rows: [],
+        picList: [],
+        summary: {
+          totalTarget: 0,
+          totalCollected: 0,
+          totalPending: 0,
+          overallCollectionRate: null,
+          overallPendingRate: null,
+          totalCustomers: 0,
+        },
+      };
+      const emptyOnline = {
+        shopeeTotal: 0,
+        tiktokTotal: 0,
+        totalSales: 0,
+        shopeePercent: 0,
+        tiktokPercent: 0,
+        dailyRecords: [],
+        activeDaysCount: 0,
+        dailyAverage: 0,
+        peakDay: null,
+      };
+
+      // Fetch exact month data for Sales, Collection, and Online concurrently
+      const [reportSalesRows, reportPaymentData, reportOnlineData] = await Promise.all([
+        salesRows.length > 0 ? Promise.resolve(salesRows) : fetchSalesData().then((r) => r.rows),
+        monthEntry.hasCollection && monthEntry.collectionGid
+          ? String(monthEntry.collectionGid) === String(selectedCollectionGidRef.current) && paymentData.rows?.length > 0
+            ? Promise.resolve(paymentData)
+            : fetchPaymentData(monthEntry.collectionGid)
+          : Promise.resolve(emptyPayment),
+        monthEntry.hasOnline && monthEntry.onlineTab
+          ? monthEntry.onlineTab === selectedOnlineTabRef.current && onlineData.totalSales > 0
+            ? Promise.resolve(onlineData)
+            : fetchOnlineData(monthEntry.onlineTab)
+          : Promise.resolve(emptyOnline),
+      ]);
+
       const res = await generateExecutivePdfReport({
-        salesRows,
-        selectedMonth: monthToUse,
-        paymentData,
-        onlineData,
+        salesRows: reportSalesRows,
+        selectedMonth: monthEntry.code,
+        monthLabel: monthEntry.label,
+        paymentData: reportPaymentData,
+        onlineData: reportOnlineData,
         currentUserEmail,
+        dataAvailability: {
+          hasSales: monthEntry.hasSales,
+          hasCollection: monthEntry.hasCollection,
+          hasOnline: monthEntry.hasOnline,
+        },
       });
 
+      setIsReportModalOpen(false);
       setReportToast({
         type: 'success',
-        message: `Executive Report downloaded: ${res.filename} (${res.pages} pages)`,
+        message: `Monthly Report downloaded: ${res.filename} (${res.pages} pages)`,
       });
 
       if (currentUserEmail) {
@@ -458,14 +506,17 @@ function App() {
           email: currentUserEmail,
           actionType: 'EXPORT_REPORT',
           location: currentLocationLabel,
-          details: `Exported Executive PDF Report for month ${monthToUse}`,
+          details: `Exported Monthly PDF Report for ${monthEntry.label}`,
         });
       }
     } catch (err) {
       console.error('Failed to generate PDF report:', err);
+      const detail = err instanceof Error && err.message
+        ? ` ${err.message}`
+        : '';
       setReportToast({
         type: 'error',
-        message: 'Could not generate PDF report. Please try again.',
+        message: `Could not generate PDF report.${detail} Please try again.`,
       });
     } finally {
       setIsGeneratingReport(false);
@@ -500,12 +551,24 @@ function App() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         currentUserEmail={currentUserEmail}
         isAdmin={isAdmin}
-        selectedMonth={selectedMonth}
-        onDownloadReport={handleDownloadReport}
+        onOpenReportModal={() => setIsReportModalOpen(true)}
         isGeneratingReport={isGeneratingReport}
         onReturnToMainApp={handleReturnToMainApp}
         onLockDashboard={handleLockDashboard}
       />
+
+      {/* Admin Monthly PDF Report Picker Modal */}
+      {isAdmin && (
+        <MonthlyReportModal
+          isOpen={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+          availableMonths={availableMonths}
+          collectionMonths={COLLECTION_MONTHS}
+          onlineTabs={onlineTabs}
+          isGenerating={isGeneratingReport}
+          onGenerate={handleDownloadReport}
+        />
+      )}
 
       {/* Right Main Workspace */}
       <div className="app-workspace">

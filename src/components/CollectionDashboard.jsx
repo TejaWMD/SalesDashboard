@@ -364,7 +364,7 @@ function CollectionDashboard({ data }) {
           icon="🏪"
         />
         <KpiCard
-          title="Top Manager"
+          title="Top Account Manager"
           value={computed.topAM ? computed.topAM.name : '-'}
           badge={
             computed.topAM &&

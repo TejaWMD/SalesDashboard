@@ -333,7 +333,7 @@ function SalesDashboard({ rows }) {
           icon="🏪"
         />
         <KpiCard
-          title="Top Manager"
+          title="Top Account Manager"
           value={summary.topPic ? summary.topPic.name : '-'}
           badge={summary.topPic && summary.topPic.percent !== null ? `${summary.topPic.percent.toFixed(1)}%` : undefined}
           status="success"

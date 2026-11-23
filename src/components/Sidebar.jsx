@@ -5,7 +5,7 @@ import './Sidebar.css';
 const NAV_ITEMS = [
   {
     id: 'homepage',
-    label: 'Managers',
+    label: 'Account Managers',
     shortLabel: 'Team',
     icon: '🏠',
     description: 'Account Managers',
@@ -49,8 +49,7 @@ function Sidebar({
   onCloseMobile,
   currentUserEmail,
   isAdmin,
-  selectedMonth = 'OCT',
-  onDownloadReport,
+  onOpenReportModal,
   isGeneratingReport = false,
   onReturnToMainApp,
   onLockDashboard,
@@ -158,37 +157,35 @@ function Sidebar({
                 )}
               </button>
 
-              {/* Download Executive PDF Report Button
+              {/* Monthly PDF Report Button (Admin Only) */}
               <button
                 type="button"
                 className={`app-sidebar__link app-sidebar__link--report ${
                   isGeneratingReport ? 'loading' : ''
                 }`}
                 onClick={() => {
-                  if (!isGeneratingReport && onDownloadReport) {
-                    onDownloadReport();
+                  if (!isGeneratingReport && onOpenReportModal) {
+                    onOpenReportModal();
+                    if (onCloseMobile) onCloseMobile();
                   }
                 }}
                 disabled={isGeneratingReport}
-                title={`Download PDF Report (Month: ${selectedMonth})`}
+                title="Download Monthly KPI PDF Report"
               >
                 <span className="app-sidebar__link-icon">
                   {isGeneratingReport ? (
                     <span className="app-sidebar__spinner" />
                   ) : (
-                    '📑'
+                    '📄'
                   )}
                 </span>
                 <span className="app-sidebar__link-label">
-                  {isGeneratingReport ? 'Exporting...' : 'Export PDF'}
+                  {isGeneratingReport ? 'Exporting...' : 'Monthly Report'}
                 </span>
-                <span
-                  className="app-sidebar__report-badge"
-                  title={`Current Sales Period: ${selectedMonth}`}
-                >
-                  {isGeneratingReport ? '...' : selectedMonth || 'PDF'}
+                <span className="app-sidebar__report-badge">
+                  {isGeneratingReport ? '...' : 'PDF'}
                 </span>
-              </button> */}
+              </button>
             </div>
           )}
         </nav>
