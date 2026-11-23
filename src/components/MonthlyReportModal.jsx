@@ -175,9 +175,6 @@ function MonthlyReportModal({
               <h2 id="report-modal-title" className="report-modal__title">
                 Monthly PDF Report
               </h2>
-              <p className="report-modal__subtitle">
-                Compact executive summary for Director
-              </p>
             </div>
           </div>
           <button
@@ -220,17 +217,10 @@ function MonthlyReportModal({
               <span className={`report-modal__chip ${selectedEntry?.hasCollection ? 'ok' : 'missing'}`}>
                 {selectedEntry?.hasCollection ? '✓' : '•'} Collection
               </span>
-              <span className={`report-modal__chip ${selectedEntry?.hasOnline ? 'ok' : 'missing'}`}>
+              {/* <span className={`report-modal__chip ${selectedEntry?.hasOnline ? 'ok' : 'missing'}`}>
                 {selectedEntry?.hasOnline ? '✓' : '•'} Online
-              </span>
+              </span> */}
             </div>
-          </div>
-
-          <div className="report-modal__note">
-            <span>✨</span>
-            <span>
-              Includes overall totals, KPI cards &amp; mini-tables for <strong>Linda, Kavita &amp; Shakti</strong> (Director excluded from KPI), plus standalone <strong>Online</strong> summary.
-            </span>
           </div>
 
           <div className="report-modal__footer">
