@@ -225,21 +225,39 @@
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 1.5px solid rgba(7, 43, 97, 0.22);
-  border-radius: 10px;
-  padding: 2px;
+  border: 1.5px solid rgba(242, 188, 108, 0.55);
+  border-radius: 12px;
+  padding: 3px;
   margin-left: 4px;
-  box-shadow: 0 2px 8px rgba(7, 43, 97, 0.14);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(242, 188, 108, 0.25);
   flex-shrink: 0;
   cursor: pointer;
   outline: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
 }
 
 .tv-company-logo:hover {
-  transform: scale(1.07);
-  border-color: #bf944b;
-  box-shadow: 0 4px 14px rgba(191, 148, 75, 0.35);
+  transform: translateY(-2px) scale(1.06) rotate(-2deg);
+  border-color: #f2bc6c;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3),
+              0 0 0 2px rgba(242, 188, 108, 0.85),
+              0 0 14px rgba(242, 188, 108, 0.35);
+}
+
+.tv-company-logo:active {
+  transform: translateY(0) scale(0.94) rotate(0deg);
+  border-color: #d99b43;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25),
+              0 0 0 2px rgba(242, 188, 108, 0.9);
+}
+
+.tv-company-logo:focus-visible {
+  outline: none;
+  border-color: #f2bc6c;
+  box-shadow: 0 0 0 3px rgba(242, 188, 108, 0.5);
 }
 
 .tv-company-logo__img {
