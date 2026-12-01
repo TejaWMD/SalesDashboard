@@ -10,34 +10,34 @@ import './PinLogin.css';
 export const ADMIN_USERS = [
   {
     email: 'admin1@gmail.com', // mani sir and teja
-    password: '981834',
+    password: '',
   },
 ];
 
 // ============================================================================
 // 2. STANDARD USER ACCOUNTS (Standard dashboard access)
-// To add a new regular user, simply add a new { email, password } object below:
+// To add a new regular user, simply add a new { email } object below:
 // ============================================================================
 export const STANDARD_USERS = [
   {
     email: 'wmgteja@gmail.com',
-    password: '180403',
+    password: '',
   },
   {
     email: 'wmdklshakti@gmail.com',
-    password: '374992',
+    password: '',
   },
   {
     email: 'wmdklkavita@gmail.com',
-    password: '459982',
+    password: '',
   },
   {
     email: 'wmdkllinda@gmail.com',
-    password: '100293',
+    password: '',
   },
   {
     email: 'cs3@malayanfood.com',
-    password: '665001',
+    password: '',
   },
 ];
 
@@ -49,7 +49,7 @@ export const AUTHORIZED_USERS = [
 
 export const AUTH_STORAGE_KEY = 'wmd_sales_dashboard_auth_email';
 // Kept for backward-compatibility imports if any
-export const DASHBOARD_PIN = '040903';
+export const DASHBOARD_PIN = '';
 
 export function getStoredUserEmail() {
   try {
@@ -95,6 +95,7 @@ function PinLogin({ onSuccess }) {
     const matchedUser = AUTHORIZED_USERS.find(
       (user) =>
         user.email.toLowerCase() === cleanEmail &&
+        Boolean(user.password) &&
         user.password === cleanPassword
     );
 
