@@ -686,7 +686,11 @@ function App() {
         {/* Main Content Area (Fitted 100vh on TV without page scroll) */}
         <main className="app-main">
           {activeView === 'homepage' ? (
-            <HomepageDashboard />
+            <HomepageDashboard
+              salesRows={filteredSalesRows}
+              selectedMonth={selectedMonth}
+              isLoading={isLoading}
+            />
           ) : activeView === 'admin' && isAdmin ? (
             <AdminActivityDashboard currentUserEmail={currentUserEmail} />
           ) : isLoading && salesRows.length === 0 ? (

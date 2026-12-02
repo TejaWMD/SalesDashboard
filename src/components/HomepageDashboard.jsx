@@ -1,202 +1,226 @@
 // src/components/HomepageDashboard.jsx
-import React from 'react';
+import React, { useMemo } from 'react';
+import { formatCurrency, formatPercent } from '../utils/fetchSheet';
+import TeddyMascot from './TeddyMascot';
 import './HomepageDashboard.css';
 
-export const ACCOUNT_MANAGERS_DATA = [
+const ACCOUNT_MANAGERS = [
   {
     id: 'kavita',
     name: 'KAVITA',
     role: 'Account Manager',
-    avatar: 'K',
-    accent: 'blue',
-    categories: [
-      {
-        type: 'IKA',
-        stores: ['AEON', 'AEON BIG', 'GIANT', 'PANDAMART', 'MYDIN', 'TF VALUE'],
-      },
-      {
-        type: 'LKA',
-        stores: [
-          'ZEMART',
-          'FAMILY STORE',
-          'CS BROTHERS',
-          'CB',
-          'CLC',
-          'CS GROCER',
-          'STAR GROCER',
-          'SOON CHEONG',
-          'JIMART/DOREMART',
-          'KC PLUS',
-          'JAYA GROCER',
-          'SUGO',
-          'SUNSHINE WHOLESALE',
-          'BINTANG FRESH'
-        ],
-      },
-      {
-        type: 'SKA',
-        stores: [],
-      },
-    ],
+    accent: '#38bdf8',
+    soft: '#e0f2fe',
+    gradient: 'linear-gradient(135deg, #38bdf8, #7dd3fc)',
   },
   {
     id: 'shakti',
     name: 'SHAKTI',
     role: 'Account Manager',
-    avatar: 'S',
-    accent: 'green',
-    categories: [
-      {
-        type: 'IKA',
-        stores: ['LOTUS', 'NSK', 'NSK GROCER', 'TMG'],
-      },
-      {
-        type: 'LKA',
-        stores: [
-          'BSK',
-          'GT MART',
-          'PANTAI SELAMAT',
-          'SABASUN',
-          'JAYA GADING',
-          'ECONJAYA',
-          'PANTAI TIMOR',
-          'SALAMKU',
-          'FRESH CHOICE',
-          'SARAWAK',
-          'SRI TERNAK/ST ROSYAM',
-          'AOMORI',
-          'TY PASARAYA',
-          'V SEGAR'
-        ],
-      },
-      {
-        type: 'DISTRIBUTOR',
-        stores: ['TERANG TT', 'CKA'],
-      },
-    ],
+    accent: '#34d399',
+    soft: '#d1fae5',
+    gradient: 'linear-gradient(135deg, #34d399, #6ee7b7)',
   },
   {
     id: 'linda',
     name: 'LINDA',
     role: 'Account Manager',
-    avatar: 'L',
-    accent: 'amber',
-    categories: [
-      {
-        type: 'IKA',
-        stores: ['ECONSAVE', 'TFP (OTK, VG, TFM)', 'HERO'],
-      },
-      {
-        type: 'LKA',
-        stores: [
-          'TARGET',
-          'BIG 10',
-          'HWA THAI',
-          'MASLEE',
-          'MERCEARIA',
-          'MEMIZOOZOO',
-          'HOCK MEI',
-          'BILLION',
-          'BORONG DIN',
-          'PAK TORI',
-          'LS MART',
-          'C MART',
-        ],
-      },
-    ],
-  }
+    accent: '#fbbf24',
+    soft: '#fef3c7',
+    gradient: 'linear-gradient(135deg, #fbbf24, #fcd34d)',
+  },
 ];
 
-function HomepageDashboard() {
+function getStatusTone(percent) {
+  if (percent === null || percent === undefined || Number.isNaN(percent)) {
+    return 'neutral';
+  }
+  if (percent >= 100) return 'excellent';
+  if (percent >= 75) return 'good';
+  if (percent >= 40) return 'progress';
+  return 'danger';
+}
+
+function buildTopOutletsByManager(salesRows, managerName) {
+  const storeMap = new Map();
+
+  for (const row of salesRows) {
+    const person = (row.person || '').trim().toUpperCase();
+    if (person !== managerName) continue;
+
+    const rawStore = (row.store || '').trim();
+    if (!rawStore) continue;
+
+    const storeKey = rawStore.toUpperCase();
+    const existing = storeMap.get(storeKey) || {
+      store: rawStore,
+      target: 0,
+      sales: 0,
+      hasTarget: false,
+      hasSales: false,
+      fallbackPercent: null,
+    };
+
+    if (row.target !== null && row.target !== undefined && !Number.isNaN(row.target)) {
+      existing.target += row.target;
+      existing.hasTarget = true;
+    }
+
+    if (row.sales !== null && row.sales !== undefined && !Number.isNaN(row.sales)) {
+      existing.sales += row.sales;
+      existing.hasSales = true;
+    }
+
+    if (row.salesPercent !== null && row.salesPercent !== undefined && !Number.isNaN(row.salesPercent)) {
+      existing.fallbackPercent = row.salesPercent;
+    }
+
+    storeMap.set(storeKey, existing);
+  }
+
+  const aggregated = Array.from(storeMap.values()).map((item) => {
+    const target = item.hasTarget ? item.target : null;
+    const sales = item.hasSales ? item.sales : null;
+
+    let salesPercent = null;
+    if (target !== null && target > 0 && sales !== null) {
+      salesPercent = (sales / target) * 100;
+    } else if (item.fallbackPercent !== null) {
+      salesPercent = item.fallbackPercent;
+    }
+
+    return {
+      store: item.store,
+      target,
+      sales,
+      salesPercent,
+    };
+  });
+
+  aggregated.sort((a, b) => {
+    const targetDiff = (b.target ?? -1) - (a.target ?? -1);
+    if (targetDiff !== 0) return targetDiff;
+    return (b.sales ?? -1) - (a.sales ?? -1);
+  });
+
+  return aggregated.slice(0, 5);
+}
+
+function HomepageDashboard({ salesRows = [], selectedMonth = '', isLoading = false }) {
+  const managerCards = useMemo(() => {
+    return ACCOUNT_MANAGERS.map((am) => ({
+      ...am,
+      topOutlets: buildTopOutletsByManager(salesRows, am.name),
+    }));
+  }, [salesRows]);
+
+  const monthLabel = selectedMonth === 'ALL' ? 'ALL MONTHS' : selectedMonth || 'CURRENT';
+
+  if (isLoading && salesRows.length === 0) {
+    return (
+      <div className="homepage-dashboard">
+        <div className="loading-state">
+          <div className="loading-spinner" />
+          <p>Loading Top 5 outlets by target...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="homepage-dashboard">
-      {/* <div className="homepage-header-banner">
-        <div className="homepage-header-banner__left">
-          <span className="homepage-header-banner__icon">👥</span>
-          <div>
-            <h2 className="homepage-header-banner__title">Account Managers</h2>
-            <p className="homepage-header-banner__subtitle">
-              Assigned Key Accounts (IKA, LKA, SKA & Distributors) Portfolio Overview
-            </p>
-          </div>
-        </div>
-        <div className="homepage-header-banner__badges">
-          <span className="homepage-summary-pill">3 Account Managers</span>
-          <span className="homepage-summary-pill homepage-summary-pill--accent">
-            54 Key Store Groups
-          </span>
-        </div>
-      </div> */}
+      <div className="am-bubble-grid">
+        {managerCards.map((am) => (
+          <article
+            key={am.id}
+            className="am-bubble-card"
+            style={{
+              '--accent': am.accent,
+              '--soft': am.soft,
+              '--grad': am.gradient,
+            }}
+          >
+            {/* Floating decorative bubbles matching KPI page */}
+            <span className="am-deco-bubble am-deco-bubble--a" />
+            <span className="am-deco-bubble am-deco-bubble--b" />
+            <span className="am-deco-bubble am-deco-bubble--c" />
 
-      <div className="am-cards-grid">
-        {ACCOUNT_MANAGERS_DATA.map((am) => {
-          const totalStores = am.categories.reduce(
-            (sum, cat) => sum + (cat.stores.length > 0 ? cat.stores.length : 1),
-            0
-          );
-
-          return (
-            <div key={am.id} className={`am-card am-card--${am.accent}`}>
-              {/* Card Top Header */}
-              <div className="am-card__header">
-                <div className="am-card__identity">
-                  <div className={`am-card__avatar am-card__avatar--${am.accent}`}>
-                    {am.avatar}
-                  </div>
-                  <div>
-                    <h3 className="am-card__name">{am.name}</h3>
-                    <span className="am-card__role">{am.role}</span>
-                  </div>
-                </div>
-
-                <div className="am-card__count-badge">
-                  <span>{totalStores} Accounts</span>
+            {/* Header with cute WMD Teddy Mascot */}
+            <header className="am-bubble-head">
+              <div className="am-bubble-id">
+                <TeddyMascot
+                  danceVariant={am.id}
+                  label={`${am.name} dancing WMD teddy mascot`}
+                />
+                <div className="am-bubble-name-wrap">
+                  <h3 className="am-bubble-name">{am.name}</h3>
+                  <span className="am-bubble-role">{am.role}</span>
                 </div>
               </div>
 
-              {/* Categories & Stores Body */}
-              <div className="am-card__body">
-  {am.categories.map((cat) => (
-    <div key={cat.type} className="am-category-group">
-      <div className="am-category-header">
-        <span
-          className={`am-category-badge am-category-badge--${cat.type.toLowerCase()}`}
-        >
-          {cat.type}
-        </span>
-        {/* {cat.stores.length > 0 && (
-          <span className="am-category-count">
-            {cat.stores.length} {cat.stores.length === 1 ? 'Store' : 'Stores'}
-          </span>
-        )} */}
-      </div>
+              <span className="am-period-pill">✨ Top 5 • {monthLabel}</span>
+            </header>
 
-      {cat.stores.length > 0 ? (
-        <div className="am-store-tags">
-          {cat.stores.map((store) => (
-            <span
-              key={store}
-              className={`am-store-chip am-store-chip--${cat.type.toLowerCase()}`}
-            >
-              {store}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div className="am-store-tags">
-          <span
-            className={`am-store-chip am-store-chip--${cat.type.toLowerCase()}`}
-          >
-            All {cat.type} Outlets
-          </span>
-        </div>
-      )}
-    </div>
-  ))}
-</div>
+            {/* Top 5 Outlets Body */}
+            <div className="am-bubble-body">
+              {am.topOutlets.length === 0 ? (
+                <div className="am-empty-state">
+                  💤 No outlet target data for {monthLabel}.
+                </div>
+              ) : (
+                <div className="am-outlet-list">
+                  {am.topOutlets.map((outlet, index) => {
+                    const rank = index + 1;
+                    const isTopOne = rank === 1;
+                    const tone = getStatusTone(outlet.salesPercent);
+                    const progressWidth =
+                      outlet.salesPercent !== null && !Number.isNaN(outlet.salesPercent)
+                        ? Math.min(Math.max(outlet.salesPercent, 0), 100)
+                        : 0;
+
+                    return (
+                      <div
+                        key={outlet.store}
+                        className={`am-outlet-pill${isTopOne ? ' am-outlet-pill--top' : ''}`}
+                      >
+                        <div className="am-outlet-top">
+                          <div className="am-outlet-title-group">
+                            <span className={`am-rank-pill${isTopOne ? ' am-rank-pill--top' : ''}`}>
+                              {isTopOne ? '👑 #1' : `#${rank}`}
+                            </span>
+                            <span className="am-outlet-name" title={outlet.store}>
+                              {outlet.store}
+                            </span>
+                          </div>
+
+                          <span className={`am-svst-badge am-svst-badge--${tone}`}>
+                            {formatPercent(outlet.salesPercent)}
+                          </span>
+                        </div>
+
+                        <div className="am-outlet-bar">
+                          <div
+                            className={`am-outlet-bar-fill am-outlet-bar-fill--${tone}`}
+                            style={{ width: `${progressWidth}%` }}
+                          />
+                        </div>
+
+                        <div className="am-outlet-nums">
+                          <span className="am-num-sales">
+                            ✅ {formatCurrency(outlet.sales)}
+                          </span>
+                          <span className="am-num-target">
+                            🎯 {formatCurrency(outlet.target)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          );
-        })}
+          </article>
+        ))}
       </div>
     </div>
   );
