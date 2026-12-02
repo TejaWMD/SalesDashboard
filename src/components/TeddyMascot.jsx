@@ -1,6 +1,67 @@
 // src/components/TeddyMascot.jsx
 import React from 'react';
 
+function renderHairstyle(danceVariant) {
+  if (danceVariant === 'kavita') {
+    // Cute bouncy twin space buns with sky-blue ribbons
+    return (
+      <g className="teddy-hair teddy-hair--kavita">
+        {/* Left bun */}
+        <circle cx="38" cy="11" r="8.5" fill="#5c3317" stroke="#3b2110" strokeWidth="2" />
+        <path d="M34 8 Q38 5 42 8" fill="none" stroke="#8b5a2b" strokeWidth="1.5" strokeLinecap="round" />
+        <ellipse cx="42" cy="16" rx="4" ry="2.2" transform="rotate(-25 42 16)" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.2" />
+        {/* Right bun */}
+        <circle cx="82" cy="11" r="8.5" fill="#5c3317" stroke="#3b2110" strokeWidth="2" />
+        <path d="M78 8 Q82 5 86 8" fill="none" stroke="#8b5a2b" strokeWidth="1.5" strokeLinecap="round" />
+        <ellipse cx="78" cy="16" rx="4" ry="2.2" transform="rotate(25 78 16)" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.2" />
+        {/* Cute swept bangs */}
+        <path
+          d="M42 17 Q51 25 60 19 Q69 25 78 17 Q70 11 60 12 Q50 11 42 17 Z"
+          fill="#5c3317"
+          stroke="#3b2110"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+      </g>
+    );
+  }
+
+  if (danceVariant === 'shakti') {
+    // Funny tall spiky/curly mohawk tuft with a cute green leaf sprout
+    return (
+      <g className="teddy-hair teddy-hair--shakti">
+        <path
+          d="M44 17 Q42 5 51 9 Q56 -2 62 7 Q70 -1 71 10 Q80 6 76 17 Q66 13 60 15 Q52 13 44 17 Z"
+          fill="#4a2810"
+          stroke="#2d1708"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Funny little sprout/ahoge on top */}
+        <path d="M60 6 Q61 -1 66 -2" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="68" cy="-2" rx="4" ry="2.3" transform="rotate(-15 68 -2)" fill="#34d399" stroke="#15803d" strokeWidth="1.2" />
+      </g>
+    );
+  }
+
+  // Linda: Fluffy curly bangs + big cute amber bow
+  return (
+    <g className="teddy-hair teddy-hair--linda">
+      {/* Fluffy curly cloud bangs */}
+      <circle cx="44" cy="18" r="6.5" fill="#6b3e1b" stroke="#3b2110" strokeWidth="1.8" />
+      <circle cx="54" cy="15" r="7.5" fill="#6b3e1b" stroke="#3b2110" strokeWidth="1.8" />
+      <circle cx="66" cy="15" r="7.5" fill="#6b3e1b" stroke="#3b2110" strokeWidth="1.8" />
+      <circle cx="76" cy="18" r="6.5" fill="#6b3e1b" stroke="#3b2110" strokeWidth="1.8" />
+      {/* Big cheerful side bow */}
+      <g transform="translate(72, 10) rotate(18)">
+        <path d="M0 0 L-8 -5 L-8 5 Z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M0 0 L8 -5 L8 5 Z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
+        <circle cx="0" cy="0" r="3" fill="#fde68a" stroke="#b45309" strokeWidth="1.4" />
+      </g>
+    </g>
+  );
+}
+
 /**
  * Frameless, full-body kawaii teddy mascot wearing a royal-blue WMD uniform
  * with the WMD logo patch on the left chest. Each `danceVariant` ('kavita' |
@@ -161,6 +222,9 @@ function TeddyMascot({ danceVariant = 'kavita', label = 'WMD Teddy Mascot' }) {
           {/* Cute Eyebrows */}
           <path d="M41 29 Q45 27 49 29" fill="none" stroke="#7c4a21" strokeWidth="2" strokeLinecap="round" />
           <path d="M71 29 Q75 27 79 29" fill="none" stroke="#7c4a21" strokeWidth="2" strokeLinecap="round" />
+
+          {/* Distinct Cute & Funny Hairstyle */}
+          {renderHairstyle(danceVariant)}
 
           {/* Nose & Sweet :3 Smile */}
           <ellipse cx="60" cy="44.5" rx="4.2" ry="2.8" fill="#5c3317" />
