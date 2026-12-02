@@ -143,18 +143,321 @@
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
 }
 
-/* ── Hero donut ─────────────────────────────────────────── */
+/* ── Hero donut + Big Whole-Body Teddy ──────────────────── */
 .bubble-hero {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
   background: linear-gradient(135deg, var(--soft), #ffffff);
   border-radius: 18px;
   border: 1.5px solid var(--soft);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.bubble-hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   flex-shrink: 0;
+}
+.bubble-hero-teddy {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.kpi-teddy-svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 190px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(30, 27, 75, 0.14));
+}
+
+/* Base transform origins for KPI teddy parts */
+.kpi-teddy-svg .teddy-body-group { transform-origin: 60px 115px; }
+.kpi-teddy-svg .teddy-head       { transform-origin: 60px 52px; }
+.kpi-teddy-svg .teddy-arm-left   { transform-origin: 30px 72px; }
+.kpi-teddy-svg .teddy-arm-right  { transform-origin: 90px 72px; }
+.kpi-teddy-svg .teddy-leg-left   { transform-origin: 47px 104px; }
+.kpi-teddy-svg .teddy-leg-right  { transform-origin: 73px 104px; }
+.kpi-teddy-svg .teddy-shadow     { transform-origin: 60px 133px; }
+
+/* 1. Push harder (<40%) — Very bad projectile green vomit */
+.kpi-teddy-svg--danger .teddy-body-group {
+  animation: kpi-vomit-heave 1.1s cubic-bezier(0.36, 0, 0.66, 1) infinite;
+}
+.kpi-teddy-svg--danger .teddy-head {
+  animation: kpi-vomit-head 1.1s ease-in-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-arm-left {
+  animation: kpi-vomit-arm-l 1.1s ease-in-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-arm-right {
+  animation: kpi-vomit-arm-r 1.1s ease-in-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-stream {
+  transform-origin: 60px 53px;
+  animation: kpi-vomit-pour 1.1s ease-in-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-puddle {
+  transform-origin: 60px 134px;
+  animation: kpi-puddle-pulse 1.1s ease-in-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-bubble--1 {
+  animation: kpi-bubble-pop 0.8s ease-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-bubble--2 {
+  animation: kpi-bubble-pop 0.8s ease-out 0.35s infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-chunk--1 {
+  animation: kpi-chunk-fall 0.75s linear infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-chunk--2 {
+  animation: kpi-chunk-fall 0.75s linear 0.25s infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-chunk--3 {
+  animation: kpi-chunk-fall 0.75s linear 0.5s infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-drop--1 {
+  animation: kpi-drop-splat-l 0.9s ease-out infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-drop--2 {
+  animation: kpi-drop-splat-r 0.9s ease-out 0.2s infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-drop--3 {
+  animation: kpi-drop-splat-l 0.9s ease-out 0.45s infinite;
+}
+.kpi-teddy-svg--danger .teddy-vomit-drop--4 {
+  animation: kpi-drop-splat-r 0.9s ease-out 0.6s infinite;
+}
+
+@keyframes kpi-vomit-heave {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  18%      { transform: translateY(-2px) scale(1.04, 0.94) rotate(-5deg); }
+  35%      { transform: translateY(8px) scale(0.96, 0.88) rotate(6deg); }
+  52%      { transform: translateY(3px) scale(1.03, 0.93) rotate(-4deg); }
+  70%      { transform: translateY(9px) scale(0.95, 0.86) rotate(5deg); }
+  88%      { transform: translateY(2px) scale(1, 0.96) rotate(-2deg); }
+}
+@keyframes kpi-vomit-head {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20%      { transform: rotate(-9deg) translateY(2px); }
+  40%      { transform: rotate(10deg) translateY(7px); }
+  65%      { transform: rotate(-7deg) translateY(6px); }
+}
+@keyframes kpi-vomit-arm-l {
+  0%, 100% { transform: rotate(-18deg); }
+  40%, 70% { transform: rotate(-45deg); }
+}
+@keyframes kpi-vomit-arm-r {
+  0%, 100% { transform: rotate(18deg); }
+  40%, 70% { transform: rotate(45deg); }
+}
+@keyframes kpi-vomit-pour {
+  0%       { transform: scaleY(0.55) scaleX(0.8); opacity: 0.78; }
+  35%, 72% { transform: scaleY(1.12) scaleX(1.18); opacity: 1; }
+  100%     { transform: scaleY(0.55) scaleX(0.8); opacity: 0.78; }
+}
+@keyframes kpi-puddle-pulse {
+  0%, 100% { transform: scaleX(0.92) scaleY(0.9); }
+  45%, 70% { transform: scaleX(1.2) scaleY(1.15); }
+}
+@keyframes kpi-bubble-pop {
+  0%   { transform: translateY(0) scale(0.5); opacity: 0.9; }
+  70%  { transform: translateY(-5px) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-7px) scale(0.2); opacity: 0; }
+}
+@keyframes kpi-chunk-fall {
+  0%   { transform: translateY(-16px) scale(0.85); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translateY(26px) scale(1.1); opacity: 0; }
+}
+@keyframes kpi-drop-splat-l {
+  0%   { transform: translate(0, -18px) scale(0.7); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translate(-12px, 18px) scale(1.15); opacity: 0; }
+}
+@keyframes kpi-drop-splat-r {
+  0%   { transform: translate(0, -18px) scale(0.7); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translate(12px, 18px) scale(1.15); opacity: 0; }
+}
+
+/* 2. Keep going (40–69%) — Nauseous: faint -> wake up -> faint again */
+.kpi-teddy-svg--progress .teddy-body-group {
+  animation: kpi-nausea-faint 4.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-head {
+  animation: kpi-nausea-head-faint 4.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-arm-left {
+  animation: kpi-nausea-arm-l 4.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-arm-right {
+  animation: kpi-nausea-arm-r 4.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-shadow {
+  animation: kpi-nausea-shadow 4.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-dizzy-fx {
+  transform-origin: 60px 14px;
+  animation: kpi-dizzy-float 1.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--progress .teddy-sweat {
+  animation: kpi-sweat-drip 1.6s ease-in-out infinite;
+}
+
+@keyframes kpi-nausea-faint {
+  0%        { transform: translate(0, 0) rotate(-3deg); }
+  10%       { transform: translate(3px, 0) rotate(6deg); }
+  18%       { transform: translate(-4px, 2px) rotate(-8deg); }
+  /* Faints & collapses onto floor */
+  30%, 54%  { transform: translate(18px, 32px) rotate(82deg); }
+  /* Groggy wake up */
+  68%       { transform: translate(2px, 4px) rotate(-6deg); }
+  78%       { transform: translate(-3px, 0) rotate(5deg); }
+  88%       { transform: translate(2px, 0) rotate(-5deg); }
+  100%      { transform: translate(0, 0) rotate(-3deg); }
+}
+@keyframes kpi-nausea-head-faint {
+  0%, 18%   { transform: rotate(6deg); }
+  30%, 54%  { transform: rotate(12deg); }
+  68%, 100% { transform: rotate(-6deg); }
+}
+@keyframes kpi-nausea-arm-l {
+  0%, 18%   { transform: rotate(-28deg); }
+  30%, 54%  { transform: rotate(20deg); }
+  68%, 100% { transform: rotate(-24deg); }
+}
+@keyframes kpi-nausea-arm-r {
+  0%, 18%   { transform: rotate(28deg); }
+  30%, 54%  { transform: rotate(-18deg); }
+  68%, 100% { transform: rotate(24deg); }
+}
+@keyframes kpi-nausea-shadow {
+  0%, 18%   { transform: translateX(0) scaleX(1); }
+  30%, 54%  { transform: translateX(-10px) scaleX(1.55); }
+  68%, 100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes kpi-dizzy-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 0.85; }
+  50%      { transform: translateY(-4px) rotate(8deg); opacity: 1; }
+}
+@keyframes kpi-sweat-drip {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50%      { transform: translateY(4px); opacity: 1; }
+}
+
+/* 3. Great job (70–89%) — Sick in bed with white cloth on forehead */
+.kpi-teddy-svg--good .teddy-body-group {
+  animation: kpi-bed-breathe 2.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--good .teddy-head {
+  animation: kpi-bed-shiver 2.4s ease-in-out infinite;
+}
+.kpi-teddy-svg--good .teddy-sweat {
+  animation: kpi-sweat-drip 2s ease-in-out infinite;
+}
+@keyframes kpi-bed-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-1.5px) scaleY(1.015); }
+}
+@keyframes kpi-bed-shiver {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  45%           { transform: rotate(-1.8deg); }
+  50%           { transform: rotate(1.8deg); }
+  55%           { transform: rotate(-1.2deg); }
+  60%           { transform: rotate(0deg); }
+}
+
+/* 4. Superstar (90%+) — Wearing crown & dance hyper */
+.kpi-teddy-svg--excellent .teddy-body-group {
+  animation: kpi-hyper-jump 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.kpi-teddy-svg--excellent .teddy-head {
+  animation: kpi-hyper-head 0.52s ease-in-out infinite;
+}
+.kpi-teddy-svg--excellent .teddy-arm-left {
+  animation: kpi-hyper-arm-l 0.26s ease-in-out infinite alternate;
+}
+.kpi-teddy-svg--excellent .teddy-arm-right {
+  animation: kpi-hyper-arm-r 0.26s ease-in-out infinite alternate;
+}
+.kpi-teddy-svg--excellent .teddy-leg-left {
+  animation: kpi-hyper-leg-l 0.26s ease-in-out infinite alternate;
+}
+.kpi-teddy-svg--excellent .teddy-leg-right {
+  animation: kpi-hyper-leg-r 0.26s ease-in-out infinite alternate;
+}
+.kpi-teddy-svg--excellent .teddy-shadow {
+  animation: kpi-hyper-shadow 0.52s ease-in-out infinite;
+}
+.kpi-teddy-svg--excellent .teddy-crown {
+  animation: kpi-crown-bounce 0.52s ease-in-out infinite;
+}
+.kpi-teddy-svg--excellent .teddy-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kpi-star-twinkle 0.65s ease-in-out infinite alternate;
+}
+.kpi-teddy-svg--excellent .teddy-star--2 { animation-delay: 0.15s; }
+.kpi-teddy-svg--excellent .teddy-star--3 { animation-delay: 0.3s; }
+.kpi-teddy-svg--excellent .teddy-star--4 { animation-delay: 0.45s; }
+
+@keyframes kpi-hyper-jump {
+  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1, 1); }
+  25%      { transform: translateY(-13px) rotate(4deg) scale(0.96, 1.05); }
+  50%      { transform: translateY(0) rotate(5deg) scale(1.05, 0.94); }
+  75%      { transform: translateY(-11px) rotate(-4deg) scale(0.96, 1.05); }
+}
+@keyframes kpi-hyper-head {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(7deg); }
+}
+@keyframes kpi-hyper-arm-l {
+  0%   { transform: rotate(-55deg); }
+  100% { transform: rotate(35deg); }
+}
+@keyframes kpi-hyper-arm-r {
+  0%   { transform: rotate(55deg); }
+  100% { transform: rotate(-35deg); }
+}
+@keyframes kpi-hyper-leg-l {
+  0%   { transform: rotate(-16deg) translateY(-2px); }
+  100% { transform: rotate(14deg) translateY(1px); }
+}
+@keyframes kpi-hyper-leg-r {
+  0%   { transform: rotate(16deg) translateY(1px); }
+  100% { transform: rotate(-14deg) translateY(-2px); }
+}
+@keyframes kpi-hyper-shadow {
+  0%, 100% { transform: scaleX(1.05); opacity: 0.24; }
+  25%, 75% { transform: scaleX(0.68); opacity: 0.1; }
+}
+@keyframes kpi-crown-bounce {
+  0%, 100% { transform: translate(60px, 8px) rotate(-4deg); }
+  50%      { transform: translate(60px, 4px) rotate(4deg); }
+}
+@keyframes kpi-star-twinkle {
+  0%   { transform: scale(0.75) rotate(-10deg); opacity: 0.55; }
+  100% { transform: scale(1.25) rotate(14deg); opacity: 1; }
+}
+
+/* 5. Neutral (No data) */
+.kpi-teddy-svg--neutral .teddy-body-group {
+  animation: kpi-bed-breathe 3s ease-in-out infinite;
 }
 .donut-wrap {
   position: relative;
@@ -234,25 +537,23 @@
 .mood--danger    { background: #fee2e2; color: #b91c1c; }
 .mood--neutral   { background: #f1f5f9; color: #475569; }
 
-/* ── Two KPI pills ──────────────────────────────────────── */
+/* ── Two KPI pills (compact) ────────────────────────────── */
 .bubble-pills {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  flex: 1;
-  min-height: 0;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
 .pill {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 11px 13px;
-  border-radius: 16px;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 14px;
   min-width: 0;
-  min-height: 0;
   box-sizing: border-box;
 }
 .pill--sales {
@@ -267,12 +568,12 @@
 .pill-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
-.pill-icon { font-size: 1.1rem; flex-shrink: 0; }        /* ← was 0.95rem */
+.pill-icon { font-size: 0.92rem; flex-shrink: 0; }
 .pill-title {
-  font-size: 0.82rem;                /* ← was 0.7rem */
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: var(--ink-soft);
@@ -285,7 +586,7 @@
 }
 .pill-rate {
   font-family: var(--font-num);
-  font-size: 1rem;                   /* ← was 0.82rem */
+  font-size: 0.88rem;
   font-weight: 900;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -293,7 +594,7 @@
 }
 
 .pill-bar {
-  height: 9px;                       /* ← slightly chunkier */
+  height: 6px;
   border-radius: 999px;
   background: #ffffff;
   overflow: hidden;
@@ -309,9 +610,10 @@
 
 .pill-nums {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 0.82rem;                /* ← was 0.68rem */
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
   font-family: var(--font-num);
   font-weight: 700;
   color: var(--ink-soft);
@@ -321,7 +623,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.35;
+  line-height: 1.25;
 }
 
 /* ── Footer chips ───────────────────────────────────────── */
@@ -364,22 +666,27 @@
     padding-bottom: 24px;
   }
   .bubble-card { height: auto; }
+  .bubble-hero-teddy { min-height: 140px; }
+  .kpi-teddy-svg { max-height: 165px; }
 }
 
 /* ── Mobile ─────────────────────────────────────────────── */
 @media (max-width: 640px) {
   .kpi-page { padding: 10px; }
-  .bubble-pills { grid-template-columns: 1fr; gap: 8px; }
-  .donut-wrap { width: 84px; height: 84px; }
-  .donut-center { padding-top: 28px; }
-  .donut-value { font-size: 1.5rem; }
+  .bubble-pills { grid-template-columns: 1fr; gap: 6px; }
+  .bubble-hero { gap: 8px; padding: 10px; }
+  .donut-wrap { width: 76px; height: 76px; }
+  .donut-center { padding-top: 25px; }
+  .donut-value { font-size: 1.35rem; }
   .bubble-name { font-size: 1.05rem; }
+  .bubble-hero-teddy { min-height: 115px; }
+  .kpi-teddy-svg { max-height: 135px; }
 }
 
 /* ── TV 1920+ ───────────────────────────────────────────── */
 @media (min-width: 1920px) {
   .bubble-grid { gap: 20px; }
-  .bubble-card { padding: 20px 24px; border-radius: 28px; gap: 14px; }
+  .bubble-card { padding: 20px 24px; border-radius: 28px; gap: 12px; }
   .bubble-name { font-size: 1.35rem; }
   .bubble-role { font-size: 0.95rem; }
   .bubble-avatar { width: 54px; height: 54px; font-size: 1.7rem; border-radius: 18px; }
@@ -390,16 +697,18 @@
   .donut-unit { font-size: 1.1rem; }
   .bubble-hero-label { font-size: 0.9rem; }
   .bubble-mood { font-size: 1rem; padding: 5px 14px; }
-  .pill-title { font-size: 0.95rem; }
-  .pill-rate { font-size: 1.2rem; }
-  .pill-nums { font-size: 0.95rem; }
+  .kpi-teddy-svg { max-height: 240px; }
+  .pill { padding: 9px 12px; }
+  .pill-title { font-size: 0.85rem; }
+  .pill-rate { font-size: 1.05rem; }
+  .pill-nums { font-size: 0.85rem; }
   .chip { font-size: 0.95rem; padding: 5px 13px; }
 }
 
 /* ── 4K 2560+ ───────────────────────────────────────────── */
 @media (min-width: 2560px) {
   .bubble-grid { gap: 28px; }
-  .bubble-card { padding: 28px 32px; border-radius: 34px; gap: 18px; }
+  .bubble-card { padding: 28px 32px; border-radius: 34px; gap: 16px; }
   .bubble-name { font-size: 1.75rem; }
   .bubble-role { font-size: 1.15rem; }
   .bubble-avatar { width: 68px; height: 68px; font-size: 2.1rem; border-radius: 22px; }
@@ -410,8 +719,10 @@
   .donut-unit { font-size: 1.4rem; }
   .bubble-hero-label { font-size: 1.15rem; }
   .bubble-mood { font-size: 1.25rem; padding: 8px 18px; }
-  .pill-title { font-size: 1.2rem; }
-  .pill-rate { font-size: 1.55rem; }
-  .pill-nums { font-size: 1.2rem; }
+  .kpi-teddy-svg { max-height: 320px; }
+  .pill { padding: 11px 15px; }
+  .pill-title { font-size: 1.05rem; }
+  .pill-rate { font-size: 1.3rem; }
+  .pill-nums { font-size: 1.05rem; }
   .chip { font-size: 1.2rem; padding: 7px 16px; }
 }

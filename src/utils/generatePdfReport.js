@@ -4,7 +4,7 @@ import { autoTable } from 'jspdf-autotable';
 import wmdLogoUrl from '../assets/wmd-logo.jpg';
 import { formatCurrency, normalizeMonth } from './fetchSheet';
 
-// Only these Account Managers appear in the KPI sections (Director excluded)
+// Only these Account Managers appear in the KPI sections (Jay excluded)
 export const REPORT_ACCOUNT_MANAGERS = ['LINDA', 'KAVITA', 'SHAKTI'];
 
 const AM_THEMES = {
@@ -189,7 +189,7 @@ function fmtPct(val) {
 }
 
 /**
- * Computes overall company totals (including Director) and
+ * Computes overall company totals (including Jay) and
  * per-AM KPI profiles strictly for Linda, Kavita, and Shakti.
  */
 export function computeMonthlyReportData({
@@ -205,7 +205,7 @@ export function computeMonthlyReportData({
     ? salesRows.filter((r) => normalizeMonth(r.month) === targetCode)
     : salesRows;
 
-  // 1. Overall Company Sales Totals (INCLUDES Director & all outlets)
+  // 1. Overall Company Sales Totals (INCLUDES Jay & all outlets)
   let overallSalesTarget = 0;
   let overallSalesActual = 0;
   let hasOverallSalesTarget = false;
@@ -231,7 +231,7 @@ export function computeMonthlyReportData({
       ? (overallSalesActual / overallSalesTarget) * 100
       : null;
 
-  // 2. Overall Company Collection Totals (INCLUDES Director & all customers)
+  // 2. Overall Company Collection Totals (INCLUDES Jay & all customers)
   const paymentRows = paymentData?.rows || [];
   const paymentPics = paymentData?.picList || [];
   const paymentSummary = paymentData?.summary || {};
@@ -242,7 +242,7 @@ export function computeMonthlyReportData({
   const overallCollRate = paymentSummary.overallCollectionRate ?? null;
   const overallCustomerCount = paymentSummary.totalCustomers ?? paymentRows.length;
 
-  // 3. Per-Account Manager KPI Profiles (ONLY Linda, Kavita, Shakti — Director excluded)
+  // 3. Per-Account Manager KPI Profiles (ONLY Linda, Kavita, Shakti — Jay excluded)
   const amProfiles = REPORT_ACCOUNT_MANAGERS.map((amKey) => {
     const theme = AM_THEMES[amKey];
 
