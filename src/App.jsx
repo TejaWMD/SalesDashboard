@@ -43,6 +43,47 @@ import './styles.css';
 
 const AUTO_REFRESH_INTERVAL_MS = 60000; // 60 seconds auto-sync
 const HEARTBEAT_INTERVAL_MS = 12000; // 12 seconds presence heartbeat
+const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'payment-update', 'online', 'admin'];
+const VIEW_STATE_STORAGE_KEY = 'wmd_sales_dashboard_view_state';
+
+function readSavedViewState() {
+  if (typeof window === 'undefined') return {};
+  for (const storage of [window.sessionStorage, window.localStorage]) {
+    try {
+      const raw = storage.getItem(VIEW_STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {
+      // Ignore storage access or parse errors
+    }
+  }
+  return {};
+}
+
+function writeSavedViewState(state) {
+  if (typeof window === 'undefined') return;
+  const serialized = JSON.stringify(state);
+  for (const storage of [window.sessionStorage, window.localStorage]) {
+    try {
+      storage.setItem(VIEW_STATE_STORAGE_KEY, serialized);
+    } catch {
+      // Ignore storage quota/privacy errors
+    }
+  }
+}
+
+function clearSavedViewState() {
+  if (typeof window === 'undefined') return;
+  for (const storage of [window.sessionStorage, window.localStorage]) {
+    try {
+      storage.removeItem(VIEW_STATE_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
 
 function App() {
   // SSO session hand-off from MainApp Portal
@@ -54,31 +95,48 @@ function App() {
   );
   const isAdmin = useMemo(() => isSSOAdmin(ssoSession), [ssoSession]);
 
+  const initialSavedState = useMemo(() => readSavedViewState(), []);
+
   // Active view: 'homepage' | 'kpi' | 'sales' | 'collection' | 'payment-update' | 'online' | 'admin'
   const [activeView, setActiveView] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const v = params.get('view');
-      if (v && ['homepage', 'kpi', 'sales', 'collection', 'payment-update', 'online', 'admin'].includes(v)) {
+      if (v && VALID_VIEWS.includes(v)) {
         return v;
       }
     } catch (e) {}
+    if (initialSavedState.activeView && VALID_VIEWS.includes(initialSavedState.activeView)) {
+      return initialSavedState.activeView;
+    }
     return 'homepage';
   });
 
-  // Header sub-tabs for Sales and Collection ('dashboard' | 'table')
-  const [salesSubTab, setSalesSubTab] = useState('dashboard');
-  const [collectionSubTab, setCollectionSubTab] = useState('dashboard');
+  // Header sub-tabs for Sales and Collection ('dashboard' | 'table' | 'payment-update')
+  const [salesSubTab, setSalesSubTab] = useState(() =>
+    ['dashboard', 'table'].includes(initialSavedState.salesSubTab)
+      ? initialSavedState.salesSubTab
+      : 'dashboard'
+  );
+  const [collectionSubTab, setCollectionSubTab] = useState(() =>
+    ['dashboard', 'table', 'payment-update'].includes(initialSavedState.collectionSubTab)
+      ? initialSavedState.collectionSubTab
+      : 'dashboard'
+  );
 
   // Collapsible Sidebar states (Desktop/TV collapse & Mobile drawer)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // Sales data states (default to current calendar month)
+  // Sales data states (default to current calendar month unless manually chosen)
   const [salesRows, setSalesRows] = useState([]);
   const [availableMonths, setAvailableMonths] = useState(() => [getCurrentMonthCode()]);
-  const [selectedMonth, setSelectedMonth] = useState(() => getCurrentMonthCode());
-  const hasManuallySelectedSalesMonthRef = useRef(false);
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    initialSavedState.hasManualMonth && initialSavedState.selectedMonth
+      ? initialSavedState.selectedMonth
+      : getCurrentMonthCode()
+  );
+  const hasManuallySelectedSalesMonthRef = useRef(Boolean(initialSavedState.hasManualMonth));
 
   // Payment data states
   const [paymentData, setPaymentData] = useState({ rows: [], picList: [], summary: {} });
@@ -86,6 +144,10 @@ function App() {
 
   // Collection month tabs (default to current calendar month, fallback to latest)
   const [selectedCollectionGid, setSelectedCollectionGid] = useState(() => {
+    const savedGid = initialSavedState.selectedCollectionGid;
+    if (savedGid && COLLECTION_MONTHS.some((m) => String(m.gid) === String(savedGid))) {
+      return savedGid;
+    }
     const defaultCol = getDefaultCollectionMonth(COLLECTION_MONTHS);
     return defaultCol ? defaultCol.gid : '';
   });
@@ -93,9 +155,11 @@ function App() {
 
   // Online sales month tabs (one sheet tab per month, discovered automatically)
   const [onlineTabs, setOnlineTabs] = useState([]);
-  const [selectedOnlineTab, setSelectedOnlineTab] = useState('');
+  const [selectedOnlineTab, setSelectedOnlineTab] = useState(
+    () => initialSavedState.selectedOnlineTab || ''
+  );
   const onlineTabsRef = useRef([]);
-  const selectedOnlineTabRef = useRef('');
+  const selectedOnlineTabRef = useRef(selectedOnlineTab);
 
   // Online sales data states
   const [onlineData, setOnlineData] = useState({
@@ -296,10 +360,49 @@ function App() {
       });
     }
     clearSSOSession();
+    clearSavedViewState();
     setSsoSession(null);
     const target = ssoSession?.portal_url || DEFAULT_MAIN_PORTAL_URL;
     window.location.href = target;
   };
+
+  // Persist active view, sub-tabs, and month selections across reloads & sync ?view= in URL
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (activeView === 'admin' && !isAdmin) {
+      setActiveView('homepage');
+      return;
+    }
+
+    writeSavedViewState({
+      activeView,
+      salesSubTab,
+      collectionSubTab,
+      selectedMonth,
+      hasManualMonth: hasManuallySelectedSalesMonthRef.current,
+      selectedCollectionGid,
+      selectedOnlineTab,
+    });
+
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('view') !== activeView) {
+        url.searchParams.set('view', activeView);
+        window.history.replaceState({}, document.title, url.toString());
+      }
+    } catch {
+      // Ignore history API errors in restricted environments
+    }
+  }, [
+    isAuthenticated,
+    isAdmin,
+    activeView,
+    salesSubTab,
+    collectionSubTab,
+    selectedMonth,
+    selectedCollectionGid,
+    selectedOnlineTab,
+  ]);
 
   // Record SSO login presence on entry
   useEffect(() => {

@@ -36,8 +36,14 @@ export function getSSOSession() {
           // Store in sessionStorage (persists across reloads within this tab, destroyed when tab closes)
           sessionStorage.setItem(SSO_SESSION_STORAGE_KEY, JSON.stringify(payload));
 
-          // Strip token from URL bar for clean UX
-          const cleanUrl = window.location.origin + window.location.pathname;
+          // Strip only sso_token from URL bar while preserving other params (e.g. ?view=...)
+          const cleanParams = new URLSearchParams(window.location.search);
+          cleanParams.delete('sso_token');
+          const cleanQuery = cleanParams.toString();
+          const cleanUrl =
+            window.location.origin +
+            window.location.pathname +
+            (cleanQuery ? `?${cleanQuery}` : '');
           window.history.replaceState({}, document.title, cleanUrl);
 
           return payload;
