@@ -39,12 +39,12 @@ function KpiDashboard({ salesRows = [], paymentData = {} }) {
     const collectionMap = {};
     paymentPics.forEach((pic) => {
       const name = (pic.name || '').trim().toUpperCase();
-      collectionMap[name] = {
-        target: pic.target ?? 0,
-        collected: pic.collected ?? 0,
-        pending: pic.pending ?? 0,
-        customerCount: pic.customerCount ?? 0,
-      };
+      if (!name) return;
+      const m = (collectionMap[name] ||= { target: 0, collected: 0, pending: 0, customerCount: 0 });
+      m.target += pic.target ?? 0;
+      m.collected += pic.collected ?? 0;
+      m.pending += pic.pending ?? 0;
+      m.customerCount += pic.customerCount ?? 0;
     });
     if (paymentPics.length === 0 && paymentRows.length > 0) {
       paymentRows.forEach((row) => {

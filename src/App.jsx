@@ -22,9 +22,15 @@ import wmdLogo from './assets/wmd-logo.jpg';
 import {
   fetchSalesData,
   fetchPaymentData,
+  fetchAllCollectionMonths,
   fetchOnlineData,
   fetchOnlineTabs,
   COLLECTION_MONTHS,
+  MONTH_ORDER,
+  normalizeMonth,
+  getCollectionMonthCode,
+  createEmptyPaymentData,
+  mergePaymentDataList,
   getCurrentMonthCode,
   getDefaultSalesMonth,
   getDefaultCollectionMonth,
@@ -140,6 +146,7 @@ function App() {
 
   // Payment data states
   const [paymentData, setPaymentData] = useState({ rows: [], picList: [], summary: {} });
+  const [paymentDataByMonth, setPaymentDataByMonth] = useState({});
   const [paymentUpdateData, setPaymentUpdateData] = useState({ rows: [], columns: [], sections: [] });
 
   // Collection month tabs (default to current calendar month, fallback to latest)
@@ -253,9 +260,9 @@ function App() {
     if (!isSilent) setIsLoading(true);
     setError(null);
     try {
-      const [salesRes, paymentRes, onlineRes, paymentUpdateRes] = await Promise.all([
+      const [salesRes, allCollectionRes, onlineRes, paymentUpdateRes] = await Promise.all([
         fetchSalesData(),
-        fetchPaymentData(selectedCollectionGidRef.current),
+        fetchAllCollectionMonths(COLLECTION_MONTHS),
         (async () => {
           const tabs = await fetchOnlineTabs(onlineTabsRef.current);
           if (tabs.length === 0) return null;
@@ -270,9 +277,16 @@ function App() {
         fetchPaymentUpdateData(),
       ]);
 
+      const activeCollectionGid = String(selectedCollectionGidRef.current || '');
+      let activePaymentRes = allCollectionRes?.byGid?.[activeCollectionGid];
+      if (!activePaymentRes) {
+        activePaymentRes = await fetchPaymentData(selectedCollectionGidRef.current);
+      }
+
       setSalesRows(salesRes.rows);
       setAvailableMonths(salesRes.availableMonths);
-      setPaymentData(paymentRes);
+      setPaymentDataByMonth(allCollectionRes?.byMonth || {});
+      setPaymentData(activePaymentRes);
       if (paymentUpdateRes) {
         setPaymentUpdateData(paymentUpdateRes);
       }
@@ -439,8 +453,41 @@ function App() {
   // Filter sales rows according to selected month
   const filteredSalesRows = useMemo(() => {
     if (selectedMonth === 'ALL') return salesRows;
-    return salesRows.filter((r) => r.month === selectedMonth);
+    const targetMonth = normalizeMonth(selectedMonth);
+    return salesRows.filter((r) => normalizeMonth(r.month) === targetMonth);
   }, [salesRows, selectedMonth]);
+
+  // Unified month list for KPI page (union of Sales months and Collection months)
+  const kpiAvailableMonths = useMemo(() => {
+    const monthsSet = new Set();
+    availableMonths.forEach((m) => {
+      const code = normalizeMonth(m);
+      if (code) monthsSet.add(code);
+    });
+    COLLECTION_MONTHS.forEach((cm) => {
+      const code = getCollectionMonthCode(cm);
+      if (code) monthsSet.add(code);
+    });
+    return Array.from(monthsSet).sort((a, b) => {
+      const ia = MONTH_ORDER.indexOf(a);
+      const ib = MONTH_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+  }, [availableMonths]);
+
+  // Collection data strictly matched to the selected month on the KPI page.
+  // If no collection sheet exists for that month (e.g. DEC before it's added), returns 0s.
+  const kpiPaymentData = useMemo(() => {
+    if (selectedMonth === 'ALL') {
+      return mergePaymentDataList(Object.values(paymentDataByMonth));
+    }
+    const targetMonth = normalizeMonth(selectedMonth);
+    if (!targetMonth) return createEmptyPaymentData();
+    return paymentDataByMonth[targetMonth] || createEmptyPaymentData();
+  }, [selectedMonth, paymentDataByMonth]);
 
   const activeSubTab = activeView === 'sales' ? salesSubTab : collectionSubTab;
   const handleSubTabChange = (tab) => {
@@ -489,6 +536,11 @@ function App() {
       const data = await fetchPaymentData(newGid);
       if (selectedCollectionGidRef.current === newGid) {
         setPaymentData(data);
+      }
+      const matchedMonth = COLLECTION_MONTHS.find((m) => String(m.gid) === String(newGid));
+      const monthCode = getCollectionMonthCode(matchedMonth);
+      if (monthCode) {
+        setPaymentDataByMonth((prev) => ({ ...prev, [monthCode]: data }));
       }
     } catch (err) {
       console.error('Failed to fetch collection tab for selected month:', err);
@@ -738,7 +790,7 @@ function App() {
           <TvControls
             selectedMonth={selectedMonth}
             onMonthChange={handleMonthChange}
-            availableMonths={availableMonths}
+            availableMonths={activeView === 'kpi' ? kpiAvailableMonths : availableMonths}
             onlineTabs={onlineTabs}
             selectedOnlineTab={selectedOnlineTab}
             onOnlineTabChange={handleOnlineTabChange}
@@ -806,7 +858,7 @@ function App() {
               {activeView === 'kpi' && (
                 <KpiDashboard
                   salesRows={filteredSalesRows}
-                  paymentData={paymentData}
+                  paymentData={kpiPaymentData}
                   selectedMonth={selectedMonth}
                 />
               )}

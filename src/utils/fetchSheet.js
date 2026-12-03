@@ -101,6 +101,164 @@ export function getDefaultSalesMonth(availableMonths = [], date = new Date()) {
 }
 
 /**
+ * Returns an empty payment data structure (all zeros) for months
+ * that do not have collection data yet.
+ */
+export function createEmptyPaymentData() {
+  return {
+    rows: [],
+    picList: [],
+    summary: {
+      totalTarget: 0,
+      totalCollected: 0,
+      totalPending: 0,
+      overallCollectionRate: null,
+      overallPendingRate: null,
+      totalCustomers: 0,
+    },
+  };
+}
+
+/**
+ * Extracts the standard 3-letter month code (e.g. 'OCT', 'NOV', 'DEC')
+ * from a COLLECTION_MONTHS entry.
+ */
+export function getCollectionMonthCode(monthEntry) {
+  if (!monthEntry) return '';
+  const fromLabel = normalizeMonth(monthEntry.label);
+  if (MONTH_ORDER.includes(fromLabel)) return fromLabel;
+  if (monthEntry.tab) {
+    const tokens = String(monthEntry.tab).trim().toUpperCase().split(/[\s\-_/]+/);
+    for (const token of tokens) {
+      const code = normalizeMonth(token);
+      if (MONTH_ORDER.includes(code)) return code;
+    }
+  }
+  return fromLabel || '';
+}
+
+/**
+ * Finds the configured COLLECTION_MONTHS entry matching a given month code,
+ * or returns null if that month has no collection sheet configured yet.
+ */
+export function findCollectionMonthByCode(monthCode, collectionMonths = COLLECTION_MONTHS) {
+  const targetCode = normalizeMonth(monthCode);
+  if (!targetCode || !Array.isArray(collectionMonths)) return null;
+  return collectionMonths.find((m) => getCollectionMonthCode(m) === targetCode) || null;
+}
+
+/**
+ * Merges multiple payment data objects (e.g. across all collection months for 'ALL' view).
+ */
+export function mergePaymentDataList(dataList = []) {
+  const validList = (Array.isArray(dataList) ? dataList : []).filter(Boolean);
+  if (validList.length === 0) return createEmptyPaymentData();
+
+  const rows = [];
+  const picMap = {};
+  let totalTarget = 0;
+  let totalCollected = 0;
+  let totalPending = 0;
+  let hasTarget = false;
+
+  validList.forEach((data) => {
+    if (Array.isArray(data.rows)) {
+      rows.push(...data.rows);
+    }
+    const pics = Array.isArray(data.picList) ? data.picList : [];
+    pics.forEach((pic) => {
+      const key = String(pic.name || 'Unassigned').trim().toUpperCase();
+      if (!picMap[key]) {
+        picMap[key] = {
+          name: pic.name || 'Unassigned',
+          target: 0,
+          hasTarget: false,
+          collected: 0,
+          pending: 0,
+          customerCount: 0,
+        };
+      }
+      const target = Number(pic.target) || 0;
+      const collected = Number(pic.collected) || 0;
+      const pending = Number(pic.pending) || 0;
+      const customerCount = Number(pic.customerCount) || 0;
+
+      if (pic.hasTarget || target > 0) {
+        picMap[key].hasTarget = true;
+        hasTarget = true;
+      }
+      picMap[key].target += target;
+      picMap[key].collected += collected;
+      picMap[key].pending += pending;
+      picMap[key].customerCount += customerCount;
+
+      totalTarget += target;
+      totalCollected += collected;
+      totalPending += pending;
+    });
+  });
+
+  const picList = Object.values(picMap).map((pic) => {
+    const combined = pic.collected + pic.pending;
+    const basis = pic.hasTarget && pic.target > 0 ? pic.target : combined;
+    return {
+      ...pic,
+      collectionPercent: basis > 0 ? (pic.collected / basis) * 100 : null,
+      pendingPercent: basis > 0 ? (pic.pending / basis) * 100 : null,
+    };
+  });
+
+  const combinedTotal = totalCollected + totalPending;
+  const overallBasis = hasTarget && totalTarget > 0 ? totalTarget : combinedTotal;
+
+  return {
+    rows,
+    picList,
+    summary: {
+      totalTarget: hasTarget ? totalTarget : 0,
+      totalCollected,
+      totalPending,
+      overallCollectionRate: overallBasis > 0 ? (totalCollected / overallBasis) * 100 : null,
+      overallPendingRate: overallBasis > 0 ? (totalPending / overallBasis) * 100 : null,
+      totalCustomers: rows.length,
+    },
+  };
+}
+
+/**
+ * Fetches all configured collection month tabs concurrently and indexes them
+ * by normalized 3-letter month code (e.g. 'OCT', 'NOV') and by GID.
+ */
+export async function fetchAllCollectionMonths(collectionMonths = COLLECTION_MONTHS) {
+  if (!Array.isArray(collectionMonths) || collectionMonths.length === 0) {
+    return { byMonth: {}, byGid: {} };
+  }
+
+  const results = await Promise.allSettled(
+    collectionMonths.map(async (entry) => ({
+      entry,
+      monthCode: getCollectionMonthCode(entry),
+      data: await fetchPaymentData(entry.gid),
+    }))
+  );
+
+  const byMonth = {};
+  const byGid = {};
+
+  results.forEach((res) => {
+    if (res.status === 'fulfilled' && res.value) {
+      const { entry, monthCode, data } = res.value;
+      if (monthCode) byMonth[monthCode] = data;
+      if (entry?.gid != null) byGid[String(entry.gid)] = data;
+    } else if (res.status === 'rejected') {
+      console.warn('Failed to fetch collection month tab:', res.reason);
+    }
+  });
+
+  return { byMonth, byGid };
+}
+
+/**
  * Picks the default Collection month entry: current calendar month if configured,
  * otherwise the latest configured month.
  */
@@ -110,7 +268,7 @@ export function getDefaultCollectionMonth(collectionMonths = COLLECTION_MONTHS, 
   }
   const currentCode = getCurrentMonthCode(date);
   const matched = collectionMonths.find(
-    (m) => normalizeMonth(m.label || m.tab) === currentCode
+    (m) => getCollectionMonthCode(m) === currentCode
   );
   return matched || collectionMonths[collectionMonths.length - 1];
 }
