@@ -185,279 +185,529 @@
   filter: drop-shadow(0 4px 10px rgba(30, 27, 75, 0.14));
 }
 
-/* Base transform origins for KPI teddy parts */
-.kpi-teddy-svg .teddy-body-group { transform-origin: 60px 115px; }
-.kpi-teddy-svg .teddy-head       { transform-origin: 60px 52px; }
-.kpi-teddy-svg .teddy-arm-left   { transform-origin: 30px 72px; }
-.kpi-teddy-svg .teddy-arm-right  { transform-origin: 90px 72px; }
-.kpi-teddy-svg .teddy-leg-left   { transform-origin: 47px 104px; }
-.kpi-teddy-svg .teddy-leg-right  { transform-origin: 73px 104px; }
-.kpi-teddy-svg .teddy-shadow     { transform-origin: 60px 133px; }
+/* ── KPI Animal Avatar Base Transform Origins (180×160 viewBox) ── */
+.kpi-avatar-svg .av-body-group { transform-origin: 90px 134px; }
+.kpi-avatar-svg .av-head       { transform-origin: 90px 72px; }
+.kpi-avatar-svg .av-arm-left   { transform-origin: 67px 84px; }
+.kpi-avatar-svg .av-arm-right  { transform-origin: 113px 84px; }
+.kpi-avatar-svg .av-leg-left   { transform-origin: 78px 116px; }
+.kpi-avatar-svg .av-leg-right  { transform-origin: 102px 116px; }
+.kpi-avatar-svg .av-ear-left   { transform-origin: 68px 42px; }
+.kpi-avatar-svg .av-ear-right  { transform-origin: 112px 42px; }
+.kpi-avatar-svg .av-tail       { transform-origin: 71px 116px; }
+.kpi-avatar-svg .av-shadow     { transform-origin: 90px 137px; }
+.kpi-avatar-svg .av-crown      { transform-origin: 0px 8px; }
+.kpi-avatar-svg .av-white-cloth { transform-origin: 0px 6px; }
 
-/* 1. Push harder (<40%) — Very bad projectile green vomit */
-.kpi-teddy-svg--danger .teddy-body-group {
-  animation: kpi-vomit-heave 1.1s cubic-bezier(0.36, 0, 0.66, 1) infinite;
+/* ════════════════════════════════════════════════════════════════
+   1. VOMIT (<40%, 'danger') — Leaning forward, realistic 2-wave heave
+      with thick green vomit stream, chunks, splashes & bubbling puddle
+   ════════════════════════════════════════════════════════════════ */
+.kpi-avatar--danger .av-body-group {
+  animation: av-vomit-body 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-.kpi-teddy-svg--danger .teddy-head {
-  animation: kpi-vomit-head 1.1s ease-in-out infinite;
+.kpi-avatar--danger .av-head {
+  animation: av-vomit-head 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-arm-left {
-  animation: kpi-vomit-arm-l 1.1s ease-in-out infinite;
+.kpi-avatar--danger .av-arm-left {
+  animation: av-vomit-arm-l 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-arm-right {
-  animation: kpi-vomit-arm-r 1.1s ease-in-out infinite;
+.kpi-avatar--danger .av-arm-right {
+  animation: av-vomit-arm-r 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-stream {
-  transform-origin: 60px 53px;
-  animation: kpi-vomit-pour 1.1s ease-in-out infinite;
+.kpi-avatar--danger .av-ear-left {
+  animation: av-vomit-ear-l 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-puddle {
-  transform-origin: 60px 134px;
-  animation: kpi-puddle-pulse 1.1s ease-in-out infinite;
+.kpi-avatar--danger .av-ear-right {
+  animation: av-vomit-ear-r 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-bubble--1 {
-  animation: kpi-bubble-pop 0.8s ease-out infinite;
+.kpi-avatar--danger .av-tail {
+  animation: av-vomit-tail 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-bubble--2 {
-  animation: kpi-bubble-pop 0.8s ease-out 0.35s infinite;
+.kpi-avatar--danger .av-vomit-stream {
+  transform-origin: 90px 67px;
+  animation: av-vomit-stream 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-chunk--1 {
-  animation: kpi-chunk-fall 0.75s linear infinite;
+.kpi-avatar--danger .av-vomit-puddle {
+  transform-origin: 124px 137px;
+  animation: av-vomit-puddle 1.85s ease-in-out infinite;
 }
-.kpi-teddy-svg--danger .teddy-vomit-chunk--2 {
-  animation: kpi-chunk-fall 0.75s linear 0.25s infinite;
-}
-.kpi-teddy-svg--danger .teddy-vomit-chunk--3 {
-  animation: kpi-chunk-fall 0.75s linear 0.5s infinite;
-}
-.kpi-teddy-svg--danger .teddy-vomit-drop--1 {
-  animation: kpi-drop-splat-l 0.9s ease-out infinite;
-}
-.kpi-teddy-svg--danger .teddy-vomit-drop--2 {
-  animation: kpi-drop-splat-r 0.9s ease-out 0.2s infinite;
-}
-.kpi-teddy-svg--danger .teddy-vomit-drop--3 {
-  animation: kpi-drop-splat-l 0.9s ease-out 0.45s infinite;
-}
-.kpi-teddy-svg--danger .teddy-vomit-drop--4 {
-  animation: kpi-drop-splat-r 0.9s ease-out 0.6s infinite;
-}
-
-@keyframes kpi-vomit-heave {
-  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  18%      { transform: translateY(-2px) scale(1.04, 0.94) rotate(-5deg); }
-  35%      { transform: translateY(8px) scale(0.96, 0.88) rotate(6deg); }
-  52%      { transform: translateY(3px) scale(1.03, 0.93) rotate(-4deg); }
-  70%      { transform: translateY(9px) scale(0.95, 0.86) rotate(5deg); }
-  88%      { transform: translateY(2px) scale(1, 0.96) rotate(-2deg); }
-}
-@keyframes kpi-vomit-head {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  20%      { transform: rotate(-9deg) translateY(2px); }
-  40%      { transform: rotate(10deg) translateY(7px); }
-  65%      { transform: rotate(-7deg) translateY(6px); }
-}
-@keyframes kpi-vomit-arm-l {
-  0%, 100% { transform: rotate(-18deg); }
-  40%, 70% { transform: rotate(-45deg); }
-}
-@keyframes kpi-vomit-arm-r {
-  0%, 100% { transform: rotate(18deg); }
-  40%, 70% { transform: rotate(45deg); }
-}
-@keyframes kpi-vomit-pour {
-  0%       { transform: scaleY(0.55) scaleX(0.8); opacity: 0.78; }
-  35%, 72% { transform: scaleY(1.12) scaleX(1.18); opacity: 1; }
-  100%     { transform: scaleY(0.55) scaleX(0.8); opacity: 0.78; }
-}
-@keyframes kpi-puddle-pulse {
-  0%, 100% { transform: scaleX(0.92) scaleY(0.9); }
-  45%, 70% { transform: scaleX(1.2) scaleY(1.15); }
-}
-@keyframes kpi-bubble-pop {
-  0%   { transform: translateY(0) scale(0.5); opacity: 0.9; }
-  70%  { transform: translateY(-5px) scale(1.3); opacity: 1; }
-  100% { transform: translateY(-7px) scale(0.2); opacity: 0; }
-}
-@keyframes kpi-chunk-fall {
-  0%   { transform: translateY(-16px) scale(0.85); opacity: 0; }
-  25%  { opacity: 1; }
-  100% { transform: translateY(26px) scale(1.1); opacity: 0; }
-}
-@keyframes kpi-drop-splat-l {
-  0%   { transform: translate(0, -18px) scale(0.7); opacity: 0; }
-  30%  { opacity: 1; }
-  100% { transform: translate(-12px, 18px) scale(1.15); opacity: 0; }
-}
-@keyframes kpi-drop-splat-r {
-  0%   { transform: translate(0, -18px) scale(0.7); opacity: 0; }
-  30%  { opacity: 1; }
-  100% { transform: translate(12px, 18px) scale(1.15); opacity: 0; }
-}
-
-/* 2. Keep going (40–69%) — Nauseous: faint -> wake up -> faint again */
-.kpi-teddy-svg--progress .teddy-body-group {
-  animation: kpi-nausea-faint 4.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-head {
-  animation: kpi-nausea-head-faint 4.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-arm-left {
-  animation: kpi-nausea-arm-l 4.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-arm-right {
-  animation: kpi-nausea-arm-r 4.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-shadow {
-  animation: kpi-nausea-shadow 4.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-dizzy-fx {
-  transform-origin: 60px 14px;
-  animation: kpi-dizzy-float 1.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--progress .teddy-sweat {
-  animation: kpi-sweat-drip 1.6s ease-in-out infinite;
-}
-
-@keyframes kpi-nausea-faint {
-  0%        { transform: translate(0, 0) rotate(-3deg); }
-  10%       { transform: translate(3px, 0) rotate(6deg); }
-  18%       { transform: translate(-4px, 2px) rotate(-8deg); }
-  /* Faints & collapses onto floor */
-  30%, 54%  { transform: translate(18px, 32px) rotate(82deg); }
-  /* Groggy wake up */
-  68%       { transform: translate(2px, 4px) rotate(-6deg); }
-  78%       { transform: translate(-3px, 0) rotate(5deg); }
-  88%       { transform: translate(2px, 0) rotate(-5deg); }
-  100%      { transform: translate(0, 0) rotate(-3deg); }
-}
-@keyframes kpi-nausea-head-faint {
-  0%, 18%   { transform: rotate(6deg); }
-  30%, 54%  { transform: rotate(12deg); }
-  68%, 100% { transform: rotate(-6deg); }
-}
-@keyframes kpi-nausea-arm-l {
-  0%, 18%   { transform: rotate(-28deg); }
-  30%, 54%  { transform: rotate(20deg); }
-  68%, 100% { transform: rotate(-24deg); }
-}
-@keyframes kpi-nausea-arm-r {
-  0%, 18%   { transform: rotate(28deg); }
-  30%, 54%  { transform: rotate(-18deg); }
-  68%, 100% { transform: rotate(24deg); }
-}
-@keyframes kpi-nausea-shadow {
-  0%, 18%   { transform: translateX(0) scaleX(1); }
-  30%, 54%  { transform: translateX(-10px) scaleX(1.55); }
-  68%, 100% { transform: translateX(0) scaleX(1); }
-}
-@keyframes kpi-dizzy-float {
-  0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 0.85; }
-  50%      { transform: translateY(-4px) rotate(8deg); opacity: 1; }
-}
-@keyframes kpi-sweat-drip {
-  0%, 100% { transform: translateY(0); opacity: 0.7; }
-  50%      { transform: translateY(4px); opacity: 1; }
-}
-
-/* 3. Great job (70–89%) — Sick in bed with white cloth on forehead */
-.kpi-teddy-svg--good .teddy-body-group {
-  animation: kpi-bed-breathe 2.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--good .teddy-head {
-  animation: kpi-bed-shiver 2.4s ease-in-out infinite;
-}
-.kpi-teddy-svg--good .teddy-sweat {
-  animation: kpi-sweat-drip 2s ease-in-out infinite;
-}
-@keyframes kpi-bed-breathe {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(-1.5px) scaleY(1.015); }
-}
-@keyframes kpi-bed-shiver {
-  0%, 40%, 100% { transform: rotate(0deg); }
-  45%           { transform: rotate(-1.8deg); }
-  50%           { transform: rotate(1.8deg); }
-  55%           { transform: rotate(-1.2deg); }
-  60%           { transform: rotate(0deg); }
-}
-
-/* 4. Superstar (90%+) — Wearing crown & dance hyper */
-.kpi-teddy-svg--excellent .teddy-body-group {
-  animation: kpi-hyper-jump 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-}
-.kpi-teddy-svg--excellent .teddy-head {
-  animation: kpi-hyper-head 0.52s ease-in-out infinite;
-}
-.kpi-teddy-svg--excellent .teddy-arm-left {
-  animation: kpi-hyper-arm-l 0.26s ease-in-out infinite alternate;
-}
-.kpi-teddy-svg--excellent .teddy-arm-right {
-  animation: kpi-hyper-arm-r 0.26s ease-in-out infinite alternate;
-}
-.kpi-teddy-svg--excellent .teddy-leg-left {
-  animation: kpi-hyper-leg-l 0.26s ease-in-out infinite alternate;
-}
-.kpi-teddy-svg--excellent .teddy-leg-right {
-  animation: kpi-hyper-leg-r 0.26s ease-in-out infinite alternate;
-}
-.kpi-teddy-svg--excellent .teddy-shadow {
-  animation: kpi-hyper-shadow 0.52s ease-in-out infinite;
-}
-.kpi-teddy-svg--excellent .teddy-crown {
-  animation: kpi-crown-bounce 0.52s ease-in-out infinite;
-}
-.kpi-teddy-svg--excellent .teddy-star {
+.kpi-avatar--danger .av-vomit-bubble {
   transform-box: fill-box;
   transform-origin: center;
-  animation: kpi-star-twinkle 0.65s ease-in-out infinite alternate;
 }
-.kpi-teddy-svg--excellent .teddy-star--2 { animation-delay: 0.15s; }
-.kpi-teddy-svg--excellent .teddy-star--3 { animation-delay: 0.3s; }
-.kpi-teddy-svg--excellent .teddy-star--4 { animation-delay: 0.45s; }
+.kpi-avatar--danger .av-vomit-bubble--1 { animation: av-bubble-pop 0.95s ease-out infinite; }
+.kpi-avatar--danger .av-vomit-bubble--2 { animation: av-bubble-pop 0.95s ease-out 0.32s infinite; }
+.kpi-avatar--danger .av-vomit-bubble--3 { animation: av-bubble-pop 0.95s ease-out 0.64s infinite; }
 
-@keyframes kpi-hyper-jump {
-  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1, 1); }
-  25%      { transform: translateY(-13px) rotate(4deg) scale(0.96, 1.05); }
-  50%      { transform: translateY(0) rotate(5deg) scale(1.05, 0.94); }
-  75%      { transform: translateY(-11px) rotate(-4deg) scale(0.96, 1.05); }
-}
-@keyframes kpi-hyper-head {
-  0%, 100% { transform: rotate(-7deg); }
-  50%      { transform: rotate(7deg); }
-}
-@keyframes kpi-hyper-arm-l {
-  0%   { transform: rotate(-55deg); }
-  100% { transform: rotate(35deg); }
-}
-@keyframes kpi-hyper-arm-r {
-  0%   { transform: rotate(55deg); }
-  100% { transform: rotate(-35deg); }
-}
-@keyframes kpi-hyper-leg-l {
-  0%   { transform: rotate(-16deg) translateY(-2px); }
-  100% { transform: rotate(14deg) translateY(1px); }
-}
-@keyframes kpi-hyper-leg-r {
-  0%   { transform: rotate(16deg) translateY(1px); }
-  100% { transform: rotate(-14deg) translateY(-2px); }
-}
-@keyframes kpi-hyper-shadow {
-  0%, 100% { transform: scaleX(1.05); opacity: 0.24; }
-  25%, 75% { transform: scaleX(0.68); opacity: 0.1; }
-}
-@keyframes kpi-crown-bounce {
-  0%, 100% { transform: translate(60px, 8px) rotate(-4deg); }
-  50%      { transform: translate(60px, 4px) rotate(4deg); }
-}
-@keyframes kpi-star-twinkle {
-  0%   { transform: scale(0.75) rotate(-10deg); opacity: 0.55; }
-  100% { transform: scale(1.25) rotate(14deg); opacity: 1; }
+.kpi-avatar--danger .av-vomit-chunk--1 { animation: av-chunk-tumble 0.85s linear infinite; }
+.kpi-avatar--danger .av-vomit-chunk--2 { animation: av-chunk-tumble 0.85s linear 0.28s infinite; }
+.kpi-avatar--danger .av-vomit-chunk--3 { animation: av-chunk-tumble 0.85s linear 0.56s infinite; }
+
+.kpi-avatar--danger .av-vomit-drop--1 { animation: av-drop-l 0.95s ease-out infinite; }
+.kpi-avatar--danger .av-vomit-drop--2 { animation: av-drop-r 0.95s ease-out 0.2s infinite; }
+.kpi-avatar--danger .av-vomit-drop--3 { animation: av-drop-l 0.95s ease-out 0.48s infinite; }
+.kpi-avatar--danger .av-vomit-drop--4 { animation: av-drop-r 0.95s ease-out 0.65s infinite; }
+
+.kpi-avatar--danger .av-sweat {
+  animation: av-sweat-drop 1.2s ease-in infinite;
 }
 
-/* 5. Neutral (No data) */
-.kpi-teddy-svg--neutral .teddy-body-group {
-  animation: kpi-bed-breathe 3s ease-in-out infinite;
+@keyframes av-vomit-body {
+  0%, 100% { transform: translateY(0) rotate(9deg) scale(1, 1); }
+  13%      { transform: translateY(-2px) rotate(3deg) scale(1.05, 0.95); }
+  29%      { transform: translateY(7px) rotate(19deg) scale(0.95, 0.91); }
+  45%      { transform: translateY(2px) rotate(11deg) scale(1.03, 0.96); }
+  62%      { transform: translateY(9px) rotate(22deg) scale(0.94, 0.89); }
+  82%      { transform: translateY(2px) rotate(11deg) scale(1, 0.97); }
+}
+@keyframes av-vomit-head {
+  0%, 100% { transform: rotate(3deg) translateY(0); }
+  13%      { transform: rotate(-7deg) translateY(-1px); }
+  29%      { transform: rotate(12deg) translateY(4px); }
+  45%      { transform: rotate(2deg) translateY(1px); }
+  62%      { transform: rotate(15deg) translateY(5px); }
+  82%      { transform: rotate(4deg) translateY(1px); }
+}
+@keyframes av-vomit-arm-l {
+  /* Clutches stomach during heaves */
+  0%, 100% { transform: rotate(-28deg); }
+  29%, 62% { transform: rotate(-48deg); }
+  45%      { transform: rotate(-32deg); }
+}
+@keyframes av-vomit-arm-r {
+  /* Reaches forward-right like bracing against wall/knees */
+  0%, 100% { transform: rotate(-32deg); }
+  29%, 62% { transform: rotate(-56deg); }
+  45%      { transform: rotate(-38deg); }
+}
+@keyframes av-vomit-ear-l {
+  0%, 100% { transform: rotate(0deg); }
+  29%, 62% { transform: rotate(-10deg); }
+}
+@keyframes av-vomit-ear-r {
+  0%, 100% { transform: rotate(0deg); }
+  29%, 62% { transform: rotate(10deg); }
+}
+@keyframes av-vomit-tail {
+  0%, 100% { transform: rotate(0deg); }
+  29%, 62% { transform: rotate(14deg); }
+}
+@keyframes av-vomit-stream {
+  0%, 100% { transform: scale(0.55, 0.48); opacity: 0.42; }
+  13%      { transform: scale(0.45, 0.35); opacity: 0.25; }
+  27%, 37% { transform: scale(1.08, 1.04); opacity: 1; }
+  47%      { transform: scale(0.76, 0.8); opacity: 0.72; }
+  60%, 72% { transform: scale(1.16, 1.08); opacity: 1; }
+  86%      { transform: scale(0.62, 0.56); opacity: 0.45; }
+}
+@keyframes av-vomit-puddle {
+  0%, 100% { transform: scaleX(0.92) scaleY(0.92); }
+  32%, 68% { transform: scaleX(1.16) scaleY(1.12); }
+}
+@keyframes av-bubble-pop {
+  0%   { transform: translateY(0) scale(0.45); opacity: 0.9; }
+  68%  { transform: translateY(-6px) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-9px) scale(0.2); opacity: 0; }
+}
+@keyframes av-chunk-tumble {
+  0%   { transform: translate(-10px, -16px) scale(0.75); opacity: 0; }
+  22%  { opacity: 1; }
+  100% { transform: translate(16px, 28px) scale(1.1); opacity: 0; }
+}
+@keyframes av-drop-l {
+  0%   { transform: translate(6px, -16px) scale(0.65); opacity: 0; }
+  28%  { opacity: 1; }
+  100% { transform: translate(-12px, 16px) scale(1.1); opacity: 0; }
+}
+@keyframes av-drop-r {
+  0%   { transform: translate(-6px, -16px) scale(0.65); opacity: 0; }
+  28%  { opacity: 1; }
+  100% { transform: translate(14px, 16px) scale(1.1); opacity: 0; }
+}
+@keyframes av-sweat-drop {
+  0%   { transform: translateY(-2px); opacity: 0; }
+  25%  { opacity: 1; }
+  85%  { transform: translateY(7px); opacity: 0.95; }
+  100% { transform: translateY(10px); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   2. NAUSEOUS & FAINT (40-69%, 'progress')
+      Prominent spinning spiral + orbiting stars ABOVE head,
+      spinning spiral eyes, nauseous sway -> realistic sideways FAINT
+      flat on ground -> groggy recovery
+   ════════════════════════════════════════════════════════════════ */
+.kpi-avatar--progress .av-body-group {
+  animation: av-nausea-faint 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.kpi-avatar--progress .av-head {
+  animation: av-nausea-head 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-arm-left {
+  animation: av-nausea-arm-l 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-arm-right {
+  animation: av-nausea-arm-r 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-leg-left {
+  animation: av-nausea-leg-l 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-leg-right {
+  animation: av-nausea-leg-r 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-shadow {
+  animation: av-nausea-shadow 5.4s ease-in-out infinite;
+}
+.kpi-avatar--progress .av-faint-dust {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: av-faint-dust 5.4s ease-out infinite;
+}
+.kpi-avatar--progress .av-dizzy-tracker {
+  animation: av-dizzy-track 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.kpi-avatar--progress .av-dizzy-spiral-spin {
+  transform-origin: 0px 0px;
+  animation: av-spiral-rotate 1.15s linear infinite;
+}
+.kpi-avatar--progress .av-dizzy-stars {
+  transform-origin: 0px 0px;
+  animation: av-stars-orbit 2.1s linear infinite;
+}
+.kpi-avatar--progress .av-eye-spin--l {
+  transform-origin: 0px 0px;
+  animation: av-eye-spin-cw 1.0s linear infinite;
+}
+.kpi-avatar--progress .av-eye-spin--r {
+  transform-origin: 0px 0px;
+  animation: av-eye-spin-ccw 1.0s linear infinite;
+}
+.kpi-avatar--progress .av-sweat {
+  animation: av-sweat-drop 1.8s ease-in infinite;
+}
+
+@keyframes av-nausea-faint {
+  0%       { transform: translate(0, 0) rotate(-4deg); }
+  8%       { transform: translate(3px, 0) rotate(6deg); }
+  16%      { transform: translate(-4px, 1px) rotate(-8deg); }
+  23%      { transform: translate(4px, 1px) rotate(11deg); }
+  29%      { transform: translate(4px, 0px) rotate(24deg); }
+  /* Accelerating collapse sideways onto the floor! */
+  37%      { transform: translate(0px, -13px) rotate(86deg); }
+  /* Tiny realistic bounce on floor impact */
+  40%      { transform: translate(0px, -18px) rotate(78deg); }
+  /* Fainted limp on the ground (100% unclipped inside frame!) */
+  44%, 74% { transform: translate(0px, -14px) rotate(84deg); }
+  /* Groggy struggle pushing back up */
+  83%      { transform: translate(2px, -4px) rotate(32deg); }
+  92%      { transform: translate(-2px, 0) rotate(-6deg); }
+  100%     { transform: translate(0, 0) rotate(-4deg); }
+}
+@keyframes av-nausea-head {
+  0%, 24%  { transform: rotate(7deg); }
+  29%      { transform: rotate(14deg); }
+  37%, 74% { transform: rotate(8deg); }
+  83%      { transform: rotate(-10deg); }
+  100%     { transform: rotate(7deg); }
+}
+@keyframes av-nausea-arm-l {
+  /* Clutches belly while nauseous -> splays limp upward when fainted */
+  0%, 24%  { transform: rotate(-34deg); }
+  37%, 74% { transform: rotate(46deg); }
+  85%, 100%{ transform: rotate(-30deg); }
+}
+@keyframes av-nausea-arm-r {
+  /* Rests naturally forward along the floor when fainted (no floor clipping!) */
+  0%, 24%  { transform: rotate(32deg); }
+  37%, 74% { transform: rotate(-10deg); }
+  85%, 100%{ transform: rotate(28deg); }
+}
+@keyframes av-nausea-leg-l {
+  0%, 28%  { transform: rotate(0deg); }
+  37%, 74% { transform: rotate(12deg); }
+  85%, 100%{ transform: rotate(0deg); }
+}
+@keyframes av-nausea-leg-r {
+  0%, 28%  { transform: rotate(0deg); }
+  37%, 74% { transform: rotate(-10deg); }
+  85%, 100%{ transform: rotate(0deg); }
+}
+@keyframes av-nausea-shadow {
+  0%, 24%  { transform: translateX(0) scaleX(1); }
+  37%, 74% { transform: translateX(46px) scaleX(1.75); }
+  86%, 100%{ transform: translateX(0) scaleX(1); }
+}
+@keyframes av-faint-dust {
+  0%, 35%  { opacity: 0; transform: scale(0.4) translateY(4px); }
+  38%      { opacity: 0.9; transform: scale(1.1) translateY(0); }
+  47%      { opacity: 0; transform: scale(1.6) translateY(-9px); }
+  100%     { opacity: 0; transform: scale(0.4) translateY(4px); }
+}
+@keyframes av-dizzy-track {
+  /* Hovering prominently right ABOVE the head while standing, smoothly following above head when fainted! */
+  0%       { transform: translate(52px, 10px) scale(1); }
+  8%       { transform: translate(62px, 9px) scale(1.04); }
+  16%      { transform: translate(48px, 10px) scale(1); }
+  23%      { transform: translate(66px, 10px) scale(1.06); }
+  29%      { transform: translate(84px, 16px) scale(1.08); }
+  37%      { transform: translate(134px, 63px) scale(1.08); }
+  44%      { transform: translate(134px, 59px) scale(1.04); }
+  59%      { transform: translate(134px, 54px) scale(1.08); }
+  74%      { transform: translate(134px, 59px) scale(1.04); }
+  83%      { transform: translate(92px, 20px) scale(1); }
+  92%      { transform: translate(52px, 10px) scale(1); }
+  100%     { transform: translate(52px, 10px) scale(1); }
+}
+@keyframes av-spiral-rotate {
+  0%   { transform: scaleY(0.55) rotate(0deg); }
+  100% { transform: scaleY(0.55) rotate(360deg); }
+}
+@keyframes av-stars-orbit {
+  0%   { transform: scaleY(0.62) translateY(0) rotate(0deg); }
+  50%  { transform: scaleY(0.62) translateY(-3px) rotate(-180deg); }
+  100% { transform: scaleY(0.62) translateY(0) rotate(-360deg); }
+}
+@keyframes av-eye-spin-cw {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes av-eye-spin-ccw {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   3. SICK IN BED (70-89%, 'good')
+      Laying horizontally on cozy bed & pillow, crisp white cloth
+      on forehead, thermometer, slow breathing & occasional fever shiver
+   ════════════════════════════════════════════════════════════════ */
+.kpi-avatar--good .av-blanket-group {
+  transform-origin: 112px 122px;
+  animation: av-bed-breathe 3.2s ease-in-out infinite;
+}
+.kpi-avatar--good .av-head {
+  animation: av-bed-head-shiver 3.2s ease-in-out infinite;
+}
+.kpi-avatar--good .av-white-cloth {
+  animation: av-cloth-breathe 3.2s ease-in-out infinite;
+}
+.kpi-avatar--good .av-mercury {
+  animation: av-fever-pulse 1.6s ease-in-out infinite;
+}
+.kpi-avatar--good .av-sweat {
+  animation: av-sweat-drop 2.4s ease-in infinite;
+}
+.kpi-avatar--good .av-fever-wisp--1 {
+  animation: av-wisp-rise 2.6s ease-in-out infinite;
+}
+.kpi-avatar--good .av-fever-wisp--2 {
+  animation: av-wisp-rise 2.6s ease-in-out 1.1s infinite;
+}
+.kpi-avatar--good .av-sleep-z--1 {
+  animation: av-z-float 3s ease-in-out infinite;
+}
+.kpi-avatar--good .av-sleep-z--2 {
+  animation: av-z-float 3s ease-in-out 1.3s infinite;
+}
+
+@keyframes av-bed-breathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50%      { transform: scaleY(1.045) translateY(-1.5px); }
+}
+@keyframes av-bed-head-shiver {
+  0%, 38%, 100% { transform: translateY(0) rotate(0deg); }
+  20%           { transform: translateY(-1.2px) rotate(-1deg); }
+  /* Realistic fever shiver tremor */
+  42%           { transform: translate(-1.2px, 0) rotate(-2deg); }
+  46%           { transform: translate(1.2px, 0) rotate(2deg); }
+  50%           { transform: translate(-1px, 0) rotate(-1.6deg); }
+  54%           { transform: translate(1px, 0) rotate(1.6deg); }
+  58%           { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes av-cloth-breathe {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.8px) rotate(-0.8deg); }
+}
+@keyframes av-fever-pulse {
+  0%, 100% { opacity: 0.72; }
+  50%      { opacity: 1; }
+}
+@keyframes av-wisp-rise {
+  0%   { transform: translateY(4px); opacity: 0; }
+  40%  { opacity: 0.7; }
+  100% { transform: translateY(-9px); opacity: 0; }
+}
+@keyframes av-z-float {
+  0%   { transform: translate(0, 5px) scale(0.75); opacity: 0; }
+  35%  { opacity: 0.9; }
+  100% { transform: translate(7px, -12px) scale(1.1); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   4. HAPPY (90%+, 'excellent')
+      Hilarious, super lively multi-beat funny dance wearing a
+      gleaming jeweled golden royal crown!
+   ════════════════════════════════════════════════════════════════ */
+.kpi-avatar--excellent .av-body-group {
+  animation: av-funny-dance-body 2.2s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+}
+.kpi-avatar--excellent .av-head {
+  animation: av-funny-dance-head 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-arm-left {
+  animation: av-funny-arm-l 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-arm-right {
+  animation: av-funny-arm-r 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-leg-left {
+  animation: av-funny-leg-l 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-leg-right {
+  animation: av-funny-leg-r 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-ear-left {
+  animation: av-funny-ear-l 0.55s ease-in-out infinite alternate;
+}
+.kpi-avatar--excellent .av-ear-right {
+  animation: av-funny-ear-r 0.55s ease-in-out infinite alternate;
+}
+.kpi-avatar--excellent .av-tail {
+  animation: av-funny-tail 0.45s ease-in-out infinite alternate;
+}
+.kpi-avatar--excellent .av-crown {
+  animation: av-crown-dance 0.55s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-shadow {
+  animation: av-funny-shadow 2.2s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: av-star-twinkle 0.7s ease-in-out infinite alternate;
+}
+.kpi-avatar--excellent .av-star--2 { animation-delay: 0.18s; }
+.kpi-avatar--excellent .av-star--3 { animation-delay: 0.35s; }
+.kpi-avatar--excellent .av-star--4 { animation-delay: 0.52s; }
+
+.kpi-avatar--excellent .av-note--1 {
+  animation: av-note-float 1.4s ease-in-out infinite;
+}
+.kpi-avatar--excellent .av-note--2 {
+  animation: av-note-float 1.4s ease-in-out 0.65s infinite;
+}
+
+@keyframes av-funny-dance-body {
+  0%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  /* Beat 1: Goofy wide boogie squat left */
+  12%      { transform: translate(-8px, 6px) scale(1.09, 0.90) rotate(-9deg); }
+  /* Beat 2: Big joyful star-jump! */
+  26%      { transform: translate(0px, -13px) scale(0.93, 1.07) rotate(3deg); }
+  /* Beat 3: Goofy wide boogie squat right */
+  40%      { transform: translate(8px, 6px) scale(1.09, 0.90) rotate(9deg); }
+  /* Beat 4: Joyful boogie hop! */
+  54%      { transform: translate(0px, -11px) scale(0.94, 1.06) rotate(-3deg); }
+  /* Beat 5: Rapid silly shoulder-hip shimmy wiggle! */
+  66%      { transform: translate(-6px, 3px) scale(1.04, 0.96) rotate(-7deg); }
+  74%      { transform: translate(6px, 2px) scale(1.04, 0.96) rotate(7deg); }
+  82%      { transform: translate(-5px, 3px) scale(1.04, 0.96) rotate(-6deg); }
+  90%      { transform: translate(5px, 1px) scale(1.03, 0.97) rotate(5deg); }
+}
+@keyframes av-funny-dance-head {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  12%      { transform: rotate(11deg) translateY(1px); }
+  26%      { transform: rotate(-6deg) translateY(-2px); }
+  40%      { transform: rotate(-11deg) translateY(1px); }
+  54%      { transform: rotate(6deg) translateY(-2px); }
+  66%      { transform: rotate(10deg) translateY(0); }
+  74%      { transform: rotate(-10deg) translateY(-1px); }
+  82%      { transform: rotate(9deg) translateY(0); }
+  90%      { transform: rotate(-9deg) translateY(-1px); }
+}
+@keyframes av-funny-arm-l {
+  /* Disco wave high, jazz-hands jump, silly shimmy flaps! */
+  0%, 100% { transform: rotate(22deg); }
+  12%      { transform: rotate(118deg); }
+  26%      { transform: rotate(105deg); }
+  40%      { transform: rotate(-18deg); }
+  54%      { transform: rotate(108deg); }
+  66%      { transform: rotate(92deg); }
+  74%      { transform: rotate(10deg); }
+  82%      { transform: rotate(98deg); }
+  90%      { transform: rotate(14deg); }
+}
+@keyframes av-funny-arm-r {
+  0%, 100% { transform: rotate(-22deg); }
+  12%      { transform: rotate(18deg); }
+  26%      { transform: rotate(-105deg); }
+  40%      { transform: rotate(-118deg); }
+  54%      { transform: rotate(-108deg); }
+  66%      { transform: rotate(-10deg); }
+  74%      { transform: rotate(-92deg); }
+  82%      { transform: rotate(-14deg); }
+  90%      { transform: rotate(-98deg); }
+}
+@keyframes av-funny-leg-l {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  12%      { transform: rotate(18deg) translateY(-2px); }
+  26%      { transform: rotate(24deg) translateY(-3px); }
+  40%      { transform: rotate(-8deg) translateY(0); }
+  54%      { transform: rotate(22deg) translateY(-3px); }
+  66%, 82% { transform: rotate(14deg) translateY(-3px); }
+  74%, 90% { transform: rotate(-6deg) translateY(0); }
+}
+@keyframes av-funny-leg-r {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  12%      { transform: rotate(8deg) translateY(0); }
+  26%      { transform: rotate(-24deg) translateY(-3px); }
+  40%      { transform: rotate(-18deg) translateY(-2px); }
+  54%      { transform: rotate(-22deg) translateY(-3px); }
+  66%, 82% { transform: rotate(6deg) translateY(0); }
+  74%, 90% { transform: rotate(-14deg) translateY(-3px); }
+}
+@keyframes av-funny-ear-l {
+  0%   { transform: rotate(-8deg); }
+  100% { transform: rotate(10deg); }
+}
+@keyframes av-funny-ear-r {
+  0%   { transform: rotate(8deg); }
+  100% { transform: rotate(-10deg); }
+}
+@keyframes av-funny-tail {
+  0%   { transform: rotate(-14deg); }
+  100% { transform: rotate(18deg); }
+}
+@keyframes av-crown-dance {
+  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); }
+  50%      { transform: translateY(-4px) rotate(5deg) scale(1.05); }
+}
+@keyframes av-funny-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.22; }
+  12%, 40% { transform: scaleX(1.18); opacity: 0.28; }
+  26%, 54% { transform: scaleX(0.62); opacity: 0.1; }
+  74%      { transform: scaleX(1.06); opacity: 0.24; }
+}
+@keyframes av-star-twinkle {
+  0%   { transform: scale(0.7) rotate(-14deg); opacity: 0.5; }
+  100% { transform: scale(1.28) rotate(16deg); opacity: 1; }
+}
+@keyframes av-note-float {
+  0%   { transform: translateY(4px) rotate(-10deg) scale(0.85); opacity: 0.35; }
+  50%  { transform: translateY(-8px) rotate(10deg) scale(1.12); opacity: 1; }
+  100% { transform: translateY(4px) rotate(-10deg) scale(0.85); opacity: 0.35; }
+}
+
+/* 5. Neutral (No data) — gentle alive breathing idle */
+.kpi-avatar--neutral .av-body-group {
+  animation: av-idle-breathe 2.8s ease-in-out infinite;
+}
+.kpi-avatar--neutral .av-tail {
+  animation: av-funny-tail 2.2s ease-in-out infinite alternate;
+}
+@keyframes av-idle-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-2px) scaleY(1.02); }
 }
 .donut-wrap {
   position: relative;

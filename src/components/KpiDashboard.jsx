@@ -5,11 +5,11 @@ import TeddyMascot from './TeddyMascot';
 import './KpiDashboard.css';
 
 const AM_PROFILES = {
-  JAY:    { avatar: 'J', emoji: '🐒', animal: 'Tarsier', accent: '#a78bfa', soft: '#ede9fe', gradient: 'linear-gradient(135deg, #a78bfa, #c4b5fd)' },
-  LOSHNY: { avatar: 'L', emoji: '🍓', animal: 'Teddy',   accent: '#fb7185', soft: '#ffe4e6', gradient: 'linear-gradient(135deg, #fb7185, #fda4af)' },
-  KAVITA: { avatar: 'K', emoji: '🦙', animal: 'Alpaca',  accent: '#38bdf8', soft: '#e0f2fe', gradient: 'linear-gradient(135deg, #38bdf8, #7dd3fc)' },
-  SHAKTI: { avatar: 'S', emoji: '🐨', animal: 'Koala',   accent: '#34d399', soft: '#d1fae5', gradient: 'linear-gradient(135deg, #34d399, #6ee7b7)' },
-  LINDA:  { avatar: 'L', emoji: '🦉', animal: 'Owl',     accent: '#fbbf24', soft: '#fef3c7', gradient: 'linear-gradient(135deg, #fbbf24, #fcd34d)' },
+  JAY:    { avatar: 'J', emoji: '🦛', animal: 'Hippopotamus', accent: '#a78bfa', soft: '#ede9fe', gradient: 'linear-gradient(135deg, #a78bfa, #c4b5fd)' },
+  LOSHNY: { avatar: 'L', emoji: '🍓', animal: 'Teddy',        accent: '#fb7185', soft: '#ffe4e6', gradient: 'linear-gradient(135deg, #fb7185, #fda4af)' },
+  KAVITA: { avatar: 'K', emoji: '🐨', animal: 'Koala',        accent: '#38bdf8', soft: '#e0f2fe', gradient: 'linear-gradient(135deg, #38bdf8, #7dd3fc)' },
+  SHAKTI: { avatar: 'S', emoji: '🐭', animal: 'Rat',          accent: '#34d399', soft: '#d1fae5', gradient: 'linear-gradient(135deg, #34d399, #6ee7b7)' },
+  LINDA:  { avatar: 'L', emoji: '🦉', animal: 'Owl',          accent: '#fbbf24', soft: '#fef3c7', gradient: 'linear-gradient(135deg, #fbbf24, #fcd34d)' },
 };
 
 const FOUR_AMS = ['JAY', 'LINDA', 'KAVITA', 'SHAKTI'];
@@ -157,7 +157,7 @@ function KpiDashboard({ salesRows = [], paymentData = {} }) {
                   <TeddyMascot
                     danceVariant={am.id}
                     mood={am.mood.cls}
-                    label={`${am.name} ${am.mood.label} teddy mascot`}
+                    label={`${am.name} ${am.profile.animal} ${am.mood.label} avatar`}
                   />
                 </div>
               </div>

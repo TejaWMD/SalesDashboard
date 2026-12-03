@@ -1,5 +1,6 @@
 // src/components/TeddyMascot.jsx
 import React from 'react';
+import KpiAnimalAvatar from './KpiAnimalAvatar';
 
 function renderHairstyle(danceVariant) {
   if (danceVariant === 'kavita') {
@@ -358,22 +359,22 @@ function renderMoodEyesAndMouth(mood, animalKind = 'bear') {
  *   drives the KPI status animations (vomit green, nauseous, sick in bed, crown hyper dance).
  */
 function TeddyMascot({ danceVariant = 'kavita', mood, label = 'WMD Teddy Mascot' }) {
-  const isKpi = Boolean(mood);
-  const palette = isKpi && ANIMAL_PALETTES[danceVariant]
-    ? ANIMAL_PALETTES[danceVariant]
-    : {
-        kind: 'bear',
-        fur: '#d99b66',
-        furDark: '#c6834b',
-        stroke: '#7c4a21',
-        muzzle: '#fce7cf',
-        earInner: '#f3c497',
-        pawPad: '#f6d5b0',
-      };
-  const svgClass = isKpi
-    ? `kpi-teddy-svg kpi-teddy-svg--${mood}`
-    : `am-teddy-svg am-teddy-svg--${danceVariant}`;
-  const viewBox = isKpi ? '-18 -18 156 168' : '0 0 120 140';
+  if (mood) {
+    return <KpiAnimalAvatar variant={danceVariant} mood={mood} label={label} />;
+  }
+
+  const isKpi = false;
+  const palette = {
+    kind: 'bear',
+    fur: '#d99b66',
+    furDark: '#c6834b',
+    stroke: '#7c4a21',
+    muzzle: '#fce7cf',
+    earInner: '#f3c497',
+    pawPad: '#f6d5b0',
+  };
+  const svgClass = `am-teddy-svg am-teddy-svg--${danceVariant}`;
+  const viewBox = '0 0 120 140';
 
   return (
     <svg
