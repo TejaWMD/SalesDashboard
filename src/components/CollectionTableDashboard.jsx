@@ -3,7 +3,8 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { formatCurrency, formatPercent } from '../utils/fetchSheet';
 import './TableDashboard.css';
 
-function CollectionTableDashboard({ rows = [] }) {
+function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
+  const isArMode = teamMode === 'ar';
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPerson, setSelectedPerson] = useState('ALL');
   const [sortBy, setSortBy] = useState('customer');
@@ -11,6 +12,10 @@ function CollectionTableDashboard({ rows = [] }) {
   const [isTvAutoScroll, setIsTvAutoScroll] = useState(false);
 
   const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    setSelectedPerson('ALL');
+  }, [teamMode]);
 
   // Distinct account managers (PICs) for filter dropdown
   const uniquePersons = useMemo(() => {
@@ -161,7 +166,9 @@ function CollectionTableDashboard({ rows = [] }) {
             value={selectedPerson}
             onChange={(e) => setSelectedPerson(e.target.value)}
           >
-            <option value="ALL">All AMs ({uniquePersons.length})</option>
+            <option value="ALL">
+              {isArMode ? `All ARs (${uniquePersons.length})` : `All AMs (${uniquePersons.length})`}
+            </option>
             {uniquePersons.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -181,7 +188,7 @@ function CollectionTableDashboard({ rows = [] }) {
                 CUSTOMER {sortBy === 'customer' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
-                ACCOUNT MANAGERS {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                {isArMode ? 'AR TEAM' : 'ACCOUNT MANAGERS'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('target')} className="sortable text-right">
                 TARGET {sortBy === 'target' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}

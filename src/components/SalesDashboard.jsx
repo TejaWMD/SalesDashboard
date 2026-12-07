@@ -82,7 +82,7 @@ function SalesDashboard({ rows }) {
       }
     });
 
-    const overallSalesPercent = hasTarget && totalTarget > 0 ? (totalSales / totalTarget) * 100 : null;
+    const overallSalesPercent = hasTarget && totalTarget > 0 ? (totalSales / totalTarget) * 100 : 0;
     const totalRemaining = hasTarget ? Math.max(0, totalTarget - totalSales) : 0;
 
     const picList = Object.values(picMap).map((p) => {
@@ -141,8 +141,8 @@ function SalesDashboard({ rows }) {
       .slice(0, 8);
 
     return {
-      totalTarget: hasTarget ? totalTarget : null,
-      totalSales: hasSales ? totalSales : null,
+      totalTarget: hasTarget ? totalTarget : 0,
+      totalSales: hasSales ? totalSales : 0,
       overallSalesPercent,
       totalRemaining,
       totalStores: rows.length,

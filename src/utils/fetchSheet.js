@@ -148,6 +148,148 @@ export function findCollectionMonthByCode(monthCode, collectionMonths = COLLECTI
 }
 
 /**
+ * Aggregates raw payment rows by either Account Manager (Column B, groupBy='am')
+ * or AR Team (Column C, groupBy='ar'), optionally filtering to an allowed list of names.
+ */
+export function buildPaymentViewData(rawRows = [], { groupBy = 'am', allowedNames = null } = {}) {
+  const allowedSet = Array.isArray(allowedNames) && allowedNames.length > 0
+    ? new Set(allowedNames.map((n) => String(n).trim().toUpperCase()))
+    : null;
+
+  const filteredRows = [];
+  const picMap = {};
+
+  let totalTarget = 0;
+  let totalCollected = 0;
+  let totalPending = 0;
+  let hasTarget = false;
+  let hasCollected = false;
+  let hasPending = false;
+
+  (Array.isArray(rawRows) ? rawRows : []).forEach((row) => {
+    const rawOwner = groupBy === 'ar' ? (row.ar || '') : (row.accountManager ?? row.person ?? '');
+    const ownerClean = String(rawOwner || '').trim();
+    const ownerUpper = ownerClean.toUpperCase();
+
+    if (allowedSet && !allowedSet.has(ownerUpper)) {
+      return;
+    }
+
+    const ownerName = ownerClean || 'Unassigned';
+    const target = row.target !== null && row.target !== undefined && !isNaN(row.target) ? Number(row.target) : 0;
+    const collected = row.collected !== null && row.collected !== undefined && !isNaN(row.collected) ? Number(row.collected) : 0;
+    const pending = row.pending !== null && row.pending !== undefined && !isNaN(row.pending) ? Number(row.pending) : 0;
+
+    if (!row.isTargetBlank && row.target !== null && row.target !== undefined) hasTarget = true;
+    if (!row.isCollectedBlank && row.collected !== null && row.collected !== undefined) hasCollected = true;
+    if (!row.isPendingBlank && row.pending !== null && row.pending !== undefined) hasPending = true;
+
+    totalTarget += target;
+    totalCollected += collected;
+    totalPending += pending;
+
+    const picKey = ownerName.toUpperCase();
+    if (!picMap[picKey]) {
+      picMap[picKey] = {
+        name: ownerName,
+        target: 0,
+        hasTarget: false,
+        collected: 0,
+        pending: 0,
+        customerCount: 0,
+      };
+    }
+
+    if (!row.isTargetBlank && row.target !== null && row.target !== undefined) {
+      picMap[picKey].target += target;
+      picMap[picKey].hasTarget = true;
+    }
+    picMap[picKey].collected += collected;
+    picMap[picKey].pending += pending;
+    picMap[picKey].customerCount += 1;
+
+    filteredRows.push({
+      ...row,
+      person: ownerName,
+      accountManager: row.accountManager ?? row.person ?? 'Unassigned',
+      ar: row.ar || 'Unassigned',
+    });
+  });
+
+  const combinedTotal = totalCollected + totalPending;
+  const overallBasis = hasTarget && totalTarget > 0 ? totalTarget : combinedTotal;
+  const overallCollectionRate = overallBasis > 0 ? (totalCollected / overallBasis) * 100 : 0;
+  const overallPendingRate = overallBasis > 0 ? (totalPending / overallBasis) * 100 : 0;
+
+  const picList = Object.values(picMap).map((pic) => {
+    const combined = pic.collected + pic.pending;
+    const picBasis = pic.hasTarget && pic.target > 0 ? pic.target : combined;
+    const collectionPercent = picBasis > 0 ? (pic.collected / picBasis) * 100 : 0;
+    const pendingPercent = picBasis > 0 ? (pic.pending / picBasis) * 100 : 0;
+
+    let status = 'neutral';
+    let statusLabel = 'Awaiting';
+    if (picBasis > 0) {
+      if (collectionPercent >= 90) {
+        status = 'success';
+        statusLabel = 'Excellent';
+      } else if (collectionPercent >= 60) {
+        status = 'primary';
+        statusLabel = 'Good Progress';
+      } else if (collectionPercent >= 30) {
+        status = 'warning';
+        statusLabel = 'Pending Followup';
+      } else {
+        status = 'danger';
+        statusLabel = 'Action Needed';
+      }
+    }
+
+    return {
+      ...pic,
+      collectionPercent,
+      pendingPercent,
+      status,
+      statusLabel,
+    };
+  });
+
+  picList.sort((a, b) => {
+    if (b.collectionPercent !== a.collectionPercent) {
+      return b.collectionPercent - a.collectionPercent;
+    }
+    return a.name.localeCompare(b.name);
+  });
+
+  const ratedPics = picList.filter((pic) => pic.target > 0 || pic.collected > 0 || pic.pending > 0);
+  const highestPic = ratedPics[0];
+  const lowestPic = ratedPics[ratedPics.length - 1];
+
+  const rankedPicList = picList.map((pic) => ({
+    ...pic,
+    performanceHighlight:
+      pic === highestPic
+        ? 'best'
+        : pic === lowestPic && lowestPic !== highestPic
+          ? 'worst'
+          : null,
+  }));
+
+  return {
+    rows: filteredRows,
+    picList: rankedPicList,
+    summary: {
+      totalTarget: hasTarget ? totalTarget : 0,
+      totalCollected: hasCollected ? totalCollected : 0,
+      totalPending: hasPending ? totalPending : 0,
+      overallCollectionRate,
+      overallPendingRate,
+      totalCustomers: filteredRows.length,
+    },
+  };
+}
+
+/**
  * Merges multiple payment data objects (e.g. across all collection months for 'ALL' view).
  */
 export function mergePaymentDataList(dataList = []) {
@@ -661,8 +803,11 @@ export async function fetchPaymentData(monthGid = null) {
             // Column B: Account Manager
             const person = String(row[1] || '').trim();
 
-            // Skip rows without a customer or account manager.
-            if (!customer && !person) continue;
+            // Column C: AR Team
+            const arPerson = String(row[2] || '').trim();
+
+            // Skip rows without a customer, account manager, or AR.
+            if (!customer && !person && !arPerson) continue;
 
             // Column E: Target (Column index 4)
             const targetVal = parseSheetValue(row[4]);
@@ -733,10 +878,12 @@ export async function fetchPaymentData(monthGid = null) {
             picMap[accountManager].customerCount += 1;
 
             processed.push({
-              id: `pay-${customer}-${person}-${i}`,
+              id: `pay-${customer}-${person}-${arPerson}-${i}`,
 
               customer: customer || 'Unknown Customer',
               person: accountManager,
+              accountManager,
+              ar: arPerson || 'Unassigned',
 
               target: targetVal.isBlank
                 ? null

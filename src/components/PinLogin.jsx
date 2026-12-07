@@ -40,6 +40,10 @@ export const STANDARD_USERS = [
     password: '',
   },
   {
+    email: 'cs4@malayanfood.com',
+    password: '',
+  },
+  {
     email: 'wmdkeerthi@gmail.com',
     password: '',
   },

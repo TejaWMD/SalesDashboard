@@ -61,7 +61,7 @@ function notifySubscribers() {
 export function formatDashboardLocation(activeView, salesSubTab, collectionSubTab, selectedMonth) {
   switch (activeView) {
     case 'homepage':
-      return 'Homepage (Account Managers)';
+      return 'Homepage';
     case 'kpi': {
       const monthLabel = selectedMonth === 'ALL' ? 'All Months' : selectedMonth || 'OCT';
       return `Account Managers KPI (${monthLabel})`;
@@ -504,7 +504,7 @@ export function startCloudActivitySync() {
 export function recordUserActivity({
   email,
   actionType = 'NAVIGATION',
-  location = 'Homepage (Account Managers)',
+  location = 'Homepage',
   details = '',
   status = 'online',
   skipLog = false,
@@ -648,7 +648,7 @@ export function getAllTrackedUsers() {
         : tracked.lastAccessedAt
         ? 'offline'
         : 'never',
-      currentLocation: tracked.currentLocation || 'Homepage (Account Managers)',
+      currentLocation: tracked.currentLocation || 'Homepage',
       lastAction: tracked.lastAction || 'Viewing Dashboard',
       lastActionType: tracked.lastActionType || 'NAVIGATION',
       lastAccessedAt: tracked.lastAccessedAt || null,

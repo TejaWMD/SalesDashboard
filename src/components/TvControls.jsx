@@ -16,6 +16,9 @@ function TvControls({
   activeView,
   activeSubTab,
   onSubTabChange,
+  isAdmin = false,
+  collectionTeamTab = 'am',
+  onCollectionTeamTabChange,
   lastUpdated,
   onManualRefresh,
   isLoading,
@@ -29,14 +32,17 @@ function TvControls({
     <div className="tv-controls">
       {/* Left controls: Month selector & Dashboard/Table Tabs */}
       <div className="tv-controls__group tv-controls__left">
-        {activeView === 'homepage' || activeView === 'sales' || activeView === 'kpi' ? (
+        {activeView === 'homepage' ||
+        activeView === 'sales' ||
+        activeView === 'kpi' ||
+        activeView === 'collection' ? (
           <div className="tv-controls__item">
             <label htmlFor="month-select" className="tv-controls__label">
               Month
             </label>
             <select
               id="month-select"
-              aria-label="Select sales month"
+              aria-label="Select month"
               className="tv-controls__select"
               value={selectedMonth}
               onChange={(e) => onMonthChange(e.target.value)}
@@ -68,26 +74,33 @@ function TvControls({
               ))}
             </select>
           </div>
-        ) : activeView === 'collection' && collectionMonths.length > 0 ? (
-          <div className="tv-controls__item">
-            <label htmlFor="collection-month-select" className="tv-controls__label">
-              Month
-            </label>
-            <select
-              id="collection-month-select"
-              aria-label="Select collection month"
-              className="tv-controls__select"
-              value={selectedCollectionGid}
-              onChange={(e) => onCollectionMonthChange(e.target.value)}
-            >
-              {collectionMonths.map((m) => (
-                <option key={m.gid} value={m.gid}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
         ) : null}
+
+        {/* Admin-only Collection Team Switcher: Account Manager vs AR Team */}
+        {activeView === 'collection' && isAdmin && onCollectionTeamTabChange && (
+          <div className="tv-view-switcher" role="tablist" aria-label="Collection Team Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={collectionTeamTab === 'am'}
+              className={`tv-view-btn ${collectionTeamTab === 'am' ? 'active' : ''}`}
+              onClick={() => onCollectionTeamTabChange('am')}
+              title="Account Manager Collection"
+            >
+              Account Manager
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={collectionTeamTab === 'ar'}
+              className={`tv-view-btn ${collectionTeamTab === 'ar' ? 'active' : ''}`}
+              onClick={() => onCollectionTeamTabChange('ar')}
+              title="AR Team Collection"
+            >
+              AR Team
+            </button>
+          </div>
+        )}
 
         {/* Header Tabs for Sales & Collection: Dashboard vs Table */}
         {showHeaderTabs && (

@@ -25,16 +25,85 @@
   color: var(--ink);
 }
 
-/* ── Grid: 2 × 2 ────────────────────────────────────────── */
+.kpi-page--scrollable {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+/* ── Section Layout (Awi -> Account Managers -> AR Team) ── */
+.kpi-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.kpi-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.kpi-section-title {
+  font-size: clamp(0.85rem, 1vw, 1rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.kpi-section-badge {
+  font-size: clamp(0.72rem, 0.82vw, 0.82rem);
+  font-weight: 700;
+  color: var(--ink-dim);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* ── Awi Top-Center Featured Row ────────────────────────── */
+.kpi-awi-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.kpi-awi-row .bubble-card--awi {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  min-height: 330px;
+  border-color: var(--accent, #6366f1);
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.9) inset,
+    0 12px 30px -8px rgba(99, 102, 241, 0.28),
+    0 4px 12px -4px rgba(99, 102, 241, 0.14);
+}
+
+/* ── Dynamic Grid ───────────────────────────────────────── */
 .bubble-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: stretch;
   gap: 16px;
-  flex: 1;
-  min-height: 0;
-  height: 100%;
   width: 100%;
+}
+
+.bubble-grid--dynamic .bubble-card {
+  height: 100%;
+  min-height: 340px;
+}
+
+.bubble-pills--single {
+  grid-template-columns: 1fr !important;
 }
 
 /* ── Card ───────────────────────────────────────────────── */

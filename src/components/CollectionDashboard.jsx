@@ -44,7 +44,11 @@ const rateStatus = (value) => {
 const clampPct = (value) =>
   Math.max(0, Math.min(100, value || 0));
 
-function CollectionDashboard({ data }) {
+function CollectionDashboard({ data, teamMode = 'am' }) {
+  const isArMode = teamMode === 'ar';
+  const groupTitle = isArMode ? 'AR Team' : 'Account Managers';
+  const shortGroupPlural = isArMode ? 'ARs' : 'AMs';
+  const topLabel = isArMode ? 'Top AR' : 'Top Account Manager';
   const [chartFonts, setChartFonts] = React.useState(getChartResponsiveFonts);
 
   React.useEffect(() => {
@@ -65,15 +69,15 @@ function CollectionDashboard({ data }) {
       (row) => row.pending !== null && row.pending > 0
     ).length;
 
-    const totalTarget = summary.totalTarget ?? null;
+    const totalTarget = summary.totalTarget ?? 0;
     const totalCollected = summary.totalCollected ?? 0;
     const totalPending = summary.totalPending ?? 0;
 
     const overallCollectionRate =
-      summary.overallCollectionRate ?? null;
+      summary.overallCollectionRate ?? 0;
 
     const overallPendingRate =
-      summary.overallPendingRate ?? null;
+      summary.overallPendingRate ?? 0;
 
     // Customers with the highest outstanding payments.
     const topPendingCustomers = [...rows]
@@ -359,12 +363,12 @@ function CollectionDashboard({ data }) {
         <KpiCard
           title="Customers"
           value={computed.totalCustomers}
-          subtitle={`${computed.picList.length} AMs active`}
+          subtitle={`${computed.picList.length} ${shortGroupPlural} active`}
           status="default"
           icon="🏪"
         />
         <KpiCard
-          title="Top Account Manager"
+          title={topLabel}
           value={computed.topAM ? computed.topAM.name : '-'}
           badge={
             computed.topAM &&
@@ -386,11 +390,11 @@ function CollectionDashboard({ data }) {
 
           <div className="tv-panel-header">
             <h2 className="tv-panel-title">
-              Account Managers
+              {groupTitle}
             </h2>
 
             <span className="tv-panel-subtitle">
-              {computed.picList.length} Account Managers
+              {computed.picList.length} {groupTitle}
             </span>
           </div>
 
@@ -546,7 +550,7 @@ function CollectionDashboard({ data }) {
 
             <div className="tv-panel-header">
               <h2 className="tv-panel-title">
-                Payment Collected vs Pending by Account Manager
+                Payment Collected vs Pending by {groupTitle}
               </h2>
 
               <span className="tv-panel-subtitle">

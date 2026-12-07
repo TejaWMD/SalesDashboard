@@ -1,14 +1,15 @@
 // src/components/Sidebar.jsx
 import React from 'react';
+import { canAccessView } from '../utils/userAccess';
 import './Sidebar.css';
 
 const NAV_ITEMS = [
   {
     id: 'homepage',
-    label: 'Account Managers',
-    shortLabel: 'Team',
+    label: 'Homepage',
+    shortLabel: 'Home',
     icon: '🏠',
-    description: 'Account Managers',
+    description: 'Homepage',
   },
   {
     id: 'kpi',
@@ -49,6 +50,7 @@ function Sidebar({
   onCloseMobile,
   currentUserEmail,
   isAdmin,
+  roleGroup = 'am',
   onOpenReportModal,
   isGeneratingReport = false,
   onReturnToMainApp,
@@ -60,6 +62,11 @@ function Sidebar({
       onCloseMobile();
     }
   };
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => canAccessView(roleGroup, item.id));
+
+  const roleBadgeText =
+    isAdmin ? 'ADMIN' : roleGroup === 'ar' ? 'AR TEAM' : 'ACCOUNT MANAGER';
 
   return (
     <>
@@ -117,9 +124,14 @@ function Sidebar({
 
         {/* Navigation Links */}
         <nav className="app-sidebar__nav">
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const isActive = activeView === item.id;
-            return (
+            const visibleNavItems = NAV_ITEMS.filter((item) => canAccessView(roleGroup, item.id));
+
+  const roleBadgeText =
+    isAdmin ? 'ADMIN' : roleGroup === 'ar' ? 'AR TEAM' : 'ACCOUNT MANAGER';
+
+  return (
               <button
                 key={item.id}
                 type="button"
@@ -238,7 +250,7 @@ function Sidebar({
               </div>
               <div className="app-sidebar__user-info">
                 <span className="app-sidebar__user-role">
-                  {isAdmin ? 'ADMIN' : 'STAFF'}
+                  {roleBadgeText}
                 </span>
                 <span className="app-sidebar__user-email">{currentUserEmail}</span>
               </div>
