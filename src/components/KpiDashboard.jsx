@@ -342,16 +342,21 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
         </section>
       )}
 
-      {/* Row 2: 5 Account Managers */}
+      {/* Row 2: 5 Account Managers (3 on first row, 2 centered on next row) */}
       {amCards.length > 0 && (
         <section className="kpi-section" aria-label="Account Managers KPI">
           <div className="kpi-section-header">
             <span className="kpi-section-title">Account Managers</span>
             <span className="kpi-section-badge">{amCards.length} Members • Sales &amp; Collection</span>
           </div>
-          <div className="bubble-grid bubble-grid--dynamic">
-            {amCards.map((member) => renderKpiCard(member, false))}
+          <div className="bubble-grid bubble-grid--three">
+            {amCards.slice(0, 3).map((member) => renderKpiCard(member, false))}
           </div>
+          {amCards.length > 3 && (
+            <div className="bubble-grid bubble-grid--two-centered">
+              {amCards.slice(3).map((member) => renderKpiCard(member, false))}
+            </div>
+          )}
         </section>
       )}
 
@@ -362,7 +367,7 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
             <span className="kpi-section-title">AR Team</span>
             <span className="kpi-section-badge">{arCards.length} Members • Collection (95% = 100%)</span>
           </div>
-          <div className="bubble-grid bubble-grid--dynamic">
+          <div className="bubble-grid bubble-grid--three">
             {arCards.map((member) => renderKpiCard(member, false))}
           </div>
         </section>
