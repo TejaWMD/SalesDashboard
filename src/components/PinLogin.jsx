@@ -39,6 +39,22 @@ export const STANDARD_USERS = [
     email: 'cs3@malayanfood.com',
     password: '',
   },
+  {
+    email: 'wmdkeerthi@gmail.com',
+    password: '',
+  },
+  {
+    email: 'wmdnanthini@gmail.com',
+    password: '',
+  },
+  {
+    email: 'wmdusha@gmail.com',
+    password: '',
+  },
+  {
+    email: 'wmgjay09@gmail.com',
+    password: '',
+  },
 ];
 
 // Combined list of all authorized users with their assigned role ('admin' | 'user')
