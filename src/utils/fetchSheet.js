@@ -548,8 +548,9 @@ export async function fetchSalesData() {
  * Source columns:
  * A = Customer
  * B = Account Manager
- * E = Payment Collected
- * J = Payment Pending
+ * E = Target
+ * F = Payment Collected
+ * K = Payment Pending
  *
  * No receivable field is created or returned.
  */
@@ -663,14 +664,14 @@ export async function fetchPaymentData(monthGid = null) {
             // Skip rows without a customer or account manager.
             if (!customer && !person) continue;
 
-            // Column D: Target (Column index 3 in SUMMARY OCTOBER TEJA)
-            const targetVal = parseSheetValue(row[3]);
+            // Column E: Target (Column index 4)
+            const targetVal = parseSheetValue(row[4]);
 
-            // Column E: Payment Collected
-            const collectedVal = parseSheetValue(row[4]);
+            // Column F: Payment Collected (Column index 5)
+            const collectedVal = parseSheetValue(row[5]);
 
-            // Column J: Payment Pending
-            const pendingVal = parseSheetValue(row[9]);
+            // Column K: Payment Pending (Column index 10)
+            const pendingVal = parseSheetValue(row[10]);
 
             const target = targetVal.isBlank
               ? 0
@@ -694,7 +695,7 @@ export async function fetchPaymentData(monthGid = null) {
 
             /*
              * Collection and pending rates are calculated directly
-             * using target (Column D) when available, or combined amount.
+             * using target (Column E) when available, or combined amount.
              */
             const combinedAmount = collected + pending;
             const basis = target > 0 ? target : combinedAmount;
