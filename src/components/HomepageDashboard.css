@@ -204,22 +204,20 @@
 
 .am-bubble-role {
   display: block;
-  font-size: clamp(0.72rem, 0.8vw, 0.84rem);
+  font-size: clamp(0.7rem, 0.76vw, 0.8rem);
   color: var(--ink-soft);
   font-weight: 700;
   line-height: 1.25;
   margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .am-period-pill {
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
   background: var(--soft, #e0f2fe);
   border: 1.5px solid var(--border, rgba(255, 255, 255, 0.8));
-  font-size: clamp(0.7rem, 0.78vw, 0.82rem);
+  font-size: clamp(0.68rem, 0.74vw, 0.78rem);
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
