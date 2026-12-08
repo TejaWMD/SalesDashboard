@@ -44,7 +44,7 @@ export const STANDARD_USERS = [
     password: '',
   },
   {
-    email: 'wmdkeerthi@gmail.com',
+    email: 'wmdkirthi@gmail.com',
     password: '',
   },
   {

@@ -515,7 +515,7 @@ function App() {
 
   // Effective Collection team view:
   // - Admin: controlled by collectionTeamTab ('am' | 'ar')
-  // - AR Team: locked to 'ar' (Usha, Keerthi, Nanthini via Column C)
+  // - AR Team: locked to 'ar' (Usha, Kirthi, Nanthini via Column C)
   // - Account Managers: locked to 'am' (Shakti, Kavita, Linda, Muugaa, Jay via Column B)
   const effectiveCollectionTeamTab = isAdmin
     ? collectionTeamTab

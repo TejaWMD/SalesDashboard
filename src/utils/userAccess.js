@@ -5,7 +5,7 @@ import { isSSOAdmin } from './ssoAuth';
 
 // Canonical member lists (uppercase for case-insensitive matching against Google Sheets)
 export const ACCOUNT_MANAGER_NAMES = ['SHAKTI', 'KAVITA', 'LINDA', 'MUUGAA', 'JAY'];
-export const AR_TEAM_NAMES = ['USHA', 'KEERTHI', 'NANTHINI'];
+export const AR_TEAM_NAMES = ['USHA', 'KIRTHI', 'NANTHINI'];
 export const AWI_NAME = 'AWI';
 
 // Authorized email groups
@@ -20,7 +20,7 @@ export const ACCOUNT_MANAGER_EMAILS = [
 
 export const AR_TEAM_EMAILS = [
   'wmdusha@gmail.com',      // Usha
-  'wmdkeerthi@gmail.com',   // Keerthi
+  'wmdkirthi@gmail.com',    // Kirthi
   'wmdnanthini@gmail.com',  // Nanthini
 ];
 
@@ -63,5 +63,7 @@ export function canAccessView(roleGroup, viewId) {
  * Normalizes a person name from Google Sheets for consistent matching.
  */
 export function normalizePersonName(name) {
-  return String(name || '').trim().toUpperCase();
+  const normalized = String(name || '').trim().toUpperCase();
+  if (normalized === 'KEERTHI') return 'KIRTHI';
+  return normalized;
 }

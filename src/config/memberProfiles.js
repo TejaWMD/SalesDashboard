@@ -73,9 +73,9 @@ export const MEMBER_PROFILES = {
     shadow: 'rgba(220, 38, 38, 0.22)',
     gradient: 'linear-gradient(135deg, #dc2626, #f87171)',
   },
-  KEERTHI: {
-    id: 'keerthi',
-    name: 'KEERTHI',
+  KIRTHI: {
+    id: 'kirthi',
+    name: 'KIRTHI',
     role: 'AR Team • Collection',
     targetType: 'collection',
     animal: 'Golden Retriever',
