@@ -47,7 +47,7 @@ export const MEMBER_PROFILES = {
     animal: 'Wolf',
     animalKey: 'wolf',
     emoji: '🐺',
-    hasAvatarAssets: false,
+    hasAvatarAssets: true,
     // Blue
     accent: '#2563eb',
     soft: '#dbeafe',
@@ -112,9 +112,9 @@ export const MEMBER_PROFILES = {
     name: 'NANTHINI',
     role: 'AR Team • Collection',
     targetType: 'collection',
-    animal: 'Horse',
-    animalKey: 'horse',
-    emoji: '🐴',
+    animal: 'Elephant',
+    animalKey: 'elephant',
+    emoji: '🐘',
     hasAvatarAssets: false,
     // Brown
     accent: '#78350f',
