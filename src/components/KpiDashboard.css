@@ -1,4 +1,4 @@
-/* src/components/KpiDashboard.css — Cute & Bubbly (bigger fonts) */
+/* src/components/KpiDashboard.css — Responsive, Color-Coded KPI Cards */
 
 :root {
   --ink:      #1e1b4b;
@@ -46,7 +46,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding: 0 4px;
 }
 
@@ -62,7 +63,7 @@
   font-size: clamp(0.72rem, 0.82vw, 0.82rem);
   font-weight: 700;
   color: var(--ink-dim);
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid var(--line);
   padding: 3px 10px;
   border-radius: 999px;
@@ -78,14 +79,14 @@
 
 .kpi-awi-row .bubble-card--awi {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   height: auto;
-  min-height: 330px;
-  border-color: var(--accent, #6366f1);
+  min-height: 360px;
+  border-color: var(--accent, #166534);
   box-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.9) inset,
-    0 12px 30px -8px rgba(99, 102, 241, 0.28),
-    0 4px 12px -4px rgba(99, 102, 241, 0.14);
+    0 2px 0 rgba(255, 255, 255, 0.92) inset,
+    0 14px 32px -8px var(--shadow, rgba(22, 101, 52, 0.28)),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 /* ── Dynamic Grid (3 per row, 2 centered on next row) ───── */
@@ -110,7 +111,7 @@
 .bubble-grid--three .bubble-card,
 .bubble-grid--two-centered .bubble-card {
   height: 100%;
-  min-height: 340px;
+  min-height: 365px;
 }
 
 @media (max-width: 1180px) {
@@ -136,8 +137,8 @@
 /* ── Card ───────────────────────────────────────────────── */
 .bubble-card {
   position: relative;
-  background: #ffffff;
-  border: 2px solid var(--soft, #e0f2fe);
+  background: linear-gradient(180deg, var(--card-bg, #ffffff) 0%, #ffffff 62%);
+  border: 2px solid var(--border, var(--soft, #e0f2fe));
   border-radius: 24px;
   padding: 16px 18px;
   display: flex;
@@ -148,18 +149,19 @@
   min-width: 0;
   box-sizing: border-box;
   box-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.9) inset,
-    0 8px 24px -8px rgba(120, 113, 198, 0.22),
-    0 4px 12px -4px rgba(120, 113, 198, 0.10);
+    0 2px 0 rgba(255, 255, 255, 0.92) inset,
+    0 10px 26px -8px var(--shadow, rgba(120, 113, 198, 0.22)),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
   overflow: hidden;
 }
+
 .bubble-card:hover {
   transform: translateY(-4px) scale(1.01);
   box-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.9) inset,
-    0 16px 36px -10px rgba(120, 113, 198, 0.32),
-    0 8px 18px -6px rgba(120, 113, 198, 0.16);
+    0 2px 0 rgba(255, 255, 255, 0.92) inset,
+    0 18px 38px -10px var(--shadow, rgba(120, 113, 198, 0.32)),
+    0 8px 18px -6px rgba(15, 23, 42, 0.10);
 }
 
 /* Floating decorative bubbles */
@@ -167,14 +169,14 @@
   position: absolute;
   border-radius: 50%;
   background: var(--soft, #e0f2fe);
-  opacity: 0.55;
+  opacity: 0.65;
   pointer-events: none;
   z-index: 0;
   animation: floaty 6s ease-in-out infinite;
 }
-.deco-bubble--a { width: 60px; height: 60px; top: -22px; right: -22px; animation-delay: 0s; }
+.deco-bubble--a { width: 64px; height: 64px; top: -22px; right: -22px; animation-delay: 0s; }
 .deco-bubble--b { width: 34px; height: 34px; top: 40%; right: -14px; animation-delay: 1.2s; }
-.deco-bubble--c { width: 22px; height: 22px; bottom: 12%; right: 18%; animation-delay: 2.4s; opacity: 0.35; }
+.deco-bubble--c { width: 22px; height: 22px; bottom: 12%; right: 18%; animation-delay: 2.4s; opacity: 0.4; }
 
 @keyframes floaty {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -191,12 +193,14 @@
   gap: 8px;
   flex-shrink: 0;
 }
+
 .bubble-id {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
+
 .bubble-avatar {
   width: 44px;
   height: 44px;
@@ -206,17 +210,14 @@
   place-items: center;
   font-size: 1.35rem;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px -2px var(--accent);
-  animation: bob 3s ease-in-out infinite;
+  box-shadow: 0 4px 12px -2px var(--shadow, var(--accent));
 }
-@keyframes bob {
-  0%, 100% { transform: rotate(-3deg); }
-  50%      { transform: rotate(3deg); }
-}
+
 .bubble-name-wrap { min-width: 0; }
+
 .bubble-name {
   margin: 0;
-  font-size: 1.1rem;                 /* ← was 0.95rem */
+  font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   color: var(--ink);
@@ -225,631 +226,108 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .bubble-role {
   display: block;
-  font-size: 0.8rem;                 /* ← was 0.68rem */
-  color: var(--ink-dim);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
   font-weight: 600;
   line-height: 1.2;
 }
+
 .bubble-rank {
-  font-size: 1.4rem;                 /* ← was 1.2rem */
+  font-size: 1.4rem;
   line-height: 1;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
-/* ── Hero donut + Big Whole-Body Teddy ──────────────────── */
+/* ── Hero Donut + Animated Member Avatar ────────────────── */
 .bubble-hero {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  background: linear-gradient(135deg, var(--soft), #ffffff);
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  background: linear-gradient(135deg, var(--soft), rgba(255, 255, 255, 0.94));
   border-radius: 18px;
-  border: 1.5px solid var(--soft);
+  border: 1.5px solid var(--border, var(--soft));
   flex: 1;
-  min-height: 0;
+  min-height: 172px;
   overflow: hidden;
 }
+
 .bubble-hero-metrics {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
-.bubble-hero-teddy {
+
+.bubble-hero-avatar {
   flex: 1;
-  min-width: 0;
-  height: 100%;
-  min-height: 110px;
+  min-width: 110px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: visible;
 }
-.kpi-teddy-svg {
-  height: 100%;
-  width: auto;
-  max-width: 100%;
-  max-height: 190px;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 4px 10px rgba(30, 27, 75, 0.14));
-}
 
-/* ── KPI Animal Avatar Base Transform Origins (180×160 viewBox) ── */
-.kpi-avatar-svg .av-body-group { transform-origin: 90px 134px; }
-.kpi-avatar-svg .av-head       { transform-origin: 90px 72px; }
-.kpi-avatar-svg .av-arm-left   { transform-origin: 67px 84px; }
-.kpi-avatar-svg .av-arm-right  { transform-origin: 113px 84px; }
-.kpi-avatar-svg .av-leg-left   { transform-origin: 78px 116px; }
-.kpi-avatar-svg .av-leg-right  { transform-origin: 102px 116px; }
-.kpi-avatar-svg .av-ear-left   { transform-origin: 68px 42px; }
-.kpi-avatar-svg .av-ear-right  { transform-origin: 112px 42px; }
-.kpi-avatar-svg .av-tail       { transform-origin: 71px 116px; }
-.kpi-avatar-svg .av-shadow     { transform-origin: 90px 137px; }
-.kpi-avatar-svg .av-crown      { transform-origin: 0px 8px; }
-.kpi-avatar-svg .av-white-cloth { transform-origin: 0px 6px; }
-
-/* ════════════════════════════════════════════════════════════════
-   1. VOMIT (<40%, 'danger') — Leaning forward, realistic 2-wave heave
-      with thick green vomit stream, chunks, splashes & bubbling puddle
-   ════════════════════════════════════════════════════════════════ */
-.kpi-avatar--danger .av-body-group {
-  animation: av-vomit-body 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-.kpi-avatar--danger .av-head {
-  animation: av-vomit-head 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-arm-left {
-  animation: av-vomit-arm-l 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-arm-right {
-  animation: av-vomit-arm-r 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-ear-left {
-  animation: av-vomit-ear-l 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-ear-right {
-  animation: av-vomit-ear-r 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-tail {
-  animation: av-vomit-tail 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-vomit-stream {
-  transform-origin: 90px 67px;
-  animation: av-vomit-stream 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-vomit-puddle {
-  transform-origin: 124px 137px;
-  animation: av-vomit-puddle 1.85s ease-in-out infinite;
-}
-.kpi-avatar--danger .av-vomit-bubble {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.kpi-avatar--danger .av-vomit-bubble--1 { animation: av-bubble-pop 0.95s ease-out infinite; }
-.kpi-avatar--danger .av-vomit-bubble--2 { animation: av-bubble-pop 0.95s ease-out 0.32s infinite; }
-.kpi-avatar--danger .av-vomit-bubble--3 { animation: av-bubble-pop 0.95s ease-out 0.64s infinite; }
-
-.kpi-avatar--danger .av-vomit-chunk--1 { animation: av-chunk-tumble 0.85s linear infinite; }
-.kpi-avatar--danger .av-vomit-chunk--2 { animation: av-chunk-tumble 0.85s linear 0.28s infinite; }
-.kpi-avatar--danger .av-vomit-chunk--3 { animation: av-chunk-tumble 0.85s linear 0.56s infinite; }
-
-.kpi-avatar--danger .av-vomit-drop--1 { animation: av-drop-l 0.95s ease-out infinite; }
-.kpi-avatar--danger .av-vomit-drop--2 { animation: av-drop-r 0.95s ease-out 0.2s infinite; }
-.kpi-avatar--danger .av-vomit-drop--3 { animation: av-drop-l 0.95s ease-out 0.48s infinite; }
-.kpi-avatar--danger .av-vomit-drop--4 { animation: av-drop-r 0.95s ease-out 0.65s infinite; }
-
-.kpi-avatar--danger .av-sweat {
-  animation: av-sweat-drop 1.2s ease-in infinite;
-}
-
-@keyframes av-vomit-body {
-  0%, 100% { transform: translateY(0) rotate(9deg) scale(1, 1); }
-  13%      { transform: translateY(-2px) rotate(3deg) scale(1.05, 0.95); }
-  29%      { transform: translateY(7px) rotate(19deg) scale(0.95, 0.91); }
-  45%      { transform: translateY(2px) rotate(11deg) scale(1.03, 0.96); }
-  62%      { transform: translateY(9px) rotate(22deg) scale(0.94, 0.89); }
-  82%      { transform: translateY(2px) rotate(11deg) scale(1, 0.97); }
-}
-@keyframes av-vomit-head {
-  0%, 100% { transform: rotate(3deg) translateY(0); }
-  13%      { transform: rotate(-7deg) translateY(-1px); }
-  29%      { transform: rotate(12deg) translateY(4px); }
-  45%      { transform: rotate(2deg) translateY(1px); }
-  62%      { transform: rotate(15deg) translateY(5px); }
-  82%      { transform: rotate(4deg) translateY(1px); }
-}
-@keyframes av-vomit-arm-l {
-  /* Clutches stomach during heaves */
-  0%, 100% { transform: rotate(-28deg); }
-  29%, 62% { transform: rotate(-48deg); }
-  45%      { transform: rotate(-32deg); }
-}
-@keyframes av-vomit-arm-r {
-  /* Reaches forward-right like bracing against wall/knees */
-  0%, 100% { transform: rotate(-32deg); }
-  29%, 62% { transform: rotate(-56deg); }
-  45%      { transform: rotate(-38deg); }
-}
-@keyframes av-vomit-ear-l {
-  0%, 100% { transform: rotate(0deg); }
-  29%, 62% { transform: rotate(-10deg); }
-}
-@keyframes av-vomit-ear-r {
-  0%, 100% { transform: rotate(0deg); }
-  29%, 62% { transform: rotate(10deg); }
-}
-@keyframes av-vomit-tail {
-  0%, 100% { transform: rotate(0deg); }
-  29%, 62% { transform: rotate(14deg); }
-}
-@keyframes av-vomit-stream {
-  0%, 100% { transform: scale(0.55, 0.48); opacity: 0.42; }
-  13%      { transform: scale(0.45, 0.35); opacity: 0.25; }
-  27%, 37% { transform: scale(1.08, 1.04); opacity: 1; }
-  47%      { transform: scale(0.76, 0.8); opacity: 0.72; }
-  60%, 72% { transform: scale(1.16, 1.08); opacity: 1; }
-  86%      { transform: scale(0.62, 0.56); opacity: 0.45; }
-}
-@keyframes av-vomit-puddle {
-  0%, 100% { transform: scaleX(0.92) scaleY(0.92); }
-  32%, 68% { transform: scaleX(1.16) scaleY(1.12); }
-}
-@keyframes av-bubble-pop {
-  0%   { transform: translateY(0) scale(0.45); opacity: 0.9; }
-  68%  { transform: translateY(-6px) scale(1.3); opacity: 1; }
-  100% { transform: translateY(-9px) scale(0.2); opacity: 0; }
-}
-@keyframes av-chunk-tumble {
-  0%   { transform: translate(-10px, -16px) scale(0.75); opacity: 0; }
-  22%  { opacity: 1; }
-  100% { transform: translate(16px, 28px) scale(1.1); opacity: 0; }
-}
-@keyframes av-drop-l {
-  0%   { transform: translate(6px, -16px) scale(0.65); opacity: 0; }
-  28%  { opacity: 1; }
-  100% { transform: translate(-12px, 16px) scale(1.1); opacity: 0; }
-}
-@keyframes av-drop-r {
-  0%   { transform: translate(-6px, -16px) scale(0.65); opacity: 0; }
-  28%  { opacity: 1; }
-  100% { transform: translate(14px, 16px) scale(1.1); opacity: 0; }
-}
-@keyframes av-sweat-drop {
-  0%   { transform: translateY(-2px); opacity: 0; }
-  25%  { opacity: 1; }
-  85%  { transform: translateY(7px); opacity: 0.95; }
-  100% { transform: translateY(10px); opacity: 0; }
-}
-
-/* ════════════════════════════════════════════════════════════════
-   2. NAUSEOUS & FAINT (40-69%, 'progress')
-      Prominent spinning spiral + orbiting stars ABOVE head,
-      spinning spiral eyes, nauseous sway -> realistic sideways FAINT
-      flat on ground -> groggy recovery
-   ════════════════════════════════════════════════════════════════ */
-.kpi-avatar--progress .av-body-group {
-  animation: av-nausea-faint 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-.kpi-avatar--progress .av-head {
-  animation: av-nausea-head 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-arm-left {
-  animation: av-nausea-arm-l 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-arm-right {
-  animation: av-nausea-arm-r 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-leg-left {
-  animation: av-nausea-leg-l 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-leg-right {
-  animation: av-nausea-leg-r 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-shadow {
-  animation: av-nausea-shadow 5.4s ease-in-out infinite;
-}
-.kpi-avatar--progress .av-faint-dust {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: av-faint-dust 5.4s ease-out infinite;
-}
-.kpi-avatar--progress .av-dizzy-tracker {
-  animation: av-dizzy-track 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-.kpi-avatar--progress .av-dizzy-spiral-spin {
-  transform-origin: 0px 0px;
-  animation: av-spiral-rotate 1.15s linear infinite;
-}
-.kpi-avatar--progress .av-dizzy-stars {
-  transform-origin: 0px 0px;
-  animation: av-stars-orbit 2.1s linear infinite;
-}
-.kpi-avatar--progress .av-eye-spin--l {
-  transform-origin: 0px 0px;
-  animation: av-eye-spin-cw 1.0s linear infinite;
-}
-.kpi-avatar--progress .av-eye-spin--r {
-  transform-origin: 0px 0px;
-  animation: av-eye-spin-ccw 1.0s linear infinite;
-}
-.kpi-avatar--progress .av-sweat {
-  animation: av-sweat-drop 1.8s ease-in infinite;
-}
-
-@keyframes av-nausea-faint {
-  0%       { transform: translate(0, 0) rotate(-4deg); }
-  8%       { transform: translate(3px, 0) rotate(6deg); }
-  16%      { transform: translate(-4px, 1px) rotate(-8deg); }
-  23%      { transform: translate(4px, 1px) rotate(11deg); }
-  29%      { transform: translate(4px, 0px) rotate(24deg); }
-  /* Accelerating collapse sideways onto the floor! */
-  37%      { transform: translate(0px, -13px) rotate(86deg); }
-  /* Tiny realistic bounce on floor impact */
-  40%      { transform: translate(0px, -18px) rotate(78deg); }
-  /* Fainted limp on the ground (100% unclipped inside frame!) */
-  44%, 74% { transform: translate(0px, -14px) rotate(84deg); }
-  /* Groggy struggle pushing back up */
-  83%      { transform: translate(2px, -4px) rotate(32deg); }
-  92%      { transform: translate(-2px, 0) rotate(-6deg); }
-  100%     { transform: translate(0, 0) rotate(-4deg); }
-}
-@keyframes av-nausea-head {
-  0%, 24%  { transform: rotate(7deg); }
-  29%      { transform: rotate(14deg); }
-  37%, 74% { transform: rotate(8deg); }
-  83%      { transform: rotate(-10deg); }
-  100%     { transform: rotate(7deg); }
-}
-@keyframes av-nausea-arm-l {
-  /* Clutches belly while nauseous -> splays limp upward when fainted */
-  0%, 24%  { transform: rotate(-34deg); }
-  37%, 74% { transform: rotate(46deg); }
-  85%, 100%{ transform: rotate(-30deg); }
-}
-@keyframes av-nausea-arm-r {
-  /* Rests naturally forward along the floor when fainted (no floor clipping!) */
-  0%, 24%  { transform: rotate(32deg); }
-  37%, 74% { transform: rotate(-10deg); }
-  85%, 100%{ transform: rotate(28deg); }
-}
-@keyframes av-nausea-leg-l {
-  0%, 28%  { transform: rotate(0deg); }
-  37%, 74% { transform: rotate(12deg); }
-  85%, 100%{ transform: rotate(0deg); }
-}
-@keyframes av-nausea-leg-r {
-  0%, 28%  { transform: rotate(0deg); }
-  37%, 74% { transform: rotate(-10deg); }
-  85%, 100%{ transform: rotate(0deg); }
-}
-@keyframes av-nausea-shadow {
-  0%, 24%  { transform: translateX(0) scaleX(1); }
-  37%, 74% { transform: translateX(46px) scaleX(1.75); }
-  86%, 100%{ transform: translateX(0) scaleX(1); }
-}
-@keyframes av-faint-dust {
-  0%, 35%  { opacity: 0; transform: scale(0.4) translateY(4px); }
-  38%      { opacity: 0.9; transform: scale(1.1) translateY(0); }
-  47%      { opacity: 0; transform: scale(1.6) translateY(-9px); }
-  100%     { opacity: 0; transform: scale(0.4) translateY(4px); }
-}
-@keyframes av-dizzy-track {
-  /* Hovering prominently right ABOVE the head while standing, smoothly following above head when fainted! */
-  0%       { transform: translate(52px, 10px) scale(1); }
-  8%       { transform: translate(62px, 9px) scale(1.04); }
-  16%      { transform: translate(48px, 10px) scale(1); }
-  23%      { transform: translate(66px, 10px) scale(1.06); }
-  29%      { transform: translate(84px, 16px) scale(1.08); }
-  37%      { transform: translate(134px, 63px) scale(1.08); }
-  44%      { transform: translate(134px, 59px) scale(1.04); }
-  59%      { transform: translate(134px, 54px) scale(1.08); }
-  74%      { transform: translate(134px, 59px) scale(1.04); }
-  83%      { transform: translate(92px, 20px) scale(1); }
-  92%      { transform: translate(52px, 10px) scale(1); }
-  100%     { transform: translate(52px, 10px) scale(1); }
-}
-@keyframes av-spiral-rotate {
-  0%   { transform: scaleY(0.55) rotate(0deg); }
-  100% { transform: scaleY(0.55) rotate(360deg); }
-}
-@keyframes av-stars-orbit {
-  0%   { transform: scaleY(0.62) translateY(0) rotate(0deg); }
-  50%  { transform: scaleY(0.62) translateY(-3px) rotate(-180deg); }
-  100% { transform: scaleY(0.62) translateY(0) rotate(-360deg); }
-}
-@keyframes av-eye-spin-cw {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-@keyframes av-eye-spin-ccw {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(-360deg); }
-}
-
-/* ════════════════════════════════════════════════════════════════
-   3. SICK IN BED (70-89%, 'good')
-      Laying horizontally on cozy bed & pillow, crisp white cloth
-      on forehead, thermometer, slow breathing & occasional fever shiver
-   ════════════════════════════════════════════════════════════════ */
-.kpi-avatar--good .av-blanket-group {
-  transform-origin: 112px 122px;
-  animation: av-bed-breathe 3.2s ease-in-out infinite;
-}
-.kpi-avatar--good .av-head {
-  animation: av-bed-head-shiver 3.2s ease-in-out infinite;
-}
-.kpi-avatar--good .av-white-cloth {
-  animation: av-cloth-breathe 3.2s ease-in-out infinite;
-}
-.kpi-avatar--good .av-mercury {
-  animation: av-fever-pulse 1.6s ease-in-out infinite;
-}
-.kpi-avatar--good .av-sweat {
-  animation: av-sweat-drop 2.4s ease-in infinite;
-}
-.kpi-avatar--good .av-fever-wisp--1 {
-  animation: av-wisp-rise 2.6s ease-in-out infinite;
-}
-.kpi-avatar--good .av-fever-wisp--2 {
-  animation: av-wisp-rise 2.6s ease-in-out 1.1s infinite;
-}
-.kpi-avatar--good .av-sleep-z--1 {
-  animation: av-z-float 3s ease-in-out infinite;
-}
-.kpi-avatar--good .av-sleep-z--2 {
-  animation: av-z-float 3s ease-in-out 1.3s infinite;
-}
-
-@keyframes av-bed-breathe {
-  0%, 100% { transform: scaleY(1) translateY(0); }
-  50%      { transform: scaleY(1.045) translateY(-1.5px); }
-}
-@keyframes av-bed-head-shiver {
-  0%, 38%, 100% { transform: translateY(0) rotate(0deg); }
-  20%           { transform: translateY(-1.2px) rotate(-1deg); }
-  /* Realistic fever shiver tremor */
-  42%           { transform: translate(-1.2px, 0) rotate(-2deg); }
-  46%           { transform: translate(1.2px, 0) rotate(2deg); }
-  50%           { transform: translate(-1px, 0) rotate(-1.6deg); }
-  54%           { transform: translate(1px, 0) rotate(1.6deg); }
-  58%           { transform: translate(0, 0) rotate(0deg); }
-}
-@keyframes av-cloth-breathe {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-0.8px) rotate(-0.8deg); }
-}
-@keyframes av-fever-pulse {
-  0%, 100% { opacity: 0.72; }
-  50%      { opacity: 1; }
-}
-@keyframes av-wisp-rise {
-  0%   { transform: translateY(4px); opacity: 0; }
-  40%  { opacity: 0.7; }
-  100% { transform: translateY(-9px); opacity: 0; }
-}
-@keyframes av-z-float {
-  0%   { transform: translate(0, 5px) scale(0.75); opacity: 0; }
-  35%  { opacity: 0.9; }
-  100% { transform: translate(7px, -12px) scale(1.1); opacity: 0; }
-}
-
-/* ════════════════════════════════════════════════════════════════
-   4. HAPPY (90%+, 'excellent')
-      Hilarious, super lively multi-beat funny dance wearing a
-      gleaming jeweled golden royal crown!
-   ════════════════════════════════════════════════════════════════ */
-.kpi-avatar--excellent .av-body-group {
-  animation: av-funny-dance-body 2.2s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
-}
-.kpi-avatar--excellent .av-head {
-  animation: av-funny-dance-head 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-arm-left {
-  animation: av-funny-arm-l 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-arm-right {
-  animation: av-funny-arm-r 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-leg-left {
-  animation: av-funny-leg-l 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-leg-right {
-  animation: av-funny-leg-r 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-ear-left {
-  animation: av-funny-ear-l 0.55s ease-in-out infinite alternate;
-}
-.kpi-avatar--excellent .av-ear-right {
-  animation: av-funny-ear-r 0.55s ease-in-out infinite alternate;
-}
-.kpi-avatar--excellent .av-tail {
-  animation: av-funny-tail 0.45s ease-in-out infinite alternate;
-}
-.kpi-avatar--excellent .av-crown {
-  animation: av-crown-dance 0.55s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-shadow {
-  animation: av-funny-shadow 2.2s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: av-star-twinkle 0.7s ease-in-out infinite alternate;
-}
-.kpi-avatar--excellent .av-star--2 { animation-delay: 0.18s; }
-.kpi-avatar--excellent .av-star--3 { animation-delay: 0.35s; }
-.kpi-avatar--excellent .av-star--4 { animation-delay: 0.52s; }
-
-.kpi-avatar--excellent .av-note--1 {
-  animation: av-note-float 1.4s ease-in-out infinite;
-}
-.kpi-avatar--excellent .av-note--2 {
-  animation: av-note-float 1.4s ease-in-out 0.65s infinite;
-}
-
-@keyframes av-funny-dance-body {
-  0%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-  /* Beat 1: Goofy wide boogie squat left */
-  12%      { transform: translate(-8px, 6px) scale(1.09, 0.90) rotate(-9deg); }
-  /* Beat 2: Big joyful star-jump! */
-  26%      { transform: translate(0px, -13px) scale(0.93, 1.07) rotate(3deg); }
-  /* Beat 3: Goofy wide boogie squat right */
-  40%      { transform: translate(8px, 6px) scale(1.09, 0.90) rotate(9deg); }
-  /* Beat 4: Joyful boogie hop! */
-  54%      { transform: translate(0px, -11px) scale(0.94, 1.06) rotate(-3deg); }
-  /* Beat 5: Rapid silly shoulder-hip shimmy wiggle! */
-  66%      { transform: translate(-6px, 3px) scale(1.04, 0.96) rotate(-7deg); }
-  74%      { transform: translate(6px, 2px) scale(1.04, 0.96) rotate(7deg); }
-  82%      { transform: translate(-5px, 3px) scale(1.04, 0.96) rotate(-6deg); }
-  90%      { transform: translate(5px, 1px) scale(1.03, 0.97) rotate(5deg); }
-}
-@keyframes av-funny-dance-head {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  12%      { transform: rotate(11deg) translateY(1px); }
-  26%      { transform: rotate(-6deg) translateY(-2px); }
-  40%      { transform: rotate(-11deg) translateY(1px); }
-  54%      { transform: rotate(6deg) translateY(-2px); }
-  66%      { transform: rotate(10deg) translateY(0); }
-  74%      { transform: rotate(-10deg) translateY(-1px); }
-  82%      { transform: rotate(9deg) translateY(0); }
-  90%      { transform: rotate(-9deg) translateY(-1px); }
-}
-@keyframes av-funny-arm-l {
-  /* Disco wave high, jazz-hands jump, silly shimmy flaps! */
-  0%, 100% { transform: rotate(22deg); }
-  12%      { transform: rotate(118deg); }
-  26%      { transform: rotate(105deg); }
-  40%      { transform: rotate(-18deg); }
-  54%      { transform: rotate(108deg); }
-  66%      { transform: rotate(92deg); }
-  74%      { transform: rotate(10deg); }
-  82%      { transform: rotate(98deg); }
-  90%      { transform: rotate(14deg); }
-}
-@keyframes av-funny-arm-r {
-  0%, 100% { transform: rotate(-22deg); }
-  12%      { transform: rotate(18deg); }
-  26%      { transform: rotate(-105deg); }
-  40%      { transform: rotate(-118deg); }
-  54%      { transform: rotate(-108deg); }
-  66%      { transform: rotate(-10deg); }
-  74%      { transform: rotate(-92deg); }
-  82%      { transform: rotate(-14deg); }
-  90%      { transform: rotate(-98deg); }
-}
-@keyframes av-funny-leg-l {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  12%      { transform: rotate(18deg) translateY(-2px); }
-  26%      { transform: rotate(24deg) translateY(-3px); }
-  40%      { transform: rotate(-8deg) translateY(0); }
-  54%      { transform: rotate(22deg) translateY(-3px); }
-  66%, 82% { transform: rotate(14deg) translateY(-3px); }
-  74%, 90% { transform: rotate(-6deg) translateY(0); }
-}
-@keyframes av-funny-leg-r {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  12%      { transform: rotate(8deg) translateY(0); }
-  26%      { transform: rotate(-24deg) translateY(-3px); }
-  40%      { transform: rotate(-18deg) translateY(-2px); }
-  54%      { transform: rotate(-22deg) translateY(-3px); }
-  66%, 82% { transform: rotate(6deg) translateY(0); }
-  74%, 90% { transform: rotate(-14deg) translateY(-3px); }
-}
-@keyframes av-funny-ear-l {
-  0%   { transform: rotate(-8deg); }
-  100% { transform: rotate(10deg); }
-}
-@keyframes av-funny-ear-r {
-  0%   { transform: rotate(8deg); }
-  100% { transform: rotate(-10deg); }
-}
-@keyframes av-funny-tail {
-  0%   { transform: rotate(-14deg); }
-  100% { transform: rotate(18deg); }
-}
-@keyframes av-crown-dance {
-  0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); }
-  50%      { transform: translateY(-4px) rotate(5deg) scale(1.05); }
-}
-@keyframes av-funny-shadow {
-  0%, 100% { transform: scaleX(1); opacity: 0.22; }
-  12%, 40% { transform: scaleX(1.18); opacity: 0.28; }
-  26%, 54% { transform: scaleX(0.62); opacity: 0.1; }
-  74%      { transform: scaleX(1.06); opacity: 0.24; }
-}
-@keyframes av-star-twinkle {
-  0%   { transform: scale(0.7) rotate(-14deg); opacity: 0.5; }
-  100% { transform: scale(1.28) rotate(16deg); opacity: 1; }
-}
-@keyframes av-note-float {
-  0%   { transform: translateY(4px) rotate(-10deg) scale(0.85); opacity: 0.35; }
-  50%  { transform: translateY(-8px) rotate(10deg) scale(1.12); opacity: 1; }
-  100% { transform: translateY(4px) rotate(-10deg) scale(0.85); opacity: 0.35; }
-}
-
-/* 5. Neutral (No data) — gentle alive breathing idle */
-.kpi-avatar--neutral .av-body-group {
-  animation: av-idle-breathe 2.8s ease-in-out infinite;
-}
-.kpi-avatar--neutral .av-tail {
-  animation: av-funny-tail 2.2s ease-in-out infinite alternate;
-}
-@keyframes av-idle-breathe {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(-2px) scaleY(1.02); }
-}
+/* ── Donut Ring ─────────────────────────────────────────── */
 .donut-wrap {
   position: relative;
-  width: 92px;                       /* ← slightly bigger ring */
-  height: 92px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
 }
+
 .donut {
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
+
 .donut-track {
   fill: none;
-  stroke: #ffffff;
+  stroke: rgba(255, 255, 255, 0.92);
   stroke-width: 12;
 }
+
 .donut-fill {
   fill: none;
   stroke-width: 12;
   stroke-linecap: round;
   transition: stroke-dasharray 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
 }
+
 .donut-center {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  padding-top: 32px;
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
+
 .donut-value {
-  font-size: 1.75rem;                /* ← was 1.5rem */
+  font-size: 1.65rem;
   font-weight: 900;
   color: var(--ink);
   letter-spacing: -0.03em;
   line-height: 1;
 }
+
 .donut-unit {
-  font-size: 0.9rem;                 /* ← was 0.75rem */
+  font-size: 0.85rem;
   font-weight: 800;
   color: var(--ink-soft);
   margin-left: 1px;
+  align-self: center;
+  margin-top: 4px;
 }
 
 .bubble-hero-side {
@@ -858,17 +336,19 @@
   gap: 6px;
   min-width: 0;
 }
+
 .bubble-hero-label {
-  font-size: 0.78rem;                /* ← was 0.65rem */
+  font-size: 0.74rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--ink-soft);
 }
+
 .bubble-mood {
-  font-size: 0.85rem;                /* ← was 0.72rem */
+  font-size: 0.8rem;
   font-weight: 800;
-  padding: 4px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
   white-space: nowrap;
   display: inline-flex;
@@ -877,6 +357,7 @@
   line-height: 1.2;
   width: fit-content;
 }
+
 .mood--excellent { background: #dcfce7; color: #15803d; }
 .mood--good      { background: #dbeafe; color: #1e40af; }
 .mood--progress  { background: #fef3c7; color: #b45309; }
@@ -902,10 +383,12 @@
   min-width: 0;
   box-sizing: border-box;
 }
+
 .pill--sales {
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
   border: 1.5px solid #bfdbfe;
 }
+
 .pill--collection {
   background: linear-gradient(135deg, #ecfdf5, #d1fae5);
   border: 1.5px solid #a7f3d0;
@@ -917,7 +400,9 @@
   gap: 5px;
   min-width: 0;
 }
+
 .pill-icon { font-size: 0.92rem; flex-shrink: 0; }
+
 .pill-title {
   font-size: 0.72rem;
   font-weight: 800;
@@ -930,6 +415,7 @@
   flex: 1;
   min-width: 0;
 }
+
 .pill-rate {
   font-family: var(--font-num);
   font-size: 0.88rem;
@@ -944,8 +430,9 @@
   border-radius: 999px;
   background: #ffffff;
   overflow: hidden;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
 }
+
 .pill-bar-fill {
   height: 100%;
   border-radius: 999px;
@@ -965,6 +452,7 @@
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
+
 .pill-nums span {
   white-space: nowrap;
   overflow: hidden;
@@ -981,12 +469,13 @@
   flex-shrink: 0;
   flex-wrap: wrap;
 }
+
 .chip {
-  font-size: 0.82rem;                /* ← was 0.68rem */
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--ink-soft);
-  background: #f8fafc;
-  border: 1.5px solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid var(--border, var(--line));
   padding: 4px 11px;
   border-radius: 999px;
   white-space: nowrap;
@@ -1002,48 +491,87 @@
     min-height: 100vh;
     padding: 14px;
   }
-  .bubble-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-rows: auto;
-    height: auto;
-    flex: none;
-    gap: 14px;
-    padding-bottom: 24px;
-  }
   .bubble-card { height: auto; }
-  .bubble-hero-teddy { min-height: 140px; }
-  .kpi-teddy-svg { max-height: 165px; }
+  .bubble-grid--three .bubble-card,
+  .bubble-grid--two-centered .bubble-card {
+    min-height: 340px;
+  }
 }
 
 /* ── Mobile ─────────────────────────────────────────────── */
 @media (max-width: 640px) {
-  .kpi-page { padding: 10px; }
-  .bubble-pills { grid-template-columns: 1fr; gap: 6px; }
-  .bubble-hero { gap: 8px; padding: 10px; }
-  .donut-wrap { width: 76px; height: 76px; }
-  .donut-center { padding-top: 25px; }
-  .donut-value { font-size: 1.35rem; }
-  .bubble-name { font-size: 1.05rem; }
-  .bubble-hero-teddy { min-height: 115px; }
-  .kpi-teddy-svg { max-height: 135px; }
+  .kpi-page {
+    padding: 10px;
+    gap: 16px;
+  }
+  .bubble-card {
+    padding: 14px;
+    border-radius: 20px;
+    gap: 10px;
+  }
+  .bubble-grid--three .bubble-card,
+  .bubble-grid--two-centered .bubble-card,
+  .kpi-awi-row .bubble-card--awi {
+    min-height: auto;
+  }
+  .bubble-pills {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .bubble-hero {
+    gap: 8px;
+    padding: 10px 10px 10px 12px;
+    min-height: 148px;
+  }
+  .bubble-hero-metrics {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .bubble-hero-side {
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+  }
+  .donut-wrap {
+    width: 74px;
+    height: 74px;
+  }
+  .donut-value {
+    font-size: 1.35rem;
+  }
+  .donut-unit {
+    font-size: 0.75rem;
+  }
+  .bubble-mood {
+    font-size: 0.74rem;
+    padding: 3px 9px;
+  }
+  .bubble-name {
+    font-size: 1.05rem;
+  }
+  .bubble-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    border-radius: 13px;
+  }
 }
 
 /* ── TV 1920+ ───────────────────────────────────────────── */
 @media (min-width: 1920px) {
   .bubble-grid { gap: 20px; }
   .bubble-card { padding: 20px 24px; border-radius: 28px; gap: 12px; }
+  .bubble-hero { min-height: 212px; padding: 12px 16px; }
   .bubble-name { font-size: 1.35rem; }
   .bubble-role { font-size: 0.95rem; }
   .bubble-avatar { width: 54px; height: 54px; font-size: 1.7rem; border-radius: 18px; }
   .bubble-rank { font-size: 1.8rem; }
   .donut-wrap { width: 118px; height: 118px; }
-  .donut-center { padding-top: 40px; }
   .donut-value { font-size: 2.25rem; }
   .donut-unit { font-size: 1.1rem; }
   .bubble-hero-label { font-size: 0.9rem; }
   .bubble-mood { font-size: 1rem; padding: 5px 14px; }
-  .kpi-teddy-svg { max-height: 240px; }
   .pill { padding: 9px 12px; }
   .pill-title { font-size: 0.85rem; }
   .pill-rate { font-size: 1.05rem; }
@@ -1055,17 +583,16 @@
 @media (min-width: 2560px) {
   .bubble-grid { gap: 28px; }
   .bubble-card { padding: 28px 32px; border-radius: 34px; gap: 16px; }
+  .bubble-hero { min-height: 270px; padding: 16px 22px; }
   .bubble-name { font-size: 1.75rem; }
   .bubble-role { font-size: 1.15rem; }
   .bubble-avatar { width: 68px; height: 68px; font-size: 2.1rem; border-radius: 22px; }
   .bubble-rank { font-size: 2.3rem; }
   .donut-wrap { width: 152px; height: 152px; }
-  .donut-center { padding-top: 52px; }
   .donut-value { font-size: 3rem; }
   .donut-unit { font-size: 1.4rem; }
   .bubble-hero-label { font-size: 1.15rem; }
   .bubble-mood { font-size: 1.25rem; padding: 8px 18px; }
-  .kpi-teddy-svg { max-height: 320px; }
   .pill { padding: 11px 15px; }
   .pill-title { font-size: 1.05rem; }
   .pill-rate { font-size: 1.3rem; }

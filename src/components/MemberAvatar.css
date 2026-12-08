@@ -1,0 +1,195 @@
+/* src/components/MemberAvatar.css — Frameless transparent avatar animations */
+
+.member-avatar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── Homepage variant (compact, crisp header mascot) ─────── */
+.member-avatar--homepage {
+  width: 92px;
+  height: 76px;
+}
+
+.member-avatar--homepage .member-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+}
+
+.member-avatar--homepage .member-avatar__emblem {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--grad);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px -4px var(--shadow, rgba(30, 27, 75, 0.22));
+  animation: member-avatar-float 3.2s ease-in-out infinite;
+}
+
+.member-avatar--homepage .member-avatar__emoji {
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
+}
+
+/* ── KPI page variant (large, expressive hero avatar) ────── */
+.member-avatar--kpi {
+  width: 100%;
+  height: 162px;
+  max-width: 250px;
+}
+
+.member-avatar--kpi .member-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+}
+
+.member-avatar--kpi .member-avatar__emblem {
+  width: 86px;
+  height: 86px;
+  border-radius: 26px;
+  background: var(--grad);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 22px -6px var(--shadow, rgba(30, 27, 75, 0.24));
+  animation: member-avatar-float 3.2s ease-in-out infinite;
+}
+
+.member-avatar--kpi .member-avatar__emoji {
+  font-size: 2.8rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.15));
+}
+
+.member-avatar__animal-tag {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent, #575279);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border, rgba(120, 113, 198, 0.2));
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@keyframes member-avatar-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-4px) scale(1.03); }
+}
+
+/* ── Compact Laptop Height Tuning ───────────────────────── */
+@media (max-height: 820px) and (min-width: 1100px) {
+  .member-avatar--homepage {
+    width: 78px;
+    height: 64px;
+  }
+  .member-avatar--homepage .member-avatar__emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+  }
+  .member-avatar--homepage .member-avatar__emoji {
+    font-size: 1.7rem;
+  }
+  .member-avatar--kpi {
+    height: 138px;
+  }
+}
+
+/* ── Mobile Responsive ──────────────────────────────────── */
+@media (max-width: 640px) {
+  .member-avatar--homepage {
+    width: 76px;
+    height: 64px;
+  }
+  .member-avatar--homepage .member-avatar__emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+  .member-avatar--homepage .member-avatar__emoji {
+    font-size: 1.75rem;
+  }
+  .member-avatar--kpi {
+    height: 142px;
+    max-width: 215px;
+  }
+  .member-avatar--kpi .member-avatar__emblem {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+  }
+  .member-avatar--kpi .member-avatar__emoji {
+    font-size: 2.3rem;
+  }
+}
+
+/* ── TV 1920+ ───────────────────────────────────────────── */
+@media (min-width: 1920px) {
+  .member-avatar--homepage {
+    width: 112px;
+    height: 92px;
+  }
+  .member-avatar--homepage .member-avatar__emblem {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+  }
+  .member-avatar--homepage .member-avatar__emoji {
+    font-size: 2.4rem;
+  }
+  .member-avatar--kpi {
+    height: 190px;
+    max-width: 280px;
+  }
+  .member-avatar--kpi .member-avatar__emblem {
+    width: 108px;
+    height: 108px;
+    border-radius: 30px;
+  }
+  .member-avatar--kpi .member-avatar__emoji {
+    font-size: 3.4rem;
+  }
+}
+
+/* ── 4K 2560+ ───────────────────────────────────────────── */
+@media (min-width: 2560px) {
+  .member-avatar--homepage {
+    width: 136px;
+    height: 112px;
+  }
+  .member-avatar--homepage .member-avatar__emblem {
+    width: 92px;
+    height: 92px;
+  }
+  .member-avatar--homepage .member-avatar__emoji {
+    font-size: 3rem;
+  }
+  .member-avatar--kpi {
+    height: 245px;
+    max-width: 360px;
+  }
+  .member-avatar--kpi .member-avatar__emblem {
+    width: 134px;
+    height: 134px;
+  }
+  .member-avatar--kpi .member-avatar__emoji {
+    font-size: 4.2rem;
+  }
+}

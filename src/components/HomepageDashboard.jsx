@@ -4,104 +4,11 @@ import { formatCurrency, formatPercent } from '../utils/fetchSheet';
 import {
   ACCOUNT_MANAGER_NAMES,
   AR_TEAM_NAMES,
-  AWI_NAME,
   normalizePersonName,
 } from '../utils/userAccess';
-import TeddyMascot from './TeddyMascot';
+import { MEMBER_PROFILES } from '../config/memberProfiles';
+import MemberAvatar from './MemberAvatar';
 import './HomepageDashboard.css';
-
-const MEMBER_PROFILES = {
-  AWI: {
-    id: 'awi',
-    name: AWI_NAME,
-    role: 'Team Lead • Top 5 Sales',
-    targetType: 'sales',
-    danceVariant: 'linda',
-    accent: '#6366f1',
-    soft: '#e0e7ff',
-    gradient: 'linear-gradient(135deg, #6366f1, #818cf8)',
-  },
-  SHAKTI: {
-    id: 'shakti',
-    name: 'SHAKTI',
-    role: 'Account Manager • Sales',
-    targetType: 'sales',
-    danceVariant: 'shakti',
-    accent: '#34d399',
-    soft: '#d1fae5',
-    gradient: 'linear-gradient(135deg, #34d399, #6ee7b7)',
-  },
-  KAVITA: {
-    id: 'kavita',
-    name: 'KAVITA',
-    role: 'Account Manager • Sales',
-    targetType: 'sales',
-    danceVariant: 'kavita',
-    accent: '#38bdf8',
-    soft: '#e0f2fe',
-    gradient: 'linear-gradient(135deg, #38bdf8, #7dd3fc)',
-  },
-  LINDA: {
-    id: 'linda',
-    name: 'LINDA',
-    role: 'Account Manager • Sales',
-    targetType: 'sales',
-    danceVariant: 'linda',
-    accent: '#fbbf24',
-    soft: '#fef3c7',
-    gradient: 'linear-gradient(135deg, #fbbf24, #fcd34d)',
-  },
-  MUUGAA: {
-    id: 'muugaa',
-    name: 'MUUGAA',
-    role: 'Account Manager • Sales',
-    targetType: 'sales',
-    danceVariant: 'kavita',
-    accent: '#fb7185',
-    soft: '#ffe4e6',
-    gradient: 'linear-gradient(135deg, #fb7185, #fda4af)',
-  },
-  JAY: {
-    id: 'jay',
-    name: 'JAY',
-    role: 'Account Manager • Sales',
-    targetType: 'sales',
-    danceVariant: 'jay',
-    accent: '#a78bfa',
-    soft: '#ede9fe',
-    gradient: 'linear-gradient(135deg, #a78bfa, #c4b5fd)',
-  },
-  USHA: {
-    id: 'usha',
-    name: 'USHA',
-    role: 'AR Team • Collection',
-    targetType: 'collection',
-    danceVariant: 'linda',
-    accent: '#f472b6',
-    soft: '#fce7f3',
-    gradient: 'linear-gradient(135deg, #f472b6, #f9a8d4)',
-  },
-  KEERTHI: {
-    id: 'keerthi',
-    name: 'KEERTHI',
-    role: 'AR Team • Collection',
-    targetType: 'collection',
-    danceVariant: 'shakti',
-    accent: '#2dd4bf',
-    soft: '#ccfbf1',
-    gradient: 'linear-gradient(135deg, #2dd4bf, #5eead4)',
-  },
-  NANTHINI: {
-    id: 'nanthini',
-    name: 'NANTHINI',
-    role: 'AR Team • Collection',
-    targetType: 'collection',
-    danceVariant: 'kavita',
-    accent: '#fb923c',
-    soft: '#ffedd5',
-    gradient: 'linear-gradient(135deg, #fb923c, #fdba74)',
-  },
-};
 
 function getStatusTone(percent) {
   if (percent === null || percent === undefined || Number.isNaN(percent)) {
@@ -292,6 +199,9 @@ function HomepageDashboard({
       style={{
         '--accent': member.accent,
         '--soft': member.soft,
+        '--border': member.border,
+        '--card-bg': member.cardBg,
+        '--shadow': member.shadow,
         '--grad': member.gradient,
       }}
     >
@@ -300,12 +210,14 @@ function HomepageDashboard({
       <span className="am-deco-bubble am-deco-bubble--b" />
       <span className="am-deco-bubble am-deco-bubble--c" />
 
-      {/* Header with cute WMD Teddy Mascot */}
+      {/* Header with animated animal avatar (always stage 1 on Homepage) */}
       <header className="am-bubble-head">
         <div className="am-bubble-id">
-          <TeddyMascot
-            danceVariant={member.danceVariant}
-            label={`${member.name} dancing WMD teddy mascot`}
+          <MemberAvatar
+            profile={member}
+            stage={1}
+            size="homepage"
+            label={`${member.name} ${member.animal} avatar`}
           />
           <div className="am-bubble-name-wrap">
             <h3 className="am-bubble-name" title={member.name}>{member.name}</h3>

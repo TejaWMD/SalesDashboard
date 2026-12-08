@@ -7,20 +7,12 @@ import {
   AWI_NAME,
   normalizePersonName,
 } from '../utils/userAccess';
-import TeddyMascot from './TeddyMascot';
+import {
+  MEMBER_PROFILES,
+  resolveAvatarStage,
+} from '../config/memberProfiles';
+import MemberAvatar from './MemberAvatar';
 import './KpiDashboard.css';
-
-const MEMBER_PROFILES = {
-  SHAKTI:   { avatar: 'S', emoji: '🐭', animal: 'Rat',          avatarVariant: 'shakti', accent: '#34d399', soft: '#d1fae5', gradient: 'linear-gradient(135deg, #34d399, #6ee7b7)' },
-  KAVITA:   { avatar: 'K', emoji: '🐨', animal: 'Koala',        avatarVariant: 'kavita', accent: '#38bdf8', soft: '#e0f2fe', gradient: 'linear-gradient(135deg, #38bdf8, #7dd3fc)' },
-  LINDA:    { avatar: 'L', emoji: '🦉', animal: 'Owl',          avatarVariant: 'linda',  accent: '#fbbf24', soft: '#fef3c7', gradient: 'linear-gradient(135deg, #fbbf24, #fcd34d)' },
-  MUUGAA:   { avatar: 'M', emoji: '🐨', animal: 'Koala',        avatarVariant: 'kavita', accent: '#fb7185', soft: '#ffe4e6', gradient: 'linear-gradient(135deg, #fb7185, #fda4af)' },
-  JAY:      { avatar: 'J', emoji: '🦛', animal: 'Hippopotamus', avatarVariant: 'jay',    accent: '#a78bfa', soft: '#ede9fe', gradient: 'linear-gradient(135deg, #a78bfa, #c4b5fd)' },
-  AWI:      { avatar: 'A', emoji: '👑', animal: 'Owl',          avatarVariant: 'linda',  accent: '#6366f1', soft: '#e0e7ff', gradient: 'linear-gradient(135deg, #6366f1, #818cf8)' },
-  USHA:     { avatar: 'U', emoji: '🦉', animal: 'Owl',          avatarVariant: 'linda',  accent: '#f472b6', soft: '#fce7f3', gradient: 'linear-gradient(135deg, #f472b6, #f9a8d4)' },
-  KEERTHI:  { avatar: 'K', emoji: '🐭', animal: 'Rat',          avatarVariant: 'shakti', accent: '#2dd4bf', soft: '#ccfbf1', gradient: 'linear-gradient(135deg, #2dd4bf, #5eead4)' },
-  NANTHINI: { avatar: 'N', emoji: '🦛', animal: 'Hippopotamus', avatarVariant: 'jay',    accent: '#fb923c', soft: '#ffedd5', gradient: 'linear-gradient(135deg, #fb923c, #fdba74)' },
-};
 
 const AR_KPI_TARGET_PERCENT = 95; // 95% collection counts as 100% KPI for AR Team (capped at 100%)
 const clamp = (v) => Math.max(0, Math.min(100, v || 0));
@@ -33,7 +25,12 @@ const getMood = (rate, hasAnyData = true) => {
   return { label: 'Push harder', emoji: '🔥', cls: 'danger' };
 };
 
-function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' }) {
+function KpiDashboard({
+  salesRows = [],
+  paymentData = {},
+  selectedMonth = '',
+  roleGroup = 'admin',
+}) {
   const { rows: paymentRows = [] } = paymentData || {};
 
   const kpiCards = useMemo(() => {
@@ -103,6 +100,12 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
         customerCount: c.customerCount,
         averageKpi,
         mood: getMood(averageKpi, hasData),
+        avatarStage: resolveAvatarStage({
+          page: 'kpi',
+          percent: averageKpi,
+          hasData,
+          selectedMonth,
+        }),
       };
     });
 
@@ -136,6 +139,12 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
       customerCount: awiCustomerCount,
       averageKpi: awiAverageKpi,
       mood: getMood(awiAverageKpi, awiHasData),
+      avatarStage: resolveAvatarStage({
+        page: 'kpi',
+        percent: awiAverageKpi,
+        hasData: awiHasData,
+        selectedMonth,
+      }),
     };
 
     // 5. Build AR Team KPI cards (Collection only; 95% counts as 100%, capped at 100%)
@@ -172,10 +181,16 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
         customerCount: c.customerCount,
         averageKpi: scaledKpi,
         mood: getMood(scaledKpi, hasData),
+        avatarStage: resolveAvatarStage({
+          page: 'kpi',
+          percent: scaledKpi,
+          hasData,
+          selectedMonth,
+        }),
       };
     });
 
-    // Separate Awi (top-center), Account Managers (row 2), and AR Team (new row 3)
+    // Separate Awi (top-center), Account Managers (row 2), and AR Team (row 3)
     const showSalesTeam = roleGroup === 'admin' || roleGroup === 'am';
     const showArTeam = roleGroup === 'admin' || roleGroup === 'ar';
 
@@ -196,7 +211,7 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
       amCards: rankedAms,
       arCards: rankedArs,
     };
-  }, [salesRows, paymentRows, roleGroup]);
+  }, [salesRows, paymentRows, roleGroup, selectedMonth]);
 
   const { awiCard, amCards, arCards } = kpiCards;
 
@@ -218,6 +233,9 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
         style={{
           '--accent': member.profile.accent,
           '--soft': member.profile.soft,
+          '--border': member.profile.border,
+          '--card-bg': member.profile.cardBg,
+          '--shadow': member.profile.shadow,
           '--grad': member.profile.gradient,
         }}
       >
@@ -238,7 +256,7 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
           <span className="bubble-rank">{rankBadge}</span>
         </header>
 
-        {/* Hero donut + Big Whole-Body Animal Mascot */}
+        {/* Hero donut + Animated Member Avatar */}
         <div className="bubble-hero">
           <div className="bubble-hero-metrics">
             <div className="donut-wrap">
@@ -268,10 +286,11 @@ function KpiDashboard({ salesRows = [], paymentData = {}, roleGroup = 'admin' })
             </div>
           </div>
 
-          <div className="bubble-hero-teddy">
-            <TeddyMascot
-              danceVariant={member.profile.avatarVariant}
-              mood={member.mood.cls}
+          <div className="bubble-hero-avatar">
+            <MemberAvatar
+              profile={member.profile}
+              stage={member.avatarStage}
+              size="kpi"
               label={`${member.name} ${member.profile.animal} ${member.mood.label} avatar`}
             />
           </div>
