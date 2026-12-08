@@ -170,29 +170,31 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 10px;
-  min-height: 76px;
+  min-height: 82px;
   flex-shrink: 0;
 }
 
 .am-bubble-id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  flex: 1 1 175px;
+  width: 100%;
 }
 
 .am-bubble-name-wrap {
   min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .am-bubble-name {
   margin: 0;
-  font-size: clamp(0.98rem, 1.15vw, 1.25rem);
+  font-size: clamp(1rem, 1.15vw, 1.25rem);
   font-weight: 900;
   letter-spacing: 0.01em;
   color: var(--ink);
@@ -200,20 +202,24 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .am-bubble-role {
   display: block;
-  font-size: clamp(0.7rem, 0.76vw, 0.8rem);
+  font-size: clamp(0.72rem, 0.78vw, 0.82rem);
   color: var(--ink-soft);
   font-weight: 700;
   line-height: 1.25;
-  margin-top: 2px;
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .am-period-pill {
-  padding: 4px 9px;
+  margin-top: 2px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--soft, #e0f2fe);
   border: 1.5px solid var(--border, rgba(255, 255, 255, 0.8));
@@ -453,10 +459,13 @@
     gap: 10px;
   }
   .am-bubble-head {
-    min-height: 64px;
-    gap: 8px;
+    min-height: 72px;
   }
-  .am-bubble-name { font-size: 1.12rem; }
+  .am-bubble-id {
+    gap: 10px;
+  }
+  .am-bubble-name { font-size: 1.1rem; }
+  .am-bubble-role { font-size: 0.76rem; }
   .am-outlet-name { font-size: 0.92rem; }
   .am-outlet-nums { font-size: 0.82rem; }
 }

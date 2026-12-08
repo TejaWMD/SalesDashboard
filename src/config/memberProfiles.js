@@ -81,7 +81,7 @@ export const MEMBER_PROFILES = {
     animal: 'Golden Retriever',
     animalKey: 'golden_retriever',
     emoji: '🐕',
-    hasAvatarAssets: false,
+    hasAvatarAssets: true,
     // Yellow
     accent: '#ca8a04',
     soft: '#fef9c3',
@@ -116,13 +116,13 @@ export const MEMBER_PROFILES = {
     animalKey: 'elephant',
     emoji: '🐘',
     hasAvatarAssets: false,
-    // Brown
-    accent: '#78350f',
-    soft: '#ede0d4',
-    border: '#c4a484',
-    cardBg: '#f7efe6',
-    shadow: 'rgba(120, 53, 15, 0.24)',
-    gradient: 'linear-gradient(135deg, #78350f, #b45309)',
+    // Peach
+    accent: '#e07a5f',
+    soft: '#ffe4d6',
+    border: '#f9b99e',
+    cardBg: '#fff5f0',
+    shadow: 'rgba(224, 122, 95, 0.24)',
+    gradient: 'linear-gradient(135deg, #e07a5f, #f6ad93)',
   },
   AWI: {
     id: 'awi',

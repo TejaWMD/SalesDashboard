@@ -191,6 +191,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 46px;
   flex-shrink: 0;
 }
 
@@ -233,6 +234,9 @@
   color: var(--ink-soft);
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bubble-rank {
@@ -575,6 +579,25 @@
     height: 40px;
     font-size: 1.2rem;
     border-radius: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .bubble-hero {
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 12px;
+    gap: 10px;
+  }
+  .bubble-hero-metrics {
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+  }
+  .bubble-hero-avatar {
+    width: 100%;
+    min-width: 0;
   }
 }
 

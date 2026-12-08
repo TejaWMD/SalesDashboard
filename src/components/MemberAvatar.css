@@ -13,15 +13,15 @@
 
 /* ── Homepage variant (compact, crisp header mascot) ─────── */
 .member-avatar--homepage {
-  width: 92px;
-  height: 76px;
+  width: 96px;
+  height: 82px;
 }
 
 .member-avatar--homepage .member-avatar__img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center center;
   display: block;
 }
 
@@ -115,20 +115,20 @@
 /* ── Mobile Responsive ──────────────────────────────────── */
 @media (max-width: 640px) {
   .member-avatar--homepage {
-    width: 76px;
-    height: 64px;
+    width: 82px;
+    height: 70px;
   }
   .member-avatar--homepage .member-avatar__emblem {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
     border-radius: 16px;
   }
   .member-avatar--homepage .member-avatar__emoji {
-    font-size: 1.75rem;
+    font-size: 1.8rem;
   }
   .member-avatar--kpi {
-    height: 142px;
-    max-width: 215px;
+    height: 148px;
+    max-width: 225px;
   }
   .member-avatar--kpi .member-avatar__emblem {
     width: 72px;

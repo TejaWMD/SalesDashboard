@@ -221,11 +221,10 @@ function HomepageDashboard({
           />
           <div className="am-bubble-name-wrap">
             <h3 className="am-bubble-name" title={member.name}>{member.name}</h3>
-            <span className="am-bubble-role">{member.role}</span>
+            <span className="am-bubble-role" title={member.role}>{member.role}</span>
+            <span className="am-period-pill">✨ Top 5 • {monthLabel}</span>
           </div>
         </div>
-
-        <span className="am-period-pill">✨ Top 5 • {monthLabel}</span>
       </header>
 
       {/* Top 5 Outlets Body (shows nothing when month target is 0) */}
