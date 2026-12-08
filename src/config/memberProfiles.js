@@ -64,7 +64,7 @@ export const MEMBER_PROFILES = {
     animal: 'Dragon',
     animalKey: 'dragon',
     emoji: '🐉',
-    hasAvatarAssets: false,
+    hasAvatarAssets: true,
     // Red
     accent: '#dc2626',
     soft: '#fee2e2',
