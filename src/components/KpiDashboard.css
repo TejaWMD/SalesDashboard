@@ -104,7 +104,7 @@
 
 .bubble-grid--two-centered {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: calc((100% - 16px) * 2 / 3 + 16px);
+  max-width: calc((100% - 32px) * 2 / 3 + 16px);
   margin: 0 auto;
 }
 
@@ -168,13 +168,13 @@
 .bubble-card--panda {
   background-color: #ffffff;
   background-image:
-    radial-gradient(ellipse 30px 24px at 8% 12%, rgba(24, 24, 27, 0.14) 98%, transparent 100%),
-    radial-gradient(ellipse 22px 18px at 92% 18%, rgba(24, 24, 27, 0.16) 98%, transparent 100%),
-    radial-gradient(ellipse 26px 20px at 83% 6%, rgba(24, 24, 27, 0.1) 98%, transparent 100%),
-    radial-gradient(ellipse 18px 15px at 22% 90%, rgba(24, 24, 27, 0.12) 98%, transparent 100%),
-    radial-gradient(ellipse 28px 22px at 94% 86%, rgba(24, 24, 27, 0.15) 98%, transparent 100%),
-    radial-gradient(ellipse 16px 13px at 5% 54%, rgba(24, 24, 27, 0.12) 98%, transparent 100%),
-    radial-gradient(ellipse 14px 12px at 54% 96%, rgba(24, 24, 27, 0.1) 98%, transparent 100%);
+    radial-gradient(ellipse 30px 24px at 7% 12%, rgba(24, 24, 27, 0.2) 98%, transparent 100%),
+    radial-gradient(ellipse 22px 18px at 93% 18%, rgba(24, 24, 27, 0.22) 98%, transparent 100%),
+    radial-gradient(ellipse 26px 20px at 83% 6%, rgba(24, 24, 27, 0.14) 98%, transparent 100%),
+    radial-gradient(ellipse 18px 15px at 22% 90%, rgba(24, 24, 27, 0.16) 98%, transparent 100%),
+    radial-gradient(ellipse 28px 22px at 94% 86%, rgba(24, 24, 27, 0.2) 98%, transparent 100%),
+    radial-gradient(ellipse 16px 13px at 5% 54%, rgba(24, 24, 27, 0.16) 98%, transparent 100%),
+    radial-gradient(ellipse 14px 12px at 54% 96%, rgba(24, 24, 27, 0.14) 98%, transparent 100%);
   border-color: #27272a;
 }
 
@@ -184,11 +184,16 @@
 }
 
 .bubble-card--panda .bubble-hero {
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: #f4f4f5;
   background-image:
-    radial-gradient(ellipse 18px 14px at 92% 16%, rgba(24, 24, 27, 0.1) 98%, transparent 100%),
-    radial-gradient(ellipse 14px 11px at 8% 84%, rgba(24, 24, 27, 0.08) 98%, transparent 100%);
+    radial-gradient(ellipse 20px 15px at 92% 16%, rgba(24, 24, 27, 0.12) 98%, transparent 100%),
+    radial-gradient(ellipse 16px 12px at 8% 84%, rgba(24, 24, 27, 0.1) 98%, transparent 100%),
+    linear-gradient(135deg, rgba(244, 244, 245, 0.96), rgba(250, 250, 250, 0.92));
   border-color: rgba(24, 24, 27, 0.24);
+}
+
+.bubble-card--panda .member-avatar__img {
+  filter: drop-shadow(0 5px 12px rgba(24, 24, 27, 0.2));
 }
 
 .bubble-card--panda .donut-track {

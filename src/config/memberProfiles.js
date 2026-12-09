@@ -132,7 +132,7 @@ export const MEMBER_PROFILES = {
     animal: 'Panda',
     animalKey: 'panda',
     emoji: '🐼',
-    hasAvatarAssets: false,
+    hasAvatarAssets: true,
     cardPattern: 'panda',
     // White & Black Spots (Panda)
     accent: '#18181b',
