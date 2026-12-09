@@ -13,7 +13,7 @@
 
 /* ── Homepage variant (compact, crisp header mascot) ─────── */
 .member-avatar--homepage {
-  width: 96px;
+  width: 104px;
   height: 82px;
 }
 
@@ -115,8 +115,8 @@
 /* ── Mobile Responsive ──────────────────────────────────── */
 @media (max-width: 640px) {
   .member-avatar--homepage {
-    width: 82px;
-    height: 70px;
+    width: 90px;
+    height: 72px;
   }
   .member-avatar--homepage .member-avatar__emblem {
     width: 56px;

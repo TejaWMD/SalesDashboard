@@ -98,14 +98,14 @@ export const MEMBER_PROFILES = {
     animal: 'Shark',
     animalKey: 'shark',
     emoji: '🦈',
-    hasAvatarAssets: false,
+    hasAvatarAssets: true,
     // Silver
     accent: '#475569',
     soft: '#e2e8f0',
     border: '#94a3b8',
     cardBg: '#f1f5f9',
     shadow: 'rgba(71, 85, 105, 0.24)',
-    gradient: 'linear-gradient(135deg, #64748b, #cbd5e1)',
+    gradient: 'linear-gradient(135deg, #475569, #94a3b8)',
   },
   NANTHINI: {
     id: 'nanthini',
