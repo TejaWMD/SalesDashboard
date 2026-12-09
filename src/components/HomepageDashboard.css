@@ -75,10 +75,10 @@
   width: 100%;
   max-width: 580px;
   height: auto;
-  border-color: var(--accent, #166534);
+  border-color: var(--accent, #18181b);
   box-shadow:
     0 2px 0 rgba(255, 255, 255, 0.92) inset,
-    0 14px 32px -8px var(--shadow, rgba(22, 101, 52, 0.28)),
+    0 14px 32px -8px var(--shadow, rgba(24, 24, 27, 0.24)),
     0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
@@ -144,6 +144,41 @@
     0 2px 0 rgba(255, 255, 255, 0.92) inset,
     0 18px 38px -10px var(--shadow, rgba(120, 113, 198, 0.32)),
     0 8px 18px -6px rgba(15, 23, 42, 0.10);
+}
+
+/* Panda Card Theme (Awi — White & Black Spots) */
+.am-bubble-card--panda {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(ellipse 30px 24px at 8% 12%, rgba(24, 24, 27, 0.14) 98%, transparent 100%),
+    radial-gradient(ellipse 22px 18px at 92% 18%, rgba(24, 24, 27, 0.16) 98%, transparent 100%),
+    radial-gradient(ellipse 26px 20px at 83% 6%, rgba(24, 24, 27, 0.1) 98%, transparent 100%),
+    radial-gradient(ellipse 18px 15px at 22% 88%, rgba(24, 24, 27, 0.12) 98%, transparent 100%),
+    radial-gradient(ellipse 28px 22px at 94% 84%, rgba(24, 24, 27, 0.15) 98%, transparent 100%),
+    radial-gradient(ellipse 16px 13px at 5% 54%, rgba(24, 24, 27, 0.12) 98%, transparent 100%),
+    radial-gradient(ellipse 14px 12px at 54% 96%, rgba(24, 24, 27, 0.1) 98%, transparent 100%);
+  border-color: #27272a;
+}
+
+.am-bubble-card--panda .am-deco-bubble {
+  background: #18181b;
+  opacity: 0.16;
+}
+
+.am-bubble-card--panda .am-period-pill {
+  background: #18181b;
+  border-color: #18181b;
+  color: #ffffff;
+}
+
+.am-bubble-card--panda .am-outlet-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(24, 24, 27, 0.15);
+}
+
+.am-bubble-card--panda .am-outlet-pill--top {
+  background: linear-gradient(135deg, #f4f4f5, #ffffff);
+  border-color: #18181b;
 }
 
 /* Floating decorative bubbles */
@@ -227,6 +262,9 @@
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   flex-shrink: 0;
 }
 

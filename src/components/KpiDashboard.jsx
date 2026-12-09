@@ -229,7 +229,7 @@ function KpiDashboard({
     return (
       <article
         key={member.id}
-        className={`bubble-card${isAwiHero ? ' bubble-card--awi' : ''}`}
+        className={`bubble-card${isAwiHero ? ' bubble-card--awi' : ''}${member.profile.cardPattern === 'panda' ? ' bubble-card--panda' : ''}`}
         style={{
           '--accent': member.profile.accent,
           '--soft': member.profile.soft,

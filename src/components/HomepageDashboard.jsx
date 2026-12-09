@@ -195,7 +195,7 @@ function HomepageDashboard({
   const renderMemberCard = (member, isFeatured = false) => (
     <article
       key={member.id}
-      className={`am-bubble-card${isFeatured ? ' am-bubble-card--featured' : ''}`}
+      className={`am-bubble-card${isFeatured ? ' am-bubble-card--featured' : ''}${member.cardPattern === 'panda' ? ' am-bubble-card--panda' : ''}`}
       style={{
         '--accent': member.accent,
         '--soft': member.soft,
