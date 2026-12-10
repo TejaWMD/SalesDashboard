@@ -170,12 +170,13 @@ export function getMemberProfile(name) {
  * Resolves which numbered avatar animation (1..5) to display:
  * - Homepage ('homepage'): always stage 1.
  * - KPI page ('kpi'):
- *   - Until the 2nd week of each month (days 1-7 of the current month, or a future month): stage 1.
- *   - Starting from the 2nd week of each month (day >= 8 of current month, or past months / ALL):
- *       < 40%  -> 2
- *       40-69% -> 3
- *       70-89% -> 4
- *       >= 90% -> 5
+ *   - No data: stage 1.
+ *   - Until the 7th day of the current month (days 1-7, or a future month): stage 1.
+ *   - Starting from the 8th day of the month (day >= 8 of current month, or past months / ALL):
+ *       0-39%    -> 2
+ *       40-64%   -> 3
+ *       65-89%   -> 4
+ *       >= 90%   -> 5
  */
 export function resolveAvatarStage({
   page = 'homepage',
@@ -185,7 +186,7 @@ export function resolveAvatarStage({
   now = new Date(),
 } = {}) {
   if (page !== 'kpi') return 1;
-  if (!hasData) return 1;
+  if (!hasData || percent == null || Number.isNaN(Number(percent))) return 1;
 
   const normalized = normalizeMonth(selectedMonth);
   if (normalized && normalized !== 'ALL') {
@@ -203,9 +204,9 @@ export function resolveAvatarStage({
     return 1;
   }
 
-  const pct = Number(percent) || 0;
+  const pct = Math.round(Math.max(0, Number(percent) || 0));
   if (pct < 40) return 2;
-  if (pct < 70) return 3;
+  if (pct < 65) return 3;
   if (pct < 90) return 4;
   return 5;
 }

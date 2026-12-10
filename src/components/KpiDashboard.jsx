@@ -18,10 +18,11 @@ const AR_KPI_TARGET_PERCENT = 95; // 95% collection counts as 100% KPI for AR Te
 const clamp = (v) => Math.max(0, Math.min(100, v || 0));
 
 const getMood = (rate, hasAnyData = true) => {
-  if (rate == null || (!hasAnyData && rate === 0)) return { label: 'No data', emoji: '💤', cls: 'neutral' };
-  if (rate >= 90) return { label: 'Superstar', emoji: '🌟', cls: 'excellent' };
-  if (rate >= 70) return { label: 'Great job', emoji: '✨', cls: 'good' };
-  if (rate >= 40) return { label: 'Keep going', emoji: '🌱', cls: 'progress' };
+  if (rate == null || !hasAnyData) return { label: 'No data', emoji: '💤', cls: 'neutral' };
+  const pct = Math.round(Math.max(0, Number(rate) || 0));
+  if (pct >= 90) return { label: 'Superstar', emoji: '🌟', cls: 'excellent' };
+  if (pct >= 65) return { label: 'Great job', emoji: '✨', cls: 'good' };
+  if (pct >= 40) return { label: 'Keep going', emoji: '🌱', cls: 'progress' };
   return { label: 'Push harder', emoji: '🔥', cls: 'danger' };
 };
 

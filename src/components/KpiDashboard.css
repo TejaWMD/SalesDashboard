@@ -193,7 +193,7 @@
 }
 
 .bubble-card--panda .member-avatar__img {
-  filter: drop-shadow(0 5px 12px rgba(24, 24, 27, 0.2));
+  transform: translateZ(0);
 }
 
 .bubble-card--panda .donut-track {

@@ -23,7 +23,8 @@
   object-fit: contain;
   object-position: center center;
   display: block;
-  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.08));
+  transform: translateZ(0);
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .member-avatar--homepage .member-avatar__emblem {
@@ -56,7 +57,8 @@
   object-fit: contain;
   object-position: center center;
   display: block;
-  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.09));
+  transform: translateZ(0);
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .member-avatar--kpi .member-avatar__emblem {
