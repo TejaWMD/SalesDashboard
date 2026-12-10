@@ -33,6 +33,20 @@ export function getSSOSession() {
         const payload = JSON.parse(jsonStr);
 
         if (payload && payload.email) {
+          const cleanEmail = String(payload.email || '').trim().toLowerCase();
+          const isSuperAdmin =
+            payload.is_superadmin === true ||
+            payload.role === 'superadmin' ||
+            cleanEmail === 'wmgteja@gmail.com';
+          if (
+            !isSuperAdmin &&
+            Array.isArray(payload.accessible_apps) &&
+            !payload.accessible_apps.includes('sales')
+          ) {
+            clearSSOSession();
+            return null;
+          }
+
           // Store in sessionStorage (persists across reloads within this tab, destroyed when tab closes)
           sessionStorage.setItem(SSO_SESSION_STORAGE_KEY, JSON.stringify(payload));
 
@@ -83,7 +97,9 @@ export function clearSSOSession() {
  */
 export function isSSOAdmin(session) {
   if (!session) return false;
-  if (session.role === 'admin') return true;
+  if (session.is_superadmin === true || session.role === 'superadmin' || session.role === 'admin') {
+    return true;
+  }
 
   const email = String(session.email || '').trim().toLowerCase();
   return email === 'admin1@gmail.com' || email === 'wmgteja@gmail.com';
