@@ -147,17 +147,17 @@ export const MEMBER_PROFILES = {
     name: 'JAY',
     role: 'Account Manager • Sales',
     targetType: 'sales',
-    animal: 'Kangaroo',
-    animalKey: 'kangaroo',
-    emoji: '🦘',
-    hasAvatarAssets: false,
-    // Lime Green
-    accent: '#65a30d',
-    soft: '#ecfccb',
-    border: '#bef264',
-    cardBg: '#f7fee7',
-    shadow: 'rgba(101, 163, 13, 0.24)',
-    gradient: 'linear-gradient(135deg, #65a30d, #a3e635)',
+    animal: 'Eagle',
+    animalKey: 'eagle',
+    emoji: '🦅',
+    hasAvatarAssets: true,
+    // Brown
+    accent: '#7c4318',
+    soft: '#f3e3d3',
+    border: '#cfa37e',
+    cardBg: '#fbf4ec',
+    shadow: 'rgba(124, 67, 24, 0.24)',
+    gradient: 'linear-gradient(135deg, #7c4318, #a86434)',
   },
 };
 

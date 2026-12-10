@@ -543,8 +543,8 @@
   .kpi-page {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    height: auto;
-    min-height: 100vh;
+    height: 100%;
+    min-height: 0;
     padding: 14px;
   }
   .bubble-card { height: auto; }
@@ -555,10 +555,20 @@
 }
 
 /* ── Mobile ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .kpi-page {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 10px 8px 24px;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .kpi-page {
-    padding: 10px;
-    gap: 16px;
+    padding: 8px 6px 24px;
+    gap: 14px;
   }
   .bubble-card {
     padding: 14px;
@@ -582,16 +592,17 @@
   .bubble-hero {
     gap: 8px;
     padding: 10px 10px 10px 12px;
-    min-height: 152px;
+    min-height: 144px;
   }
   .bubble-hero-metrics {
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    min-width: 96px;
+    min-width: 90px;
   }
   .bubble-hero-avatar {
-    min-width: 120px;
+    flex: 1;
+    min-width: 0;
   }
   .bubble-hero-side {
     align-items: center;

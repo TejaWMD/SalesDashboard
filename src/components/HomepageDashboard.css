@@ -463,8 +463,8 @@
   .homepage-dashboard {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    height: auto;
-    min-height: 100vh;
+    height: 100%;
+    min-height: 0;
     padding: 12px;
   }
 
@@ -490,10 +490,20 @@
   }
 }
 
+@media (max-width: 768px) {
+  .homepage-dashboard {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 10px 8px 24px;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .homepage-dashboard {
-    padding: 10px;
-    gap: 16px;
+    padding: 8px 6px 24px;
+    gap: 14px;
   }
   .am-bubble-card {
     padding: 14px;
