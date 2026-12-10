@@ -40,10 +40,10 @@ export function columnLetterToIndex(column) {
  *   Col O = 14 (25/10 - 31/10/2026)
  *   Col P = 15 (01/11 - 07/11/2026)
  *
- * Current 3 weeks: ['N', 'O', 'P']
- * When next week is added, simply change this array to: ['O', 'P', 'Q']
+ * Current 3 weeks: ['S', 'T', 'U']
+ * When next week is added, simply change this array to: ['T', 'U', 'V']
  */
-export const ACTIVE_UPDATE_COLUMNS = ['R', 'S', 'T'];
+export const ACTIVE_UPDATE_COLUMNS = ['S', 'T', 'U'];
 
 // Resolved 0-based indices
 export const ACTIVE_UPDATE_COLUMN_INDICES = ACTIVE_UPDATE_COLUMNS.map(columnLetterToIndex);
