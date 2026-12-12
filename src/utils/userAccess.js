@@ -10,12 +10,21 @@ export const AWI_NAME = 'AWI';
 
 // Authorized email groups
 export const ACCOUNT_MANAGER_EMAILS = [
-  'wmdklshakti@gmail.com',  // Shakti
-  'wmdklkavita@gmail.com',  // Kavita
-  'wmdkllinda@gmail.com',   // Linda
-  'wmgjay09@gmail.com',     // Jay
-  'cs4@malayanfood.com',    // Muugaa
-  'cs3@malayanfood.com',    // Awi (Account Manager access)
+  'wmdklshakti@gmail.com',  // Shakti (Account Manager)
+  'wmdklkavita@gmail.com',  // Kavita (Account Manager)
+  'wmdkllinda@gmail.com',   // Linda (Account Manager)
+  'wmgjay09@gmail.com',     // Jay (Manager)
+  'cs4@malayanfood.com',    // Muugaa (Manager)
+  'cs3@malayanfood.com',    // Awi (Manager)
+  'info@malayanfood.com',   // Tamil (Manager)
+  'wmdmalik@gmail.com',     // Malik (SE)
+  'wmdwan@gmail.com',       // Wan (SE)
+  'wmdwinnie@gmail.com',    // Winnie (SE)
+  'wmdlyna@gmail.com',      // Lyna (SE)
+  'wmdkhairul@gmail.com',   // Khairul (SE)
+  'wmderie@gmail.com',      // Erie (SE)
+  'wmdhelen@gmail.com',     // Helen (SE)
+  'wmdhamka@gmail.com',     // Hamka (SE)
 ];
 
 export const AR_TEAM_EMAILS = [

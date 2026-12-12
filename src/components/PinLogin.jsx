@@ -9,7 +9,11 @@ import './PinLogin.css';
 // ============================================================================
 export const ADMIN_USERS = [
   {
-    email: 'admin1@gmail.com', // mani sir and teja
+    email: 'admin1@gmail.com', // Mr Mani (Admin)
+    password: '',
+  },
+  {
+    email: 'wmgteja@gmail.com', // Teja (Superadmin)
     password: '',
   },
 ];
@@ -20,43 +24,75 @@ export const ADMIN_USERS = [
 // ============================================================================
 export const STANDARD_USERS = [
   {
-    email: 'wmgteja@gmail.com',
+    email: 'wmdklshakti@gmail.com', // Shakti (Account Manager)
     password: '',
   },
   {
-    email: 'wmdklshakti@gmail.com',
+    email: 'wmdklkavita@gmail.com', // Kavita (Account Manager)
     password: '',
   },
   {
-    email: 'wmdklkavita@gmail.com',
+    email: 'wmdkllinda@gmail.com', // Linda (Account Manager)
     password: '',
   },
   {
-    email: 'wmdkllinda@gmail.com',
+    email: 'cs3@malayanfood.com', // Awi (Manager)
     password: '',
   },
   {
-    email: 'cs3@malayanfood.com',
+    email: 'cs4@malayanfood.com', // Muugaa (Manager)
     password: '',
   },
   {
-    email: 'cs4@malayanfood.com',
+    email: 'info@malayanfood.com', // Tamil (Manager)
     password: '',
   },
   {
-    email: 'wmdkirthi@gmail.com',
+    email: 'wmdkirthi@gmail.com', // Kirthi (Manager)
     password: '',
   },
   {
-    email: 'wmdnanthini@gmail.com',
+    email: 'wmdnanthini@gmail.com', // Nanthini (Manager)
     password: '',
   },
   {
-    email: 'wmdusha@gmail.com',
+    email: 'wmdusha@gmail.com', // Usha (Manager)
     password: '',
   },
   {
-    email: 'wmgjay09@gmail.com',
+    email: 'wmgjay09@gmail.com', // Jay (Manager)
+    password: '',
+  },
+  {
+    email: 'wmdmalik@gmail.com', // Malik (SE)
+    password: '',
+  },
+  {
+    email: 'wmdwan@gmail.com', // Wan (SE)
+    password: '',
+  },
+  {
+    email: 'wmdwinnie@gmail.com', // Winnie (SE)
+    password: '',
+  },
+  {
+    email: 'wmdlyna@gmail.com', // Lyna (SE)
+    password: '',
+  },
+  {
+    email: 'wmdkhairul@gmail.com', // Khairul (SE)
+    password: '',
+  },
+  {
+    email: 'wmderie@gmail.com', // Erie (SE)
+    password: '',
+  },
+  {
+    email: 'wmdhelen@gmail.com', // Helen (SE)
+    password: '',
+  },
+  {
+    email: 'wmdhamka@gmail.com', // Hamka (SE)
     password: '',
   },
 ];
