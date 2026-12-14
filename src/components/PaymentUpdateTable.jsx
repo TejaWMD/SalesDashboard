@@ -214,7 +214,7 @@ function PaymentUpdateTable({
               {/* Column 3: Update 1 */}
               <th className="pu-col-update pu-col-u1">
                 <div className="pu-th-content">
-                  <span className="pu-th-tag">22/11/2026 - 28/11/2026</span>
+                  <span className="pu-th-tag">29/11/2026 - 5/12/2026</span>
                   <span className="pu-th-title">{columns[0] || 'Update 1'}</span>
                 </div>
               </th>
@@ -222,7 +222,7 @@ function PaymentUpdateTable({
               {/* Column 4: Update 2 */}
               <th className="pu-col-update pu-col-u2">
                 <div className="pu-th-content">
-                  <span className="pu-th-tag">29/11/2026 - 5/12/2026</span>
+                  <span className="pu-th-tag">6/12/2026 - 12/12/2026</span>
                   <span className="pu-th-title">{columns[1] || 'Update 2'}</span>
                 </div>
               </th>
@@ -230,7 +230,7 @@ function PaymentUpdateTable({
               {/* Column 5: Update 3 */}
               <th className="pu-col-update pu-col-u3">
                 <div className="pu-th-content">
-                  <span className="pu-th-tag">6/12/2026 - 12/12/2026</span>
+                  <span className="pu-th-tag">13/12/2026 - 19/12/2026</span>
                   <span className="pu-th-title">{columns[2] || 'Update 3'}</span>
                 </div>
               </th>
