@@ -258,7 +258,7 @@ function KpiDashboard({
 
     const rankedSes = showSeTeam
       ? [...seList]
-          .sort((a, b) => b.averageKpi - a.averageKpi || b.salesActual - a.salesActual || a.name.localeCompare(b.name))
+          .sort((a, b) => b.averageKpi - a.averageKpi || b.salesActual - a.salesActual)
           .map((item, i) => ({ ...item, rank: i + 1 }))
       : [];
 
@@ -457,7 +457,7 @@ function KpiDashboard({
         </section>
       )}
 
-      {/* Row 4: SE Team (3 + 3 on full rows, 2 centered on last row) */}
+      {/* Row 4: SE Team (3 + 3 on full rows, centered last row for 1 or 2 remaining cards) */}
       {seCards.length > 0 && (
         <section className="kpi-section" aria-label="Sales Executives KPI">
           <div className="kpi-section-header">
@@ -468,7 +468,15 @@ function KpiDashboard({
             {seCards.slice(0, 6).map((member) => renderKpiCard(member, false))}
           </div>
           {seCards.length > 6 && (
-            <div className="bubble-grid bubble-grid--two-centered">
+            <div
+              className={`bubble-grid ${
+                seCards.length === 7
+                  ? 'bubble-grid--one-centered'
+                  : seCards.length === 8
+                    ? 'bubble-grid--two-centered'
+                    : 'bubble-grid--three'
+              }`}
+            >
               {seCards.slice(6).map((member) => renderKpiCard(member, false))}
             </div>
           )}

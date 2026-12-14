@@ -340,7 +340,7 @@ function HomepageDashboard({
         </section>
       )}
 
-      {/* Row 4: SE Team (3 + 3 on full rows, 2 centered on last row) */}
+      {/* Row 4: SE Team (3 + 3 on full rows, centered last row for 1 or 2 remaining cards) */}
       {seCards.length > 0 && (
         <section className="am-section" aria-label="Sales Executives">
           <div className="am-section-header">
@@ -351,7 +351,15 @@ function HomepageDashboard({
             {seCards.slice(0, 6).map((member) => renderMemberCard(member, false))}
           </div>
           {seCards.length > 6 && (
-            <div className="am-bubble-grid am-bubble-grid--two-centered">
+            <div
+              className={`am-bubble-grid ${
+                seCards.length === 7
+                  ? 'am-bubble-grid--one-centered'
+                  : seCards.length === 8
+                    ? 'am-bubble-grid--two-centered'
+                    : 'am-bubble-grid--three'
+              }`}
+            >
               {seCards.slice(6).map((member) => renderMemberCard(member, false))}
             </div>
           )}
