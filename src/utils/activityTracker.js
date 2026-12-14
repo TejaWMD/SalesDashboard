@@ -64,7 +64,7 @@ export function formatDashboardLocation(activeView, salesSubTab, collectionSubTa
       return 'Homepage';
     case 'kpi': {
       const monthLabel = selectedMonth === 'ALL' ? 'All Months' : selectedMonth || 'OCT';
-      return `Account Managers KPI (${monthLabel})`;
+      return `KPI (${monthLabel})`;
     }
     case 'sales': {
       const mode = salesSubTab === 'table' ? 'Table View' : 'Dashboard View';

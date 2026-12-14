@@ -8,6 +8,12 @@ export const SALES_SHEET = {
   tab: 'Data for TV',
 };
 
+export const SE_SALES_SHEET = {
+  id: '11ww5CiQYESF4E513Sxrx789uLmokkFdw',
+  gid: '1299820379',
+  tab: 'SE Sales',
+};
+
 export const PAYMENT_SHEET = {
   id: '1z2lgK4l9GKiykqMPJk_UF9NzQnzUJIPOiLhv0qfeVm4',
   gid: '1645199720',
@@ -674,6 +680,121 @@ export async function fetchSalesData() {
           resolve({
             rows: processed,
             availableMonths: availableMonths.length > 0 ? availableMonths : ['OCT'],
+          });
+        } catch (error) {
+          reject(error);
+        }
+      },
+      error: (err) => reject(err),
+    });
+  });
+}
+
+/**
+ * 1b. Fetches SE Sales Data from Sheet ("SE" tab, gid=1299820379)
+ * Source columns:
+ * A (index 0) = PIC (SE Name)
+ * B (index 1) = STORE
+ * C (index 2) = MONTH
+ * D (index 3) = TARGET SALES
+ * E (index 4) = ACTUAL SALES
+ */
+export async function fetchSeSalesData() {
+  const timestamp = Date.now();
+  const directExportUrl = `https://docs.google.com/spreadsheets/d/${SE_SALES_SHEET.id}/export?format=csv&gid=${SE_SALES_SHEET.gid}&_t=${timestamp}`;
+  const fallbackUrl = `https://docs.google.com/spreadsheets/d/${SE_SALES_SHEET.id}/gviz/tq?tqx=out:csv&gid=${SE_SALES_SHEET.gid}&_t=${timestamp}`;
+
+  let csvText = '';
+  try {
+    const response = await fetch(directExportUrl, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    csvText = await response.text();
+  } catch (err) {
+    console.warn('Direct export failed for SE Sales, trying gviz fallback...', err);
+    const response = await fetch(fallbackUrl, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    csvText = await response.text();
+  }
+
+  return new Promise((resolve, reject) => {
+    Papa.parse(csvText, {
+      header: false,
+      skipEmptyLines: 'greedy',
+      complete: (results) => {
+        try {
+          const rawRows = results.data || [];
+          const processed = [];
+          const monthsSet = new Set();
+
+          for (let i = 0; i < rawRows.length; i++) {
+            const row = rawRows[i] || [];
+            const rawPerson = String(row[0] ?? '').trim();
+            const rawStore = String(row[1] ?? '').trim();
+            const rawMonth = String(row[2] ?? '').trim();
+
+            // Skip header row
+            if (
+              i === 0 &&
+              (rawPerson.toUpperCase() === 'PIC' ||
+                rawPerson.toUpperCase() === 'PERSON IN CHARGE' ||
+                rawStore.toUpperCase() === 'STORE')
+            ) {
+              continue;
+            }
+
+            if (!rawStore && !rawPerson) continue;
+
+            const month = normalizeMonth(rawMonth);
+
+            // Column D (index 3): TARGET SALES
+            const targetVal = parseSheetValue(row[3]);
+
+            // Column E (index 4): ACTUAL SALES
+            const salesVal = parseSheetValue(row[4]);
+
+            let salesPercent = null;
+            if (!salesVal.isBlank && !targetVal.isBlank && targetVal.num > 0) {
+              salesPercent = (salesVal.num / targetVal.num) * 100;
+            }
+
+            if (month) monthsSet.add(month);
+
+            processed.push({
+              id: `se-${rawStore}-${rawPerson}-${month}-${i}`,
+              store: rawStore || 'Unknown Store',
+              person: rawPerson || 'Unassigned',
+              month: month || 'DEC',
+
+              target: targetVal.isBlank ? null : targetVal.num,
+              sales: salesVal.isBlank ? null : salesVal.num,
+              salesPercent,
+              pending: null,
+              collected: null,
+
+              targetRaw: targetVal.raw,
+              salesRaw: salesVal.raw,
+              sVsTRaw: '',
+              pendingRaw: '',
+              collectedRaw: '',
+
+              isTargetBlank: targetVal.isBlank,
+              isSalesBlank: salesVal.isBlank,
+              isPercentBlank: salesPercent === null,
+            });
+          }
+
+          const availableMonths = Array.from(monthsSet).sort((a, b) => {
+            const ia = MONTH_ORDER.indexOf(a);
+            const ib = MONTH_ORDER.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+          });
+
+          resolve({
+            rows: processed,
+            availableMonths: availableMonths.length > 0 ? availableMonths : ['DEC'],
           });
         } catch (error) {
           reject(error);

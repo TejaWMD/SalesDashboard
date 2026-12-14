@@ -17,6 +17,12 @@ function TvControls({
   activeSubTab,
   onSubTabChange,
   isAdmin = false,
+  homepageTeamTab = 'am',
+  onHomepageTeamTabChange,
+  kpiTeamTab = 'am',
+  onKpiTeamTabChange,
+  salesTeamTab = 'am',
+  onSalesTeamTabChange,
   collectionTeamTab = 'am',
   onCollectionTeamTabChange,
   lastUpdated,
@@ -75,6 +81,104 @@ function TvControls({
             </select>
           </div>
         ) : null}
+
+        {/* Admin-only Homepage Team Switcher: AR / AM / SE */}
+        {activeView === 'homepage' && isAdmin && onHomepageTeamTabChange && (
+          <div className="tv-view-switcher" role="tablist" aria-label="Homepage Team Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={homepageTeamTab === 'ar'}
+              className={`tv-view-btn ${homepageTeamTab === 'ar' ? 'active' : ''}`}
+              onClick={() => onHomepageTeamTabChange('ar')}
+              title="AR Team Homepage"
+            >
+              AR
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={homepageTeamTab === 'am'}
+              className={`tv-view-btn ${homepageTeamTab === 'am' ? 'active' : ''}`}
+              onClick={() => onHomepageTeamTabChange('am')}
+              title="Account Manager Homepage"
+            >
+              AM
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={homepageTeamTab === 'se'}
+              className={`tv-view-btn ${homepageTeamTab === 'se' ? 'active' : ''}`}
+              onClick={() => onHomepageTeamTabChange('se')}
+              title="Sales Executive Homepage"
+            >
+              SE
+            </button>
+          </div>
+        )}
+
+        {/* Admin-only KPI Team Switcher: AR / AM / SE */}
+        {activeView === 'kpi' && isAdmin && onKpiTeamTabChange && (
+          <div className="tv-view-switcher" role="tablist" aria-label="KPI Team Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={kpiTeamTab === 'ar'}
+              className={`tv-view-btn ${kpiTeamTab === 'ar' ? 'active' : ''}`}
+              onClick={() => onKpiTeamTabChange('ar')}
+              title="AR Team KPI"
+            >
+              AR
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={kpiTeamTab === 'am'}
+              className={`tv-view-btn ${kpiTeamTab === 'am' ? 'active' : ''}`}
+              onClick={() => onKpiTeamTabChange('am')}
+              title="Account Manager KPI"
+            >
+              AM
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={kpiTeamTab === 'se'}
+              className={`tv-view-btn ${kpiTeamTab === 'se' ? 'active' : ''}`}
+              onClick={() => onKpiTeamTabChange('se')}
+              title="Sales Executive KPI"
+            >
+              SE
+            </button>
+          </div>
+        )}
+
+        {/* Admin-only Sales Team Switcher: AM vs SE */}
+        {activeView === 'sales' && isAdmin && onSalesTeamTabChange && (
+          <div className="tv-view-switcher" role="tablist" aria-label="Sales Team Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={salesTeamTab === 'am'}
+              className={`tv-view-btn ${salesTeamTab === 'am' ? 'active' : ''}`}
+              onClick={() => onSalesTeamTabChange('am')}
+              title="Account Manager Sales"
+            >
+              AM
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={salesTeamTab === 'se'}
+              className={`tv-view-btn ${salesTeamTab === 'se' ? 'active' : ''}`}
+              onClick={() => onSalesTeamTabChange('se')}
+              title="Sales Executive Sales"
+            >
+              SE
+            </button>
+          </div>
+        )}
 
         {/* Admin-only Collection Team Switcher: Account Manager vs AR Team */}
         {activeView === 'collection' && isAdmin && onCollectionTeamTabChange && (

@@ -27,6 +27,7 @@ import TvControls from './components/TvControls';
 import wmdLogo from './assets/wmd-logo.jpg';
 import {
   fetchSalesData,
+  fetchSeSalesData,
   fetchPaymentData,
   fetchAllCollectionMonths,
   fetchOnlineData,
@@ -141,7 +142,23 @@ function App() {
       ? initialSavedState.collectionSubTab
       : 'dashboard'
   );
-  // Admin-only Collection team switcher ('am' | 'ar')
+  // Admin-only team switchers for Homepage ('am' | 'ar' | 'se'), KPI ('am' | 'ar' | 'se'),
+  // Sales ('am' | 'se'), and Collection ('am' | 'ar')
+  const [homepageTeamTab, setHomepageTeamTab] = useState(() =>
+    ['am', 'ar', 'se'].includes(initialSavedState.homepageTeamTab)
+      ? initialSavedState.homepageTeamTab
+      : 'am'
+  );
+  const [kpiTeamTab, setKpiTeamTab] = useState(() =>
+    ['am', 'ar', 'se'].includes(initialSavedState.kpiTeamTab)
+      ? initialSavedState.kpiTeamTab
+      : 'am'
+  );
+  const [salesTeamTab, setSalesTeamTab] = useState(() =>
+    ['am', 'se'].includes(initialSavedState.salesTeamTab)
+      ? initialSavedState.salesTeamTab
+      : 'am'
+  );
   const [collectionTeamTab, setCollectionTeamTab] = useState(() =>
     ['am', 'ar'].includes(initialSavedState.collectionTeamTab)
       ? initialSavedState.collectionTeamTab
@@ -154,7 +171,9 @@ function App() {
 
   // Sales data states (default to current calendar month unless manually chosen)
   const [salesRows, setSalesRows] = useState([]);
+  const [seSalesRows, setSeSalesRows] = useState([]);
   const [availableMonths, setAvailableMonths] = useState(() => [getCurrentMonthCode()]);
+  const [seAvailableMonths, setSeAvailableMonths] = useState([]);
   const [selectedMonth, setSelectedMonth] = useState(() =>
     initialSavedState.hasManualMonth && initialSavedState.selectedMonth
       ? initialSavedState.selectedMonth
@@ -278,8 +297,12 @@ function App() {
     if (!isSilent) setIsLoading(true);
     setError(null);
     try {
-      const [salesRes, allCollectionRes, onlineRes, paymentUpdateRes] = await Promise.all([
+      const [salesRes, seSalesRes, allCollectionRes, onlineRes, paymentUpdateRes] = await Promise.all([
         fetchSalesData(),
+        fetchSeSalesData().catch((err) => {
+          console.warn('Failed to fetch SE sales sheet:', err);
+          return { rows: [], availableMonths: [] };
+        }),
         fetchAllCollectionMonths(COLLECTION_MONTHS),
         (async () => {
           const tabs = await fetchOnlineTabs(onlineTabsRef.current);
@@ -302,7 +325,9 @@ function App() {
       }
 
       setSalesRows(salesRes.rows);
+      setSeSalesRows(seSalesRes?.rows || []);
       setAvailableMonths(salesRes.availableMonths);
+      setSeAvailableMonths(seSalesRes?.availableMonths || []);
       setPaymentDataByMonth(allCollectionRes?.byMonth || {});
       setPaymentData(activePaymentRes);
       if (paymentUpdateRes) {
@@ -410,6 +435,9 @@ function App() {
       activeView,
       salesSubTab,
       collectionSubTab,
+      homepageTeamTab,
+      kpiTeamTab,
+      salesTeamTab,
       collectionTeamTab,
       selectedMonth,
       hasManualMonth: hasManuallySelectedSalesMonthRef.current,
@@ -433,6 +461,9 @@ function App() {
     activeView,
     salesSubTab,
     collectionSubTab,
+    homepageTeamTab,
+    kpiTeamTab,
+    salesTeamTab,
     collectionTeamTab,
     selectedMonth,
     selectedCollectionGid,
@@ -471,20 +502,30 @@ function App() {
     }
   };
 
-  // Filter sales rows according to selected month
+  // Filter AM & SE sales rows according to selected month
   const filteredSalesRows = useMemo(() => {
     if (selectedMonth === 'ALL') return salesRows;
     const targetMonth = normalizeMonth(selectedMonth);
     return salesRows.filter((r) => normalizeMonth(r.month) === targetMonth);
   }, [salesRows, selectedMonth]);
 
+  const filteredSeSalesRows = useMemo(() => {
+    if (selectedMonth === 'ALL') return seSalesRows;
+    const targetMonth = normalizeMonth(selectedMonth);
+    return seSalesRows.filter((r) => normalizeMonth(r.month) === targetMonth);
+  }, [seSalesRows, selectedMonth]);
+
   // Unified month list for Homepage, KPI, Sales, and Collection
-  // (union of Sales months, Collection months, and current calendar month)
+  // (union of AM Sales months, SE Sales months, Collection months, and current calendar month)
   const unifiedAvailableMonths = useMemo(() => {
     const monthsSet = new Set();
     const currentCode = getCurrentMonthCode();
     if (currentCode) monthsSet.add(currentCode);
     availableMonths.forEach((m) => {
+      const code = normalizeMonth(m);
+      if (code) monthsSet.add(code);
+    });
+    seAvailableMonths.forEach((m) => {
       const code = normalizeMonth(m);
       if (code) monthsSet.add(code);
     });
@@ -500,7 +541,7 @@ function App() {
       if (ib !== -1) return 1;
       return a.localeCompare(b);
     });
-  }, [availableMonths]);
+  }, [availableMonths, seAvailableMonths]);
 
   // Collection data strictly matched to the selected month.
   // If no collection sheet exists for that month (e.g. DEC before it's added), returns 0s.
@@ -513,15 +554,24 @@ function App() {
     return paymentDataByMonth[targetMonth] || createEmptyPaymentData();
   }, [selectedMonth, paymentDataByMonth]);
 
-  // Effective Collection team view:
-  // - Admin: controlled by collectionTeamTab ('am' | 'ar')
-  // - AR Team: locked to 'ar' (Usha, Kirthi, Nanthini via Column C)
-  // - Account Managers: locked to 'am' (Shakti, Kavita, Linda, Muugaa, Jay via Column B)
+  // Effective team views:
+  // - Admin: controlled by per-page team switcher tabs
+  // - Non-admin: locked strictly to their own team group ('ar', 'am', or 'se')
+  const effectiveHomepageTeamTab = isAdmin ? homepageTeamTab : roleGroup;
+  const effectiveKpiTeamTab = isAdmin ? kpiTeamTab : roleGroup;
+  const effectiveSalesTeamTab = isAdmin
+    ? salesTeamTab
+    : roleGroup === 'se'
+      ? 'se'
+      : 'am';
   const effectiveCollectionTeamTab = isAdmin
     ? collectionTeamTab
     : roleGroup === 'ar'
       ? 'ar'
       : 'am';
+
+  const activeSalesRows =
+    effectiveSalesTeamTab === 'se' ? filteredSeSalesRows : filteredSalesRows;
 
   const filteredCollectionData = useMemo(() => {
     const allowedNames =
@@ -531,6 +581,45 @@ function App() {
       allowedNames,
     });
   }, [activeMonthPaymentData, effectiveCollectionTeamTab]);
+
+  const handleHomepageTeamTabChange = (nextTeamTab) => {
+    if (!isAdmin) return;
+    setHomepageTeamTab(nextTeamTab);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'SUBTAB_CHANGE',
+        location: currentLocationLabel,
+        details: `Switched Homepage team tab to ${nextTeamTab.toUpperCase()}`,
+      });
+    }
+  };
+
+  const handleKpiTeamTabChange = (nextTeamTab) => {
+    if (!isAdmin) return;
+    setKpiTeamTab(nextTeamTab);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'SUBTAB_CHANGE',
+        location: currentLocationLabel,
+        details: `Switched KPI team tab to ${nextTeamTab.toUpperCase()}`,
+      });
+    }
+  };
+
+  const handleSalesTeamTabChange = (nextTeamTab) => {
+    if (!isAdmin) return;
+    setSalesTeamTab(nextTeamTab);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'SUBTAB_CHANGE',
+        location: currentLocationLabel,
+        details: `Switched Sales team tab to ${nextTeamTab === 'se' ? 'SE' : 'AM'}`,
+      });
+    }
+  };
 
   const handleCollectionTeamTabChange = (nextTeamTab) => {
     if (!isAdmin) return;
@@ -823,7 +912,7 @@ function App() {
               <div>
                 <h1 className="app-header__title">
                   {activeView === 'homepage' && 'Homepage'}
-                  {activeView === 'kpi' && 'Balanced KPI'}
+                  {activeView === 'kpi' && 'KPI'}
                   {activeView === 'sales' && 'Sales'}
                   {activeView === 'collection' && 'Collection'}
                   {activeView === 'payment-update' && 'Payment Updates'}
@@ -858,6 +947,12 @@ function App() {
             activeSubTab={activeSubTab}
             onSubTabChange={handleSubTabChange}
             isAdmin={isAdmin}
+            homepageTeamTab={effectiveHomepageTeamTab}
+            onHomepageTeamTabChange={handleHomepageTeamTabChange}
+            kpiTeamTab={effectiveKpiTeamTab}
+            onKpiTeamTabChange={handleKpiTeamTabChange}
+            salesTeamTab={effectiveSalesTeamTab}
+            onSalesTeamTabChange={handleSalesTeamTabChange}
             collectionTeamTab={effectiveCollectionTeamTab}
             onCollectionTeamTabChange={handleCollectionTeamTabChange}
             lastUpdated={lastUpdated}
@@ -903,14 +998,16 @@ function App() {
           {activeView === 'homepage' ? (
             <HomepageDashboard
               salesRows={filteredSalesRows}
+              seSalesRows={filteredSeSalesRows}
               paymentData={activeMonthPaymentData}
               selectedMonth={selectedMonth}
+              activeTeamTab={effectiveHomepageTeamTab}
               roleGroup={roleGroup}
               isLoading={isLoading}
             />
           ) : activeView === 'admin' && isAdmin ? (
             <AdminActivityDashboard currentUserEmail={currentUserEmail} />
-          ) : isLoading && salesRows.length === 0 ? (
+          ) : isLoading && salesRows.length === 0 && seSalesRows.length === 0 ? (
             <div className="loading-state">
               <div className="loading-spinner" />
               <p>Syncing real-time data from Google Sheets (Sales, Collection, Online)...</p>
@@ -920,16 +1017,24 @@ function App() {
               {activeView === 'kpi' && (
                 <KpiDashboard
                   salesRows={filteredSalesRows}
+                  seSalesRows={filteredSeSalesRows}
                   paymentData={activeMonthPaymentData}
                   selectedMonth={selectedMonth}
+                  activeTeamTab={effectiveKpiTeamTab}
                   roleGroup={roleGroup}
                 />
               )}
               {activeView === 'sales' && canAccessView(roleGroup, 'sales') &&
                 (salesSubTab === 'dashboard' ? (
-                  <SalesDashboard rows={filteredSalesRows} />
+                  <SalesDashboard
+                    rows={activeSalesRows}
+                    teamMode={effectiveSalesTeamTab}
+                  />
                 ) : (
-                  <TableDashboard rows={filteredSalesRows} />
+                  <TableDashboard
+                    rows={activeSalesRows}
+                    teamMode={effectiveSalesTeamTab}
+                  />
                 ))}
               {activeView === 'collection' &&
                 (collectionSubTab === 'dashboard' ? (

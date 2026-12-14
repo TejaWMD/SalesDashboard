@@ -3,7 +3,8 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { formatCurrency, formatPercent } from '../utils/fetchSheet';
 import './TableDashboard.css';
 
-function TableDashboard({ rows = [] }) {
+function TableDashboard({ rows = [], teamMode = 'am' }) {
+  const isSeMode = teamMode === 'se';
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPerson, setSelectedPerson] = useState('ALL');
   const [sortBy, setSortBy] = useState('store');
@@ -11,6 +12,10 @@ function TableDashboard({ rows = [] }) {
   const [isTvAutoScroll, setIsTvAutoScroll] = useState(false);
 
   const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    setSelectedPerson('ALL');
+  }, [teamMode]);
 
   // Distinct persons for filter dropdown
   const uniquePersons = useMemo(() => {
@@ -151,7 +156,9 @@ function TableDashboard({ rows = [] }) {
             value={selectedPerson}
             onChange={(e) => setSelectedPerson(e.target.value)}
           >
-            <option value="ALL">All PICs ({uniquePersons.length})</option>
+            <option value="ALL">
+              {isSeMode ? `All SEs (${uniquePersons.length})` : `All AMs (${uniquePersons.length})`}
+            </option>
             {uniquePersons.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -170,7 +177,7 @@ function TableDashboard({ rows = [] }) {
                 STORE {sortBy === 'store' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
-                PERSON IN CHARGE {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                {isSeMode ? 'SALES EXECUTIVE' : 'PERSON IN CHARGE'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('month')} className="sortable text-center">
                 MONTH {sortBy === 'month' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}

@@ -4,6 +4,7 @@ import { formatCurrency, formatPercent } from '../utils/fetchSheet';
 import {
   ACCOUNT_MANAGER_NAMES,
   AR_TEAM_NAMES,
+  SE_TEAM_NAMES,
   AWI_NAME,
   normalizePersonName,
 } from '../utils/userAccess';
@@ -28,11 +29,14 @@ const getMood = (rate, hasAnyData = true) => {
 
 function KpiDashboard({
   salesRows = [],
+  seSalesRows = [],
   paymentData = {},
   selectedMonth = '',
+  activeTeamTab = null,
   roleGroup = 'admin',
 }) {
   const { rows: paymentRows = [] } = paymentData || {};
+  const effectiveTeamTab = activeTeamTab || (roleGroup === 'admin' ? 'am' : roleGroup);
 
   const kpiCards = useMemo(() => {
     // 1. Aggregate Sales by Account Manager
@@ -41,6 +45,17 @@ function KpiDashboard({
       const name = normalizePersonName(row.person);
       if (!name) return;
       const m = (salesMap[name] ||= { target: 0, sales: 0, storeCount: 0 });
+      if (row.target != null && !isNaN(row.target)) m.target += row.target;
+      if (row.sales != null && !isNaN(row.sales)) m.sales += row.sales;
+      m.storeCount += 1;
+    });
+
+    // 1b. Aggregate Sales by SE
+    const seSalesMap = {};
+    seSalesRows.forEach((row) => {
+      const name = normalizePersonName(row.person);
+      if (!name) return;
+      const m = (seSalesMap[name] ||= { target: 0, sales: 0, storeCount: 0 });
       if (row.target != null && !isNaN(row.target)) m.target += row.target;
       if (row.sales != null && !isNaN(row.sales)) m.sales += row.sales;
       m.storeCount += 1;
@@ -191,11 +206,45 @@ function KpiDashboard({
       };
     });
 
-    // Separate Awi (top-center), Account Managers (row 2), and AR Team (row 3)
-    const showSalesTeam = roleGroup === 'admin' || roleGroup === 'am';
-    const showArTeam = roleGroup === 'admin' || roleGroup === 'ar';
+    // 6. Build SE Team KPI cards (Sales only)
+    const seList = SE_TEAM_NAMES.map((name) => {
+      const profile = MEMBER_PROFILES[name];
+      const s = seSalesMap[name] || { target: 0, sales: 0, storeCount: 0 };
+      const salesRate = s.target > 0 ? (s.sales / s.target) * 100 : 0;
+      const hasData = s.target > 0 || s.sales > 0;
 
-    const rankedAms = showSalesTeam
+      return {
+        id: name.toLowerCase(),
+        name,
+        roleLabel: 'Sales Executive',
+        kind: 'se',
+        profile,
+        salesTarget: s.target,
+        salesActual: s.sales,
+        salesRate,
+        storeCount: s.storeCount,
+        collectionTarget: 0,
+        collectionCollected: 0,
+        collectionPending: 0,
+        collectionRate: 0,
+        customerCount: 0,
+        averageKpi: salesRate,
+        mood: getMood(salesRate, hasData),
+        avatarStage: resolveAvatarStage({
+          page: 'kpi',
+          percent: salesRate,
+          hasData,
+          selectedMonth,
+        }),
+      };
+    });
+
+    // Show only the selected team group ('am', 'ar', or 'se')
+    const showAmTeam = effectiveTeamTab === 'am';
+    const showArTeam = effectiveTeamTab === 'ar';
+    const showSeTeam = effectiveTeamTab === 'se';
+
+    const rankedAms = showAmTeam
       ? [...amList]
           .sort((a, b) => b.averageKpi - a.averageKpi)
           .map((item, i) => ({ ...item, rank: i + 1 }))
@@ -207,14 +256,21 @@ function KpiDashboard({
           .map((item, i) => ({ ...item, rank: i + 1 }))
       : [];
 
+    const rankedSes = showSeTeam
+      ? [...seList]
+          .sort((a, b) => b.averageKpi - a.averageKpi || b.salesActual - a.salesActual || a.name.localeCompare(b.name))
+          .map((item, i) => ({ ...item, rank: i + 1 }))
+      : [];
+
     return {
-      awiCard: showSalesTeam ? { ...awiCard, rank: 0 } : null,
+      awiCard: showAmTeam ? { ...awiCard, rank: 0 } : null,
       amCards: rankedAms,
       arCards: rankedArs,
+      seCards: rankedSes,
     };
-  }, [salesRows, paymentRows, roleGroup, selectedMonth]);
+  }, [salesRows, seSalesRows, paymentRows, effectiveTeamTab, selectedMonth]);
 
-  const { awiCard, amCards, arCards } = kpiCards;
+  const { awiCard, amCards, arCards, seCards } = kpiCards;
 
   const renderKpiCard = (member, isAwiHero = false) => {
     const rankBadge = isAwiHero
@@ -279,7 +335,7 @@ function KpiDashboard({
             </div>
             <div className="bubble-hero-side">
               <span className="bubble-hero-label">
-                {member.kind === 'ar' ? 'AR KPI' : 'Avg KPI'}
+                {member.kind === 'ar' ? 'AR KPI' : member.kind === 'se' ? 'SE KPI' : 'Avg KPI'}
               </span>
               <span className={`bubble-mood mood--${member.mood.cls}`}>
                 {member.mood.emoji} {member.mood.label}
@@ -298,7 +354,11 @@ function KpiDashboard({
         </div>
 
         {/* KPI pills */}
-        <div className={`bubble-pills ${member.kind === 'ar' ? 'bubble-pills--single' : ''}`}>
+        <div
+          className={`bubble-pills ${
+            member.kind === 'ar' || member.kind === 'se' ? 'bubble-pills--single' : ''
+          }`}
+        >
           {member.kind !== 'ar' && (
             <div className="pill pill--sales">
               <div className="pill-top">
@@ -319,25 +379,27 @@ function KpiDashboard({
             </div>
           )}
 
-          <div className="pill pill--collection">
-            <div className="pill-top">
-              <span className="pill-icon">💵</span>
-              <span className="pill-title">
-                {member.kind === 'ar' ? 'Collect (95% = 100%)' : 'Collect'}
-              </span>
-              <span className="pill-rate">{formatPercent(member.collectionRate)}</span>
+          {member.kind !== 'se' && (
+            <div className="pill pill--collection">
+              <div className="pill-top">
+                <span className="pill-icon">💵</span>
+                <span className="pill-title">
+                  {member.kind === 'ar' ? 'Collect (95% = 100%)' : 'Collect'}
+                </span>
+                <span className="pill-rate">{formatPercent(member.collectionRate)}</span>
+              </div>
+              <div className="pill-bar">
+                <div
+                  className="pill-bar-fill pill-bar-fill--green"
+                  style={{ width: `${clamp(member.kind === 'ar' ? member.averageKpi : member.collectionRate)}%` }}
+                />
+              </div>
+              <div className="pill-nums">
+                <span>🎯 {formatCurrency(member.collectionTarget)}</span>
+                <span>✅ {formatCurrency(member.collectionCollected)}</span>
+              </div>
             </div>
-            <div className="pill-bar">
-              <div
-                className="pill-bar-fill pill-bar-fill--green"
-                style={{ width: `${clamp(member.kind === 'ar' ? member.averageKpi : member.collectionRate)}%` }}
-              />
-            </div>
-            <div className="pill-nums">
-              <span>🎯 {formatCurrency(member.collectionTarget)}</span>
-              <span>✅ {formatCurrency(member.collectionCollected)}</span>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Footer chips */}
@@ -345,7 +407,9 @@ function KpiDashboard({
           {member.kind !== 'ar' && (
             <span className="chip">🏪 {member.storeCount} outlets</span>
           )}
-          <span className="chip">🫶 {member.customerCount} customers</span>
+          {member.kind !== 'se' && (
+            <span className="chip">🫶 {member.customerCount} customers</span>
+          )}
         </footer>
       </article>
     );
@@ -390,6 +454,24 @@ function KpiDashboard({
           <div className="bubble-grid bubble-grid--three">
             {arCards.map((member) => renderKpiCard(member, false))}
           </div>
+        </section>
+      )}
+
+      {/* Row 4: SE Team (3 + 3 on full rows, 2 centered on last row) */}
+      {seCards.length > 0 && (
+        <section className="kpi-section" aria-label="Sales Executives KPI">
+          <div className="kpi-section-header">
+            <span className="kpi-section-title">Sales Executives (SE)</span>
+            <span className="kpi-section-badge">{seCards.length} Members • Sales Target</span>
+          </div>
+          <div className="bubble-grid bubble-grid--three">
+            {seCards.slice(0, 6).map((member) => renderKpiCard(member, false))}
+          </div>
+          {seCards.length > 6 && (
+            <div className="bubble-grid bubble-grid--two-centered">
+              {seCards.slice(6).map((member) => renderKpiCard(member, false))}
+            </div>
+          )}
         </section>
       )}
     </div>

@@ -31,7 +31,11 @@ const rateStatus = (v) => {
 };
 const clampPct = (v) => Math.max(0, Math.min(100, v || 0));
 
-function SalesDashboard({ rows }) {
+function SalesDashboard({ rows, teamMode = 'am' }) {
+  const isSeMode = teamMode === 'se';
+  const groupTitle = isSeMode ? 'Sales Executives' : 'Account Managers';
+  const groupSingular = isSeMode ? 'Sales Executive' : 'Account Manager';
+  const shortGroupPlural = isSeMode ? 'SEs' : 'AMs';
   const [chartFonts, setChartFonts] = React.useState(getChartResponsiveFonts);
 
   React.useEffect(() => {
@@ -328,12 +332,12 @@ function SalesDashboard({ rows }) {
         <KpiCard
           title="Outlets"
           value={summary.totalStores}
-          subtitle={`${summary.picList.length} AMs active`}
+          subtitle={`${summary.picList.length} ${shortGroupPlural} active`}
           status="default"
           icon="🏪"
         />
         <KpiCard
-          title="Top Account Manager"
+          title={`Top ${groupSingular}`}
           value={summary.topPic ? summary.topPic.name : '-'}
           badge={summary.topPic && summary.topPic.percent !== null ? `${summary.topPic.percent.toFixed(1)}%` : undefined}
           status="success"
@@ -346,8 +350,8 @@ function SalesDashboard({ rows }) {
         {/* Left: Person In Charge Scorecard Cards */}
         <div className="tv-overview__left">
           <div className="tv-panel-header">
-            <h2 className="tv-panel-title">Account Managers</h2>
-            <span className="tv-panel-subtitle">{summary.picList.length} AMs</span>
+            <h2 className="tv-panel-title">{groupTitle}</h2>
+            <span className="tv-panel-subtitle">{summary.picList.length} {shortGroupPlural}</span>
           </div>
 
           <div className="tv-pic-list">
@@ -425,7 +429,7 @@ function SalesDashboard({ rows }) {
         <div className="tv-overview__right">
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Sales Target vs Actual by Account Manager</h2>
+              <h2 className="tv-panel-title">Sales Target vs Actual by {groupSingular}</h2>
               <span className="tv-panel-subtitle">Target (Blue) vs Sales (Green)</span>
             </div>
             <div className="tv-chart-container">

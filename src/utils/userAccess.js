@@ -6,6 +6,7 @@ import { isSSOAdmin } from './ssoAuth';
 // Canonical member lists (uppercase for case-insensitive matching against Google Sheets)
 export const ACCOUNT_MANAGER_NAMES = ['SHAKTI', 'KAVITA', 'LINDA', 'MUUGAA', 'JAY'];
 export const AR_TEAM_NAMES = ['USHA', 'KIRTHI', 'NANTHINI'];
+export const SE_TEAM_NAMES = ['MALIK', 'WAN', 'WINNIE', 'LYNA', 'ERIE', 'KHAIRUL', 'HELEN', 'HAMKA'];
 export const AWI_NAME = 'AWI';
 
 // Authorized email groups
@@ -17,6 +18,9 @@ export const ACCOUNT_MANAGER_EMAILS = [
   'cs4@malayanfood.com',    // Muugaa (Manager)
   'cs3@malayanfood.com',    // Awi (Manager)
   'info@malayanfood.com',   // Tamil (Manager)
+];
+
+export const SE_TEAM_EMAILS = [
   'wmdmalik@gmail.com',     // Malik (SE)
   'wmdwan@gmail.com',       // Wan (SE)
   'wmdwinnie@gmail.com',    // Winnie (SE)
@@ -34,7 +38,7 @@ export const AR_TEAM_EMAILS = [
 ];
 
 /**
- * Resolves the user's access group: 'admin' | 'am' | 'ar'
+ * Resolves the user's access group: 'admin' | 'am' | 'ar' | 'se'
  */
 export function getUserRoleGroup(session) {
   if (!session) return 'am';
@@ -42,6 +46,8 @@ export function getUserRoleGroup(session) {
 
   const email = String(session.email || '').trim().toLowerCase();
   if (AR_TEAM_EMAILS.includes(email)) return 'ar';
+  if (SE_TEAM_EMAILS.includes(email)) return 'se';
+  if (String(session.role_label || '').trim().toUpperCase() === 'SE') return 'se';
   if (ACCOUNT_MANAGER_EMAILS.includes(email)) return 'am';
 
   return 'am';
@@ -49,9 +55,10 @@ export function getUserRoleGroup(session) {
 
 /**
  * Returns the list of allowed navigation view IDs for a role group.
- * - admin: homepage, kpi, sales, collection, online, admin
- * - am:    homepage, kpi, sales, collection
- * - ar:    homepage, kpi, collection
+ * - admin: homepage, kpi, sales, collection, payment-update, online, admin
+ * - am:    homepage, kpi, sales, collection, payment-update
+ * - ar:    homepage, kpi, collection, payment-update
+ * - se:    homepage, kpi, sales
  */
 export function getAllowedViewsForRole(roleGroup) {
   if (roleGroup === 'admin') {
@@ -59,6 +66,9 @@ export function getAllowedViewsForRole(roleGroup) {
   }
   if (roleGroup === 'ar') {
     return ['homepage', 'kpi', 'collection', 'payment-update'];
+  }
+  if (roleGroup === 'se') {
+    return ['homepage', 'kpi', 'sales'];
   }
   // Account Managers (including Awi)
   return ['homepage', 'kpi', 'sales', 'collection', 'payment-update'];

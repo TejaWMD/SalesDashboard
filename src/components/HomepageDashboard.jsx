@@ -4,6 +4,7 @@ import { formatCurrency, formatPercent } from '../utils/fetchSheet';
 import {
   ACCOUNT_MANAGER_NAMES,
   AR_TEAM_NAMES,
+  SE_TEAM_NAMES,
   normalizePersonName,
 } from '../utils/userAccess';
 import { MEMBER_PROFILES } from '../config/memberProfiles';
@@ -144,25 +145,29 @@ function buildTopCollectionOutletsByAr(paymentRows, arName) {
 
 function HomepageDashboard({
   salesRows = [],
+  seSalesRows = [],
   paymentData = {},
   selectedMonth = '',
+  activeTeamTab = null,
   roleGroup = 'admin',
   isLoading = false,
 }) {
   const paymentRows = paymentData?.rows || [];
+  const effectiveTeamTab = activeTeamTab || (roleGroup === 'admin' ? 'am' : roleGroup);
 
-  const { awiCard, amCards, arCards } = useMemo(() => {
-    const showSalesTeam = roleGroup === 'admin' || roleGroup === 'am';
-    const showArTeam = roleGroup === 'admin' || roleGroup === 'ar';
+  const { awiCard, amCards, arCards, seCards } = useMemo(() => {
+    const showAmTeam = effectiveTeamTab === 'am';
+    const showArTeam = effectiveTeamTab === 'ar';
+    const showSeTeam = effectiveTeamTab === 'se';
 
-    const awi = showSalesTeam
+    const awi = showAmTeam
       ? {
           ...MEMBER_PROFILES.AWI,
           topOutlets: buildTopSalesOutlets(salesRows, ACCOUNT_MANAGER_NAMES),
         }
       : null;
 
-    const ams = showSalesTeam
+    const ams = showAmTeam
       ? ACCOUNT_MANAGER_NAMES.map((name) => ({
           ...MEMBER_PROFILES[name],
           topOutlets: buildTopSalesOutlets(salesRows, [name]),
@@ -176,12 +181,19 @@ function HomepageDashboard({
         }))
       : [];
 
-    return { awiCard: awi, amCards: ams, arCards: ars };
-  }, [salesRows, paymentRows, roleGroup]);
+    const ses = showSeTeam
+      ? SE_TEAM_NAMES.map((name) => ({
+          ...MEMBER_PROFILES[name],
+          topOutlets: buildTopSalesOutlets(seSalesRows, [name]),
+        }))
+      : [];
+
+    return { awiCard: awi, amCards: ams, arCards: ars, seCards: ses };
+  }, [salesRows, seSalesRows, paymentRows, effectiveTeamTab]);
 
   const monthLabel = selectedMonth === 'ALL' ? 'ALL MONTHS' : selectedMonth || 'CURRENT';
 
-  if (isLoading && salesRows.length === 0 && paymentRows.length === 0) {
+  if (isLoading && salesRows.length === 0 && seSalesRows.length === 0 && paymentRows.length === 0) {
     return (
       <div className="homepage-dashboard">
         <div className="loading-state">
@@ -325,6 +337,24 @@ function HomepageDashboard({
           <div className="am-bubble-grid am-bubble-grid--three">
             {arCards.map((member) => renderMemberCard(member, false))}
           </div>
+        </section>
+      )}
+
+      {/* Row 4: SE Team (3 + 3 on full rows, 2 centered on last row) */}
+      {seCards.length > 0 && (
+        <section className="am-section" aria-label="Sales Executives">
+          <div className="am-section-header">
+            <span className="am-section-title">Sales Executives (SE)</span>
+            <span className="am-section-badge">{seCards.length} Members • Sales Target</span>
+          </div>
+          <div className="am-bubble-grid am-bubble-grid--three">
+            {seCards.slice(0, 6).map((member) => renderMemberCard(member, false))}
+          </div>
+          {seCards.length > 6 && (
+            <div className="am-bubble-grid am-bubble-grid--two-centered">
+              {seCards.slice(6).map((member) => renderMemberCard(member, false))}
+            </div>
+          )}
         </section>
       )}
     </div>

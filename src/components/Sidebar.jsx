@@ -16,7 +16,7 @@ const NAV_ITEMS = [
     label: 'KPI',
     shortLabel: 'KPI',
     icon: '🎯',
-    description: 'Account Managers KPI',
+    description: 'Team KPI',
   },
   {
     id: 'sales',
@@ -66,7 +66,13 @@ function Sidebar({
   const visibleNavItems = NAV_ITEMS.filter((item) => canAccessView(roleGroup, item.id));
 
   const roleBadgeText =
-    isAdmin ? 'ADMIN' : roleGroup === 'ar' ? 'AR TEAM' : 'ACCOUNT MANAGER';
+    isAdmin
+      ? 'ADMIN'
+      : roleGroup === 'ar'
+        ? 'AR TEAM'
+        : roleGroup === 'se'
+          ? 'SE'
+          : 'ACCOUNT MANAGER';
 
   return (
     <>
@@ -126,12 +132,8 @@ function Sidebar({
         <nav className="app-sidebar__nav">
           {visibleNavItems.map((item) => {
             const isActive = activeView === item.id;
-            const visibleNavItems = NAV_ITEMS.filter((item) => canAccessView(roleGroup, item.id));
 
-  const roleBadgeText =
-    isAdmin ? 'ADMIN' : roleGroup === 'ar' ? 'AR TEAM' : 'ACCOUNT MANAGER';
-
-  return (
+            return (
               <button
                 key={item.id}
                 type="button"
