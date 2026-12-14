@@ -45,35 +45,12 @@ function UnauthorizedAccess({ portalUrl = DEFAULT_MAIN_PORTAL_URL }) {
         <h1 className="unauth-title">Access Restricted</h1>
 
         <p className="unauth-desc">
-          Individual direct access to the <strong>Sales Dashboard</strong> is disabled. 
-          Please sign in through the <strong>MainApp Portal</strong> to launch this workspace.
+          Sign in via the <strong>MainApp Portal</strong> to open this dashboard.
         </p>
 
-        <div
-          style={{
-            marginBottom: '22px',
-            padding: '9px 16px',
-            borderRadius: '20px',
-            background: 'rgba(191, 148, 75, 0.15)',
-            border: '1px solid rgba(191, 148, 75, 0.35)',
-            color: '#bf944b',
-            fontSize: '0.825rem',
-            fontWeight: '600',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-block',
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              backgroundColor: '#bf944b',
-            }}
-          />
-          <span>Redirecting to MainApp Portal in <strong>{countdown}s</strong>...</span>
+        <div className="unauth-countdown">
+          <span className="unauth-countdown__dot" />
+          <span>Redirecting in <strong>{countdown}s</strong>...</span>
         </div>
 
         <button
@@ -86,11 +63,11 @@ function UnauthorizedAccess({ portalUrl = DEFAULT_MAIN_PORTAL_URL }) {
             <polyline points="10 17 15 12 10 7" />
             <line x1="15" y1="12" x2="3" y2="12" />
           </svg>
-          <span>Open MainApp Portal Now</span>
+          <span>Open MainApp Portal</span>
         </button>
 
         <div className="unauth-footer">
-          <span>🔒 WMD Central Single Sign-On (SSO) Protected</span>
+          <span>🔒 WMD SSO Protected</span>
         </div>
       </div>
     </div>

@@ -141,7 +141,7 @@ function KpiDashboard({
     const awiCard = {
       id: 'awi',
       name: AWI_NAME,
-      roleLabel: 'Team Avg (5 AMs)',
+      roleLabel: 'Team Avg',
       kind: 'am',
       profile: MEMBER_PROFILES.AWI,
       salesTarget: awiSalesTarget,
@@ -183,7 +183,7 @@ function KpiDashboard({
       return {
         id: name.toLowerCase(),
         name,
-        roleLabel: 'AR Team (95% = 100%)',
+        roleLabel: 'AR Team',
         kind: 'ar',
         profile,
         salesTarget: 0,
@@ -384,7 +384,7 @@ function KpiDashboard({
               <div className="pill-top">
                 <span className="pill-icon">💵</span>
                 <span className="pill-title">
-                  {member.kind === 'ar' ? 'Collect (95% = 100%)' : 'Collect'}
+                  Collection
                 </span>
                 <span className="pill-rate">{formatPercent(member.collectionRate)}</span>
               </div>
@@ -431,7 +431,7 @@ function KpiDashboard({
         <section className="kpi-section" aria-label="Account Managers KPI">
           <div className="kpi-section-header">
             <span className="kpi-section-title">Account Managers</span>
-            <span className="kpi-section-badge">{amCards.length} Members • Sales &amp; Collection</span>
+            <span className="kpi-section-badge">{amCards.length} • Sales &amp; Collection</span>
           </div>
           <div className="bubble-grid bubble-grid--three">
             {amCards.slice(0, 3).map((member) => renderKpiCard(member, false))}
@@ -449,7 +449,7 @@ function KpiDashboard({
         <section className="kpi-section" aria-label="AR Team KPI">
           <div className="kpi-section-header">
             <span className="kpi-section-title">AR Team</span>
-            <span className="kpi-section-badge">{arCards.length} Members • Collection (95% = 100%)</span>
+            <span className="kpi-section-badge">{arCards.length} • 95% = 100% KPI</span>
           </div>
           <div className="bubble-grid bubble-grid--three">
             {arCards.map((member) => renderKpiCard(member, false))}
@@ -461,8 +461,8 @@ function KpiDashboard({
       {seCards.length > 0 && (
         <section className="kpi-section" aria-label="Sales Executives KPI">
           <div className="kpi-section-header">
-            <span className="kpi-section-title">Sales Executives (SE)</span>
-            <span className="kpi-section-badge">{seCards.length} Members • Sales Target</span>
+            <span className="kpi-section-title">Sales Executives</span>
+            <span className="kpi-section-badge">{seCards.length} • Sales</span>
           </div>
           <div className="bubble-grid bubble-grid--three">
             {seCards.slice(0, 6).map((member) => renderKpiCard(member, false))}

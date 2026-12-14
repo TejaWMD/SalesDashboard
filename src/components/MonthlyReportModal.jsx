@@ -173,7 +173,7 @@ function MonthlyReportModal({
             <span className="report-modal__icon" aria-hidden="true">📄</span>
             <div>
               <h2 id="report-modal-title" className="report-modal__title">
-                Monthly PDF Report
+                Monthly Report
               </h2>
             </div>
           </div>
@@ -191,7 +191,7 @@ function MonthlyReportModal({
         <form onSubmit={handleSubmit} className="report-modal__body">
           <div className="report-modal__field">
             <label htmlFor="report-month-select" className="report-modal__label">
-              Select Report Month
+              Month
             </label>
             <select
               id="report-month-select"
@@ -209,7 +209,7 @@ function MonthlyReportModal({
           </div>
 
           <div className="report-modal__sources">
-            <span className="report-modal__sources-label">Data matched for {selectedEntry?.shortLabel}:</span>
+            <span className="report-modal__sources-label">Included for {selectedEntry?.shortLabel}:</span>
             <div className="report-modal__chips">
               <span className={`report-modal__chip ${selectedEntry?.hasSales ? 'ok' : 'missing'}`}>
                 {selectedEntry?.hasSales ? '✓' : '•'} Sales
@@ -240,7 +240,7 @@ function MonthlyReportModal({
               {isGenerating ? (
                 <>
                   <span className="report-modal__spinner" />
-                  <span>Generating PDF...</span>
+                  <span>Generating...</span>
                 </>
               ) : (
                 <>

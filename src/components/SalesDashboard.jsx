@@ -163,7 +163,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
       labels,
       datasets: [
         {
-          label: 'Target (RM)',
+          label: 'Target',
           data: summary.picList.map((p) => p.target || 0),
           backgroundColor: 'rgba(0, 155, 214, 0.45)',
           borderColor: '#009bd6',
@@ -171,7 +171,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
           borderRadius: 5,
         },
         {
-          label: 'Sales (RM)',
+          label: 'Sales',
           data: summary.picList.map((p) => p.sales || 0),
           backgroundColor: 'rgba(86, 142, 70, 0.9)',
           borderColor: '#568e46',
@@ -212,9 +212,9 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
+        align: 'start',
         labels: {
-          color: '#cbd5e1',
+          color: '#334155',
           font: { size: chartFonts.legend, weight: '700' },
           boxWidth: chartFonts.boxWidth,
           padding: chartFonts.padding,
@@ -234,16 +234,21 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
     },
     scales: {
       x: {
-        ticks: { color: '#94a3b8', font: { size: chartFonts.tick, weight: '700' } },
+        ticks: {
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '700' },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => formatCompactCurrency(val),
         },
-        grid: { color: 'rgba(255, 255, 255, 0.08)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
@@ -267,36 +272,41 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
     },
     scales: {
       x: {
-        ticks: { color: '#94a3b8', font: { size: chartFonts.tick, weight: '700' } },
+        ticks: {
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '700' },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => `${val}%`,
         },
-        grid: { color: 'rgba(255, 255, 255, 0.08)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
 
   return (
     <div className="tv-overview">
-      {/* Top KPI Cards (Following Overview coding and features) */}
+      {/* Top KPI Cards */}
       <div className="tv-overview__kpis">
         <KpiCard
-          title="Total Target"
+          title="Target"
           value={formatCurrency(summary.totalTarget)}
           status="primary"
           icon="🎯"
         />
         <KpiCard
-          title="Actual Sales"
+          title="Sales"
           value={formatCurrency(summary.totalSales)}
           badge={
             summary.overallSalesPercent !== null
-              ? `${summary.overallSalesPercent.toFixed(1)}% Achieved`
+              ? `${summary.overallSalesPercent.toFixed(1)}%`
               : 'No Data'
           }
           status={
@@ -307,7 +317,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
           icon="💰"
         />
         <KpiCard
-          title="Sales Rate"
+          title="Rate"
           value={formatPercent(summary.overallSalesPercent)}
           status={
             summary.overallSalesPercent !== null && summary.overallSalesPercent >= 100
@@ -323,8 +333,8 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
           value={formatCurrency(summary.totalRemaining)}
           badge={
             summary.totalRemaining === 0 && summary.totalSales > 0
-              ? 'Target Hit!'
-              : 'Balance'
+              ? 'Target Hit'
+              : undefined
           }
           status={summary.totalRemaining === 0 ? 'success' : 'purple'}
           icon="⏳"
@@ -332,12 +342,12 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
         <KpiCard
           title="Outlets"
           value={summary.totalStores}
-          subtitle={`${summary.picList.length} ${shortGroupPlural} active`}
+          subtitle={`${summary.picList.length} ${shortGroupPlural}`}
           status="default"
           icon="🏪"
         />
         <KpiCard
-          title={`Top ${groupSingular}`}
+          title={`Top ${isSeMode ? 'SE' : 'AM'}`}
           value={summary.topPic ? summary.topPic.name : '-'}
           badge={summary.topPic && summary.topPic.percent !== null ? `${summary.topPic.percent.toFixed(1)}%` : undefined}
           status="success"
@@ -351,7 +361,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
         <div className="tv-overview__left">
           <div className="tv-panel-header">
             <h2 className="tv-panel-title">{groupTitle}</h2>
-            <span className="tv-panel-subtitle">{summary.picList.length} {shortGroupPlural}</span>
+            <span className="tv-panel-subtitle">{summary.picList.length}</span>
           </div>
 
           <div className="tv-pic-list">
@@ -365,7 +375,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
                     <span className="tv-pic-card__avatar">{pic.name[0]}</span>
                     <div>
                       <h3 className="tv-pic-card__name">{pic.name}</h3>
-                      <span className="tv-pic-card__meta">{pic.storeCount} Stores Managed</span>
+                      <span className="tv-pic-card__meta">{pic.storeCount} outlets</span>
                     </div>
                   </div>
 
@@ -386,29 +396,23 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
                 </div>
 
                 {/* Metrics Breakdown Grid */}
-                <div className="tv-pic-card__metrics">
+                <div className="tv-pic-card__metrics tv-pic-card__metrics--three">
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Target:</span>
+                    <span className="tv-metric-label">Target</span>
                     <span className="tv-metric-value text-primary font-bold">
                       {formatCurrency(pic.target)}
                     </span>
                   </div>
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Actual Sales:</span>
+                    <span className="tv-metric-label">Sales</span>
                     <span className="tv-metric-value text-success font-bold">
                       {formatCurrency(pic.sales)}
                     </span>
                   </div>
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Remaining:</span>
+                    <span className="tv-metric-label">Remaining</span>
                     <span className="tv-metric-value text-warning font-bold">
                       {formatCurrency(pic.remaining)}
-                    </span>
-                  </div>
-                  <div className="tv-metric-item">
-                    <span className="tv-metric-label">Rate:</span>
-                    <span className="tv-metric-value font-bold">
-                      {formatPercent(pic.percent)}
                     </span>
                   </div>
                 </div>
@@ -429,8 +433,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
         <div className="tv-overview__right">
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Sales Target vs Actual by {groupSingular}</h2>
-              <span className="tv-panel-subtitle">Target (Blue) vs Sales (Green)</span>
+              <h2 className="tv-panel-title">Target vs Sales</h2>
             </div>
             <div className="tv-chart-container">
               <Bar data={salesChartData} options={compactChartOptions} />
@@ -439,8 +442,7 @@ function SalesDashboard({ rows, teamMode = 'am' }) {
 
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Sales vs Target Achievement Rate (%)</h2>
-              {/* <span className="tv-panel-subtitle">Target Fulfillment by Team Member</span> */}
+              <h2 className="tv-panel-title">Achievement (%)</h2>
             </div>
             <div className="tv-chart-container">
               <Bar data={achievementChartData} options={percentChartOptions} />

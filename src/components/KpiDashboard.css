@@ -583,93 +583,151 @@
     height: auto;
     min-height: 0;
     overflow: visible;
-    padding: 10px 8px 24px;
-    gap: 16px;
+    padding: 4px 0 24px;
+    gap: 18px;
   }
-}
 
-@media (max-width: 640px) {
-  .kpi-page {
-    padding: 8px 6px 24px;
+  .kpi-section {
     gap: 14px;
   }
-  .bubble-card {
-    padding: 14px;
-    border-radius: 20px;
-    gap: 10px;
+
+  .kpi-section-title {
+    font-size: 0.92rem;
   }
+
+  .kpi-section-badge {
+    font-size: 0.82rem;
+    padding: 4px 12px;
+  }
+
+  .bubble-grid--three,
+  .bubble-grid--two-centered,
+  .bubble-grid--one-centered {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+    gap: 16px;
+  }
+
+  .bubble-grid--one-centered > .bubble-card {
+    grid-column: auto;
+  }
+
+  .bubble-card {
+    padding: 16px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+
   .bubble-grid--three .bubble-card,
   .bubble-grid--two-centered .bubble-card,
   .bubble-grid--one-centered .bubble-card,
   .kpi-awi-row .bubble-card--awi {
     min-height: auto;
   }
-  .bubble-pills {
-    grid-template-columns: 1fr;
-    gap: 6px;
+
+  .bubble-name {
+    font-size: 1.15rem;
   }
-  .pill-nums {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 6px;
+
+  .bubble-role {
+    font-size: 0.875rem;
   }
+
+  .bubble-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+    border-radius: 14px;
+  }
+
   .bubble-hero {
-    gap: 8px;
-    padding: 10px 10px 10px 12px;
-    min-height: 144px;
+    gap: 12px;
+    padding: 14px;
+    min-height: 156px;
   }
+
   .bubble-hero-metrics {
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    min-width: 90px;
+    gap: 8px;
+    min-width: 100px;
   }
+
   .bubble-hero-avatar {
     flex: 1;
     min-width: 0;
   }
-  .bubble-hero-side {
-    align-items: center;
-    text-align: center;
-    gap: 3px;
+
+  .bubble-hero-label {
+    font-size: 0.8rem;
   }
-  .donut-wrap {
-    width: 74px;
-    height: 74px;
-  }
-  .donut-value {
-    font-size: 1.35rem;
-  }
-  .donut-unit {
-    font-size: 0.75rem;
-  }
+
   .bubble-mood {
-    font-size: 0.74rem;
-    padding: 3px 9px;
+    font-size: 0.85rem;
+    padding: 4px 12px;
   }
-  .bubble-name {
-    font-size: 1.05rem;
+
+  .donut-wrap {
+    width: 84px;
+    height: 84px;
   }
-  .bubble-avatar {
-    width: 40px;
-    height: 40px;
-    font-size: 1.2rem;
-    border-radius: 13px;
+
+  .donut-value {
+    font-size: 1.5rem;
+  }
+
+  .donut-unit {
+    font-size: 0.82rem;
+  }
+
+  .bubble-pills {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pill {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .pill-title {
+    font-size: 0.85rem;
+  }
+
+  .pill-rate {
+    font-size: 0.98rem;
+  }
+
+  .pill-bar {
+    height: 8px;
+  }
+
+  .pill-nums {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font-size: 0.875rem;
+  }
+
+  .chip {
+    font-size: 0.875rem;
+    padding: 6px 12px;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 400px) {
   .bubble-hero {
     flex-direction: column-reverse;
     justify-content: center;
-    padding: 12px;
-    gap: 10px;
+    padding: 14px;
+    gap: 12px;
   }
   .bubble-hero-metrics {
     flex-direction: row;
     width: 100%;
     justify-content: center;
-    gap: 12px;
+    gap: 14px;
   }
   .bubble-hero-avatar {
     width: 100%;

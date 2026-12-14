@@ -48,7 +48,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
   const isArMode = teamMode === 'ar';
   const groupTitle = isArMode ? 'AR Team' : 'Account Managers';
   const shortGroupPlural = isArMode ? 'ARs' : 'AMs';
-  const topLabel = isArMode ? 'Top AR' : 'Top Account Manager';
+  const topLabel = isArMode ? 'Top AR' : 'Top AM';
   const [chartFonts, setChartFonts] = React.useState(getChartResponsiveFonts);
 
   React.useEffect(() => {
@@ -113,7 +113,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
     datasets: [
       {
-        label: 'Target (RM)',
+        label: 'Target',
         data: computed.picList.map(
           (pic) => pic.target || 0
         ),
@@ -123,25 +123,20 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         borderRadius: 5,
       },
       {
-        label: 'Payment Collected (RM)',
-
+        label: 'Collected',
         data: computed.picList.map(
           (pic) => pic.collected || 0
         ),
-
         backgroundColor: 'rgba(86, 142, 70, 0.9)',
         borderColor: '#568e46',
         borderWidth: 1.5,
         borderRadius: 5,
       },
-
       {
-        label: 'Payment Pending (RM)',
-
+        label: 'Pending',
         data: computed.picList.map(
           (pic) => pic.pending || 0
         ),
-
         backgroundColor: 'rgba(229, 67, 48, 0.85)',
         borderColor: '#e54330',
         borderWidth: 1.5,
@@ -186,10 +181,10 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
+        align: 'start',
 
         labels: {
-          color: '#cbd5e1',
+          color: '#334155',
           font: {
             size: chartFonts.legend,
             weight: '700',
@@ -217,11 +212,13 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
     scales: {
       x: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: {
             size: chartFonts.tick,
             weight: '700',
           },
+          autoSkip: true,
+          maxRotation: 35,
         },
 
         grid: {
@@ -231,7 +228,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
       y: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: {
             size: chartFonts.tick,
             weight: '600',
@@ -242,7 +239,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         },
 
         grid: {
-          color: 'rgba(255, 255, 255, 0.08)',
+          color: 'rgba(7, 43, 97, 0.1)',
         },
       },
     },
@@ -267,7 +264,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
         callbacks: {
           label: (context) =>
-            `Payment Collected Rate: ${context.raw}%`,
+            `Collection Rate: ${context.raw}%`,
         },
       },
     },
@@ -275,11 +272,13 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
     scales: {
       x: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: {
             size: chartFonts.tick,
             weight: '700',
           },
+          autoSkip: true,
+          maxRotation: 35,
         },
 
         grid: {
@@ -292,7 +291,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         max: 100,
 
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: {
             size: chartFonts.tick,
             weight: '600',
@@ -302,7 +301,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         },
 
         grid: {
-          color: 'rgba(255, 255, 255, 0.08)',
+          color: 'rgba(7, 43, 97, 0.1)',
         },
       },
     },
@@ -315,7 +314,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
       <div className="tv-overview__kpis">
 
         <KpiCard
-          title="Total Target"
+          title="Target"
           value={formatCurrency(computed.totalTarget)}
           status="primary"
           icon="🎯"
@@ -336,7 +335,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         <KpiCard
           title="Pending"
           value={formatCurrency(computed.totalPending)}
-          badge={`${computed.pendingCustomerCount} Pending`}
+          badge={`${computed.pendingCustomerCount} open`}
           status={
             computed.totalPending > 0
               ? 'danger'
@@ -346,7 +345,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         />
 
         <KpiCard
-          title="Collection Rate"
+          title="Rate"
           value={formatPercent(computed.overallCollectionRate)}
           status={
             computed.overallCollectionRate !== null &&
@@ -363,7 +362,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
         <KpiCard
           title="Customers"
           value={computed.totalCustomers}
-          subtitle={`${computed.picList.length} ${shortGroupPlural} active`}
+          subtitle={`${computed.picList.length} ${shortGroupPlural}`}
           status="default"
           icon="🏪"
         />
@@ -394,7 +393,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
             </h2>
 
             <span className="tv-panel-subtitle">
-              {computed.picList.length} {groupTitle}
+              {computed.picList.length}
             </span>
           </div>
 
@@ -482,11 +481,11 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
                 </div>
 
                 {/* Payment Metrics */}
-                <div className="tv-pic-card__metrics">
+                <div className="tv-pic-card__metrics tv-pic-card__metrics--three">
 
                   <div className="tv-metric-item">
                     <span className="tv-metric-label">
-                      Target:
+                      Target
                     </span>
                     <span className="tv-metric-value text-primary font-bold">
                       {formatCurrency(pic.target)}
@@ -495,7 +494,7 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
                   <div className="tv-metric-item">
                     <span className="tv-metric-label">
-                      Payment Collected:
+                      Collected
                     </span>
 
                     <span className="tv-metric-value text-success font-bold">
@@ -505,21 +504,11 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
                   <div className="tv-metric-item">
                     <span className="tv-metric-label">
-                      Payment Pending:
+                      Pending
                     </span>
 
                     <span className="tv-metric-value text-danger font-bold">
                       {formatCurrency(pic.pending)}
-                    </span>
-                  </div>
-
-                  <div className="tv-metric-item">
-                    <span className="tv-metric-label">
-                      Rate:
-                    </span>
-
-                    <span className="tv-metric-value font-bold">
-                      {formatPercent(pic.collectionPercent)}
                     </span>
                   </div>
 
@@ -550,12 +539,8 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
             <div className="tv-panel-header">
               <h2 className="tv-panel-title">
-                Payment Collected vs Pending by {groupTitle}
+                Collection Breakdown
               </h2>
-
-              <span className="tv-panel-subtitle">
-                Collected (Green) vs Pending (Red)
-              </span>
             </div>
 
             <div className="tv-chart-container">
@@ -571,12 +556,8 @@ function CollectionDashboard({ data, teamMode = 'am' }) {
 
             <div className="tv-panel-header">
               <h2 className="tv-panel-title">
-                Payment Collected Rate (%)
+                Collection Rate (%)
               </h2>
-
-              {/* <span className="tv-panel-subtitle">
-                Collected Rate by Account Manager
-              </span> */}
             </div>
 
             <div className="tv-chart-container">

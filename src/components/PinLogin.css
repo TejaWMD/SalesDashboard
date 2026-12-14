@@ -5,14 +5,16 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  width: 100vw;
+  width: 100%;
   background-color: var(--bg-tv-main);
   background-image:
     radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.55) 0%, transparent 42%),
     radial-gradient(circle at 50% 80%, rgba(255, 243, 153, 0.35) 0%, transparent 50%),
     linear-gradient(135deg, #fbe546 0%, #f9df3e 52%, #f6d735 100%);
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: clip;
 }
 
 .pin-card {
@@ -128,9 +130,10 @@
 }
 
 .login-label {
-  font-size: 0.725rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: #072b61;
 }
 
@@ -161,12 +164,12 @@
 
 .login-input {
   width: 100%;
-  height: 46px;
+  min-height: 48px;
   border: none;
   outline: none;
   background: transparent;
   color: #072b61;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -180,8 +183,9 @@
   border: 1px solid rgba(7, 43, 97, 0.16);
   color: #072b61;
   border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 0.72rem;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
@@ -197,13 +201,13 @@
 /* Submit button */
 .pin-submit-btn {
   width: 100%;
-  height: 48px;
+  min-height: 50px;
   margin-top: 6px;
   border-radius: 12px;
   border: none;
   background: linear-gradient(135deg, #072b61 0%, #0d4394 100%);
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -295,14 +299,20 @@
 
 @media (max-width: 480px) {
   .pin-card {
-    padding: 24px 20px;
-    border-radius: 18px;
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+  .pin-header {
+    margin-bottom: 20px;
   }
   .pin-company-logo {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
   }
   .pin-title {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
+  }
+  .pin-error-banner {
+    font-size: 0.875rem;
   }
 }

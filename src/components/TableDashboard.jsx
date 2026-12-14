@@ -118,9 +118,9 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
       {/* Top Filter and Controls Bar */}
       <div className="table-top-bar">
         <div className="table-info">
-          <h2 className="table-title">Outlets Table</h2>
+          <h2 className="table-title">Outlets</h2>
           <span className="table-subtitle">
-            {filteredRows.length} of {rows.length} stores
+            {filteredRows.length} / {rows.length}
           </span>
         </div>
 
@@ -133,7 +133,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
             </svg>
             <input
               type="text"
-              placeholder="Search store or PIC..."
+              placeholder="Search..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="table-search-input"
@@ -177,7 +177,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
                 STORE {sortBy === 'store' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
-                {isSeMode ? 'SALES EXECUTIVE' : 'PERSON IN CHARGE'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                {isSeMode ? 'SE' : 'AM'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('month')} className="sortable text-center">
                 MONTH {sortBy === 'month' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
@@ -189,7 +189,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
                 SALES {sortBy === 'sales' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('salesPercent')} className="sortable text-right">
-                S vs T % {sortBy === 'salesPercent' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                RATE % {sortBy === 'salesPercent' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
             </tr>
           </thead>
@@ -197,7 +197,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
             {filteredRows.length === 0 ? (
               <tr>
                 <td colSpan="6" className="table-empty-row">
-                  No records match your filter criteria.
+                  No matching records.
                 </td>
               </tr>
             ) : (
@@ -238,7 +238,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
             <tfoot>
               <tr className="table-summary-row">
                 <td colSpan="3" className="font-bold text-left">
-                  SUMMARY TOTALS ({filteredRows.length} Outlets)
+                  TOTAL ({filteredRows.length})
                 </td>
                 <td className="text-right font-mono font-bold text-primary">
                   {formatCurrency(filteredSummary.targetTotal)}

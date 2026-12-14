@@ -10,12 +10,23 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { formatCurrency, formatCompactCurrency } from '../utils/fetchSheet';
+import {
+  formatCurrency,
+  formatCompactCurrency,
+  getChartResponsiveFonts,
+} from '../utils/fetchSheet';
 import './ChartsDashboard.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 function ChartsDashboard({ rows }) {
+  const [chartFonts, setChartFonts] = React.useState(getChartResponsiveFonts);
+
+  React.useEffect(() => {
+    const handleResize = () => setChartFonts(getChartResponsiveFonts());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   // Aggregate per Person in Charge
   const picStats = useMemo(() => {
     const map = {};
@@ -60,7 +71,7 @@ function ChartsDashboard({ rows }) {
       labels,
       datasets: [
         {
-          label: 'Target (RM)',
+          label: 'Target',
           data: picStats.map((p) => p.target),
           backgroundColor: 'rgba(0, 155, 214, 0.45)',
           borderColor: '#009bd6',
@@ -68,7 +79,7 @@ function ChartsDashboard({ rows }) {
           borderRadius: 6,
         },
         {
-          label: 'Actual Sales (RM)',
+          label: 'Sales',
           data: picStats.map((p) => p.sales),
           backgroundColor: 'rgba(86, 142, 70, 0.9)',
           borderColor: '#568e46',
@@ -110,7 +121,7 @@ function ChartsDashboard({ rows }) {
       labels,
       datasets: [
         {
-          label: 'Collected (RM)',
+          label: 'Collected',
           data: picStats.map((p) => p.collected),
           backgroundColor: 'rgba(86, 142, 70, 0.9)',
           borderColor: '#568e46',
@@ -118,7 +129,7 @@ function ChartsDashboard({ rows }) {
           borderRadius: 6,
         },
         {
-          label: 'Pending (RM)',
+          label: 'Pending',
           data: picStats.map((p) => p.pending),
           backgroundColor: 'rgba(229, 67, 48, 0.9)',
           borderColor: '#e54330',
@@ -170,8 +181,13 @@ function ChartsDashboard({ rows }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
-        labels: { color: '#5b5545', font: { size: 11, weight: '700' } },
+        align: 'start',
+        labels: {
+          color: '#334155',
+          font: { size: chartFonts.legend, weight: '700' },
+          boxWidth: chartFonts.boxWidth,
+          padding: chartFonts.padding,
+        },
       },
       tooltip: {
         ...tooltipBase,
@@ -182,16 +198,21 @@ function ChartsDashboard({ rows }) {
     },
     scales: {
       x: {
-        ticks: { color: '#5b5545', font: { weight: '700', size: 11 } },
+        ticks: {
+          color: '#334155',
+          font: { weight: '700', size: chartFonts.tick },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#5b5545',
-          font: { size: 10, weight: '600' },
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => formatCompactCurrency(val),
         },
-        grid: { color: 'rgba(91, 66, 0, 0.1)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
@@ -204,22 +225,27 @@ function ChartsDashboard({ rows }) {
       tooltip: {
         ...tooltipBase,
         callbacks: {
-          label: (ctx) => `Quota Achieved: ${ctx.raw}%`,
+          label: (ctx) => `Achieved: ${ctx.raw}%`,
         },
       },
     },
     scales: {
       x: {
-        ticks: { color: '#5b5545', font: { weight: '700', size: 11 } },
+        ticks: {
+          color: '#334155',
+          font: { weight: '700', size: chartFonts.tick },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#5b5545',
-          font: { size: 10, weight: '600' },
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => `${val}%`,
         },
-        grid: { color: 'rgba(91, 66, 0, 0.1)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
@@ -230,8 +256,13 @@ function ChartsDashboard({ rows }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
-        labels: { color: '#5b5545', font: { size: 11, weight: '700' } },
+        align: 'start',
+        labels: {
+          color: '#334155',
+          font: { size: chartFonts.legend, weight: '700' },
+          boxWidth: chartFonts.boxWidth,
+          padding: chartFonts.padding,
+        },
       },
       tooltip: {
         ...tooltipBase,
@@ -243,7 +274,12 @@ function ChartsDashboard({ rows }) {
     scales: {
       x: {
         stacked: true,
-        ticks: { color: '#5b5545', font: { weight: '700', size: 11 } },
+        ticks: {
+          color: '#334155',
+          font: { weight: '700', size: chartFonts.tick },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
@@ -251,11 +287,11 @@ function ChartsDashboard({ rows }) {
         min: 0,
         max: 100,
         ticks: {
-          color: '#5b5545',
-          font: { size: 10, weight: '600' },
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => `${val}%`,
         },
-        grid: { color: 'rgba(91, 66, 0, 0.1)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
@@ -266,7 +302,7 @@ function ChartsDashboard({ rows }) {
         {/* Chart 1: Sales vs Target Comparison */}
         <div className="chart-card">
           <div className="chart-card__header">
-            <h3 className="chart-card__title">Sales Target vs Actual Sales by PIC</h3>
+            <h3 className="chart-card__title">Target vs Sales</h3>
           </div>
           <div className="chart-card__body">
             <Bar data={targetVsSalesData} options={currencyOptions} />
@@ -276,7 +312,7 @@ function ChartsDashboard({ rows }) {
         {/* Chart 2: S vs T Percentage Achievement */}
         <div className="chart-card">
           <div className="chart-card__header">
-            <h3 className="chart-card__title">Sales vs Target Rate (%)</h3>
+            <h3 className="chart-card__title">Sales Rate (%)</h3>
           </div>
           <div className="chart-card__body">
             <Bar data={achievementPctData} options={percentOptions} />
@@ -286,7 +322,7 @@ function ChartsDashboard({ rows }) {
         {/* Chart 3: Collection Status Comparison */}
         <div className="chart-card">
           <div className="chart-card__header">
-            <h3 className="chart-card__title">Payment Collected vs Pending by PIC</h3>
+            <h3 className="chart-card__title">Collected vs Pending</h3>
           </div>
           <div className="chart-card__body">
             <Bar data={collectionData} options={currencyOptions} />
@@ -296,7 +332,7 @@ function ChartsDashboard({ rows }) {
         {/* Chart 4: Collected vs Pending Rate */}
         <div className="chart-card">
           <div className="chart-card__header">
-            <h3 className="chart-card__title">Payment Collected vs Pending Rate (%)</h3>
+            <h3 className="chart-card__title">Collection Rate (%)</h3>
           </div>
           <div className="chart-card__body">
             <Bar data={collectionRateData} options={collectionRateOptions} />

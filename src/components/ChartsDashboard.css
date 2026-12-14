@@ -111,15 +111,28 @@
 @media (max-width: 768px) {
   .charts-dashboard {
     height: auto;
-    overflow-y: visible;
+    overflow: visible;
+    padding-bottom: 20px;
   }
   .charts-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
+    gap: 14px;
   }
   .chart-card {
-    height: 280px;
+    height: 300px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .chart-card__header {
+    margin-bottom: 12px;
+  }
+  .chart-card__title {
+    font-size: 1.05rem;
+  }
+  .chart-card__badge {
+    font-size: 0.8rem;
   }
 }
 

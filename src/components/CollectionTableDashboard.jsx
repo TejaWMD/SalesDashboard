@@ -128,9 +128,9 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
       {/* Top Filter and Controls Bar */}
       <div className="table-top-bar">
         <div className="table-info">
-          <h2 className="table-title">Collection Table</h2>
+          <h2 className="table-title">Customers</h2>
           <span className="table-subtitle">
-            {filteredRows.length} of {rows.length} customers
+            {filteredRows.length} / {rows.length}
           </span>
         </div>
 
@@ -143,7 +143,7 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
             </svg>
             <input
               type="text"
-              placeholder="Search customer or PIC..."
+              placeholder="Search..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="table-search-input"
@@ -188,16 +188,16 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
                 CUSTOMER {sortBy === 'customer' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
-                {isArMode ? 'AR TEAM' : 'ACCOUNT MANAGERS'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                {isArMode ? 'AR' : 'AM'} {sortBy === 'person' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('target')} className="sortable text-right">
                 TARGET {sortBy === 'target' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('collected')} className="sortable text-right">
-                PAYMENT COLLECTED {sortBy === 'collected' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                COLLECTED {sortBy === 'collected' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('pending')} className="sortable text-right">
-                PAYMENT PENDING {sortBy === 'pending' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                PENDING {sortBy === 'pending' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('collectionRate')} className="sortable text-right">
                 RATE % {sortBy === 'collectionRate' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
@@ -208,7 +208,7 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
             {filteredRows.length === 0 ? (
               <tr>
                 <td colSpan="6" className="table-empty-row">
-                  No records match your filter criteria.
+                  No matching records.
                 </td>
               </tr>
             ) : (
@@ -251,7 +251,7 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
             <tfoot>
               <tr className="table-summary-row">
                 <td colSpan="2" className="font-bold text-left">
-                  SUMMARY TOTALS ({filteredRows.length} Customers)
+                  TOTAL ({filteredRows.length})
                 </td>
                 <td className="text-right font-mono text-primary font-bold">
                   {formatCurrency(filteredSummary.targetTotal)}

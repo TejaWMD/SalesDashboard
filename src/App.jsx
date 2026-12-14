@@ -363,7 +363,7 @@ function App() {
       );
     } catch (err) {
       console.error('Failed to fetch data from Google Sheets:', err);
-      setError('Could not fetch data from Google Sheets. Please verify connection and permissions.');
+      setError('Unable to load data. Check your connection.');
     } finally {
       setIsLoading(false);
     }
@@ -679,7 +679,7 @@ function App() {
       if (selectedOnlineTabRef.current === newTab) setOnlineData(data);
     } catch (err) {
       console.error('Failed to fetch online sales tab:', err);
-      setError('Could not fetch online sales for the selected month.');
+      setError('Failed to load online sales.');
     }
   };
 
@@ -699,7 +699,7 @@ function App() {
       }
     } catch (err) {
       console.error('Failed to fetch collection tab for selected month:', err);
-      setError('Could not fetch collection data for the selected month.');
+      setError('Failed to load collection data.');
     } finally {
       setIsLoading(false);
     }
@@ -808,7 +808,7 @@ function App() {
       setIsReportModalOpen(false);
       setReportToast({
         type: 'success',
-        message: `Monthly Report downloaded: ${res.filename} (${res.pages} pages)`,
+        message: `Report saved: ${res.filename}`,
       });
 
       if (currentUserEmail) {
@@ -826,7 +826,7 @@ function App() {
         : '';
       setReportToast({
         type: 'error',
-        message: `Could not generate PDF report.${detail} Please try again.`,
+        message: `Failed to generate PDF.${detail}`,
       });
     } finally {
       setIsGeneratingReport(false);
@@ -921,13 +921,13 @@ function App() {
               </div>
               <div>
                 <h1 className="app-header__title">
-                  {activeView === 'homepage' && 'Homepage'}
+                  {activeView === 'homepage' && 'Home'}
                   {activeView === 'kpi' && 'KPI'}
                   {activeView === 'sales' && 'Sales'}
                   {activeView === 'collection' && 'Collection'}
-                  {activeView === 'payment-update' && 'Payment Updates'}
-                  {activeView === 'online' && 'Online Sales'}
-                  {activeView === 'admin' && 'Activity Tracker'}
+                  {activeView === 'payment-update' && 'Updates'}
+                  {activeView === 'online' && 'Online'}
+                  {activeView === 'admin' && 'Activity'}
                 </h1>
               </div>
             </div>
@@ -998,7 +998,7 @@ function App() {
           <div className="error-banner">
             <span>⚠️ {error}</span>
             <button type="button" onClick={() => loadData(false)}>
-              Try Again
+              Retry
             </button>
           </div>
         )}
@@ -1020,7 +1020,7 @@ function App() {
           ) : isLoading && salesRows.length === 0 && seSalesRows.length === 0 ? (
             <div className="loading-state">
               <div className="loading-spinner" />
-              <p>Syncing real-time data from Google Sheets (Sales, Collection, Online)...</p>
+              <p>Syncing data...</p>
             </div>
           ) : (
             <>

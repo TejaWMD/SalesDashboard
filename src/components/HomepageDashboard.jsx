@@ -198,7 +198,7 @@ function HomepageDashboard({
       <div className="homepage-dashboard">
         <div className="loading-state">
           <div className="loading-spinner" />
-          <p>Loading Top 5 outlets by target...</p>
+          <p>Loading...</p>
         </div>
       </div>
     );
@@ -234,7 +234,7 @@ function HomepageDashboard({
           <div className="am-bubble-name-wrap">
             <h3 className="am-bubble-name" title={member.name}>{member.name}</h3>
             <span className="am-bubble-role" title={member.role}>{member.role}</span>
-            <span className="am-period-pill">✨ Top 5 • {monthLabel}</span>
+            {isFeatured && <span className="am-period-pill">Top 5 • {monthLabel}</span>}
           </div>
         </div>
       </header>
@@ -242,7 +242,7 @@ function HomepageDashboard({
       {/* Top 5 Outlets Body (shows nothing when month target is 0) */}
       <div className="am-bubble-body">
         {member.topOutlets.length === 0 ? (
-          <div className="am-empty-state" />
+          <div className="am-empty-state">No targets</div>
         ) : (
           <div className="am-outlet-list">
             {member.topOutlets.map((outlet, index) => {
@@ -314,7 +314,7 @@ function HomepageDashboard({
         <section className="am-section" aria-label="Account Managers">
           <div className="am-section-header">
             <span className="am-section-title">Account Managers</span>
-            <span className="am-section-badge">{amCards.length} Members • Sales Target</span>
+            <span className="am-section-badge">{amCards.length} • Top 5 Sales</span>
           </div>
           <div className="am-bubble-grid am-bubble-grid--three">
             {amCards.slice(0, 3).map((member) => renderMemberCard(member, false))}
@@ -332,7 +332,7 @@ function HomepageDashboard({
         <section className="am-section" aria-label="AR Team">
           <div className="am-section-header">
             <span className="am-section-title">AR Team</span>
-            <span className="am-section-badge">{arCards.length} Members • Collection Target</span>
+            <span className="am-section-badge">{arCards.length} • Top 5 Collection</span>
           </div>
           <div className="am-bubble-grid am-bubble-grid--three">
             {arCards.map((member) => renderMemberCard(member, false))}
@@ -344,8 +344,8 @@ function HomepageDashboard({
       {seCards.length > 0 && (
         <section className="am-section" aria-label="Sales Executives">
           <div className="am-section-header">
-            <span className="am-section-title">Sales Executives (SE)</span>
-            <span className="am-section-badge">{seCards.length} Members • Sales Target</span>
+            <span className="am-section-title">Sales Executives</span>
+            <span className="am-section-badge">{seCards.length} • Top 5 Sales</span>
           </div>
           <div className="am-bubble-grid am-bubble-grid--three">
             {seCards.slice(0, 6).map((member) => renderMemberCard(member, false))}

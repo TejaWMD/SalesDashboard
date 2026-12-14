@@ -442,3 +442,25 @@
   padding: 30px;
   color: #9ca3b4;
 }
+
+@media (max-width: 768px) {
+  .sales-section {
+    gap: 16px;
+  }
+  .sales-kpi-grid,
+  .pic-grid,
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .section-block {
+    padding: 16px;
+  }
+  .table-search-input,
+  .table-filter-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}

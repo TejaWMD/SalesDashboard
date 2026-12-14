@@ -63,7 +63,7 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
       labels,
       datasets: [
         {
-          label: 'Shopee (RM)',
+          label: 'Shopee',
           data: dailyRecords.map((d) => d.shopee),
           backgroundColor: 'rgba(249, 115, 22, 0.85)',
           borderColor: '#f97316',
@@ -71,7 +71,7 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
           borderRadius: 4,
         },
         {
-          label: 'TikTok (RM)',
+          label: 'TikTok',
           data: dailyRecords.map((d) => d.tiktok),
           backgroundColor: 'rgba(0, 155, 214, 0.9)',
           borderColor: '#009bd6',
@@ -105,9 +105,9 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
+        align: 'start',
         labels: {
-          color: '#cbd5e1',
+          color: '#334155',
           font: { size: chartFonts.legend, weight: '700' },
           boxWidth: chartFonts.boxWidth,
           padding: chartFonts.padding,
@@ -127,16 +127,21 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
     },
     scales: {
       x: {
-        ticks: { color: '#94a3b8', font: { size: chartFonts.tick, weight: '700' } },
+        ticks: {
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '700' },
+          autoSkip: true,
+          maxRotation: 45,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#94a3b8',
+          color: '#334155',
           font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => formatCompactCurrency(val),
         },
-        grid: { color: 'rgba(255, 255, 255, 0.08)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
@@ -151,30 +156,29 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
       {/* Top KPI Cards */}
       <div className="tv-overview__kpis">
         <KpiCard
-          title="Online Sales"
+          title="Total Sales"
           value={formatCurrency(totalSales)}
-          badge="Shopee + TikTok"
           status="primary"
           icon="🛒"
         />
         <KpiCard
           title="Shopee"
           value={formatCurrency(shopeeTotal)}
-          badge={`${shopeePercent.toFixed(1)}% Share`}
+          badge={`${shopeePercent.toFixed(1)}%`}
           status="warning"
           icon="🛍️"
         />
         <KpiCard
-          title="TikTok Shop"
+          title="TikTok"
           value={formatCurrency(tiktokTotal)}
-          badge={`${tiktokPercent.toFixed(1)}% Share`}
+          badge={`${tiktokPercent.toFixed(1)}%`}
           status="success"
           icon="📱"
         />
         <KpiCard
           title="Daily Avg"
           value={formatCurrency(dailyAverage)}
-          subtitle={`${activeDaysCount} Days${monthLabel ? ` (${monthLabel.split(' ')[0].charAt(0)}${monthLabel.split(' ')[0].slice(1, 3).toLowerCase()})` : ''}`}
+          subtitle={`${activeDaysCount} days`}
           status="primary"
           icon="📅"
         />
@@ -186,9 +190,9 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
           icon="⚡"
         />
         <KpiCard
-          title="Top Platform"
+          title="Leader"
           value={tiktokTotal >= shopeeTotal ? 'TikTok' : 'Shopee'}
-          badge={`${Math.max(tiktokPercent, shopeePercent).toFixed(1)}% Share`}
+          badge={`${Math.max(tiktokPercent, shopeePercent).toFixed(1)}%`}
           status="success"
           icon="👑"
         />
@@ -200,13 +204,12 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
         <div className="tv-overview__left">
           <div className="tv-panel-header">
             <h2 className="tv-panel-title">Platforms</h2>
-            {/* <span className="tv-panel-subtitle">Sheet: OKTOBER 2026 (C34 & D34)</span> */}
           </div>
 
           <div className="tv-pic-list">
             {[
               {
-                name: "Shopee Official Store",
+                name: "Shopee",
                 total: shopeeTotal,
                 percent: shopeePercent,
                 average: activeDaysCount > 0 ? shopeeTotal / activeDaysCount : 0,
@@ -251,9 +254,7 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
                       <div>
                         <h3 className="tv-pic-card__name">{platform.name}</h3>
                         <span className="tv-pic-card__meta">
-                          <div className="platform-something">
-                            • {platform.activeDays} Active Days
-                          </div>
+                          {platform.activeDays} days
                         </span>
                       </div>
                     </div>
@@ -272,9 +273,9 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
                     </div>
                   </div>
 
-                  <div className="tv-pic-card__metrics">
+                  <div className="tv-pic-card__metrics tv-pic-card__metrics--three">
                     <div className="tv-metric-item">
-                      <span className="tv-metric-label">Total Revenue:</span>
+                      <span className="tv-metric-label">Revenue</span>
                       <span
                         className={`tv-metric-value ${platform.textClass} font-bold`}
                       >
@@ -283,28 +284,19 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
                     </div>
 
                     <div className="tv-metric-item">
-                      <span className="tv-metric-label">Daily Average:</span>
+                      <span className="tv-metric-label">Daily Avg</span>
                       <span className="tv-metric-value font-bold">
                         {formatCurrency(platform.average)}
                       </span>
                     </div>
 
                     <div className="tv-metric-item">
-                      <span className="tv-metric-label">Peak Day:</span>
+                      <span className="tv-metric-label">Peak Day</span>
                       <span
                         className="tv-metric-value font-bold"
                         title={platform.peak.date}
                       >
                         {formatCurrency(platform.peak.val)}
-                      </span>
-                    </div>
-
-                    <div className="tv-metric-item">
-                      <span className="tv-metric-label">Share:</span>
-                      <span
-                        className={`tv-metric-value ${platform.shareClass} font-bold`}
-                      >
-                        {platform.percent.toFixed(1)}%
                       </span>
                     </div>
                   </div>
@@ -324,8 +316,7 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
         <div className="tv-overview__right">
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Daily Sales Trend (Shopee vs TikTok)</h2>
-              <span className="tv-panel-subtitle">{monthLabel ? `${monthLabel.split(' ')[0].charAt(0)}${monthLabel.split(' ')[0].slice(1).toLowerCase()} Daily Performance` : 'Daily Performance'}</span>
+              <h2 className="tv-panel-title">Daily Sales</h2>
             </div>
             <div className="tv-chart-container">
               <Bar data={dailyTrendData} options={compactChartOptions} />
@@ -334,8 +325,7 @@ function OnlineSalesDashboard({ data, monthLabel = '' }) {
 
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Platform Total Revenue Comparison</h2>
-              {/* <span className="tv-panel-subtitle">Shopee (C34) vs TikTok Shop (D34)</span> */}
+              <h2 className="tv-panel-title">Platform Totals</h2>
             </div>
             <div className="tv-chart-container">
               <Bar

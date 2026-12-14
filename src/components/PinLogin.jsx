@@ -139,7 +139,7 @@ function PinLogin({ onSuccess }) {
     const cleanPassword = password.trim();
 
     if (!cleanEmail || !cleanPassword) {
-      setErrorMsg('Please enter both your email and password.');
+      setErrorMsg('Enter your email and password.');
       triggerShake();
       return;
     }
@@ -160,7 +160,7 @@ function PinLogin({ onSuccess }) {
       }
       onSuccess(matchedUser.email);
     } else {
-      setErrorMsg('Invalid email or password. Please try again.');
+      setErrorMsg('Invalid email or password.');
       triggerShake();
     }
   };
@@ -184,8 +184,7 @@ function PinLogin({ onSuccess }) {
               className="pin-company-logo"
             />
           </div>
-          <h1 className="pin-title">SALES & COLLECTION</h1>
-          {/* <p className="pin-subtitle">Sign in with your authorized email account</p> */}
+          <h1 className="pin-title">Sales &amp; Collection</h1>
         </div>
 
         {/* Error Banner */}
@@ -211,7 +210,7 @@ function PinLogin({ onSuccess }) {
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className="login-field">
             <label htmlFor="login-email" className="login-label">
-              EMAIL ADDRESS
+              Email
             </label>
             <div className="login-input-wrapper">
               <svg
@@ -247,7 +246,7 @@ function PinLogin({ onSuccess }) {
 
           <div className="login-field">
             <label htmlFor="login-password" className="login-label">
-              PASSWORD
+              Password
             </label>
             <div className="login-input-wrapper">
               <svg
@@ -293,7 +292,7 @@ function PinLogin({ onSuccess }) {
             className="pin-submit-btn"
             disabled={!email.trim() || !password.trim()}
           >
-            <span>Sign In to Dashboard</span>
+            <span>Sign In</span>
             <svg
               width="18"
               height="18"

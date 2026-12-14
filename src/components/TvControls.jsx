@@ -53,7 +53,7 @@ function TvControls({
               value={selectedMonth}
               onChange={(e) => onMonthChange(e.target.value)}
             >
-              <option value="ALL">All Months</option>
+              <option value="ALL">All</option>
               {availableMonths.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -191,7 +191,7 @@ function TvControls({
               onClick={() => onCollectionTeamTabChange('am')}
               title="Account Manager Collection"
             >
-              Account Manager
+              AM
             </button>
             <button
               type="button"
@@ -201,7 +201,7 @@ function TvControls({
               onClick={() => onCollectionTeamTabChange('ar')}
               title="AR Team Collection"
             >
-              AR Team
+              AR
             </button>
           </div>
         )}

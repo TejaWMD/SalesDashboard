@@ -6,38 +6,28 @@ import './Sidebar.css';
 const NAV_ITEMS = [
   {
     id: 'homepage',
-    label: 'Homepage',
-    shortLabel: 'Home',
+    label: 'Home',
     icon: '🏠',
-    description: 'Homepage',
   },
   {
     id: 'kpi',
     label: 'KPI',
-    shortLabel: 'KPI',
     icon: '🎯',
-    description: 'Team KPI',
   },
   {
     id: 'sales',
     label: 'Sales',
-    shortLabel: 'Sales',
     icon: '💰',
-    description: 'Sales Performance',
   },
   {
     id: 'collection',
     label: 'Collection',
-    shortLabel: 'Collect',
     icon: '💵',
-    description: 'Collection Tracking',
   },
   {
     id: 'online',
     label: 'Online',
-    shortLabel: 'Online',
     icon: '🛒',
-    description: 'Online Sales Performance',
   },
 ];
 
@@ -72,7 +62,7 @@ function Sidebar({
         ? 'AR TEAM'
         : roleGroup === 'se'
           ? 'SE'
-          : 'ACCOUNT MANAGER';
+          : 'AM';
 
   return (
     <>
@@ -139,7 +129,7 @@ function Sidebar({
                 type="button"
                 className={`app-sidebar__link ${isActive ? 'active' : ''}`}
                 onClick={() => handleSelect(item.id)}
-                title={item.description}
+                title={item.label}
               >
                 <span className="app-sidebar__link-icon">{item.icon}</span>
                 <span className="app-sidebar__link-label">{item.label}</span>
@@ -162,10 +152,10 @@ function Sidebar({
                   activeView === 'admin' ? 'active' : ''
                 }`}
                 onClick={() => handleSelect('admin')}
-                title="Track User Logins, Live Status & Dashboard Activity"
+                title="Activity"
               >
                 <span className="app-sidebar__link-icon">🛡️</span>
-                <span className="app-sidebar__link-label">User Tracker</span>
+                <span className="app-sidebar__link-label">Activity</span>
                 {activeView === 'admin' && (
                   <span className="app-sidebar__active-indicator" />
                 )}
@@ -184,7 +174,7 @@ function Sidebar({
                   }
                 }}
                 disabled={isGeneratingReport}
-                title="Download Monthly KPI PDF Report"
+                title="Monthly PDF Report"
               >
                 <span className="app-sidebar__link-icon">
                   {isGeneratingReport ? (

@@ -11,7 +11,12 @@ import {
   Legend,
 } from 'chart.js';
 import KpiCard from './KpiCard';
-import { formatCurrency, formatPercent, formatCompactCurrency } from '../utils/fetchSheet';
+import {
+  formatCurrency,
+  formatPercent,
+  formatCompactCurrency,
+  getChartResponsiveFonts,
+} from '../utils/fetchSheet';
 import './OverviewDashboard.css';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -27,6 +32,13 @@ const rateStatus = (v) => {
 const clampPct = (v) => Math.max(0, Math.min(100, v || 0));
 
 function OverviewDashboard({ rows }) {
+  const [chartFonts, setChartFonts] = React.useState(getChartResponsiveFonts);
+
+  React.useEffect(() => {
+    const handleResize = () => setChartFonts(getChartResponsiveFonts());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   // Aggregate metrics across rows for selected month
   const summary = useMemo(() => {
     let totalTarget = 0;
@@ -176,7 +188,7 @@ function OverviewDashboard({ rows }) {
       labels,
       datasets: [
         {
-          label: 'Target (RM)',
+          label: 'Target',
           data: summary.picList.map((p) => p.target || 0),
           backgroundColor: 'rgba(0, 155, 214, 0.4)',
           borderColor: '#009bd6',
@@ -184,7 +196,7 @@ function OverviewDashboard({ rows }) {
           borderRadius: 5,
         },
         {
-          label: 'Sales (RM)',
+          label: 'Sales',
           data: summary.picList.map((p) => p.sales || 0),
           backgroundColor: 'rgba(86, 142, 70, 0.9)',
           borderColor: '#568e46',
@@ -202,7 +214,7 @@ function OverviewDashboard({ rows }) {
       labels,
       datasets: [
         {
-          label: 'Collected (RM)',
+          label: 'Collected',
           data: summary.picList.map((p) => p.collected || 0),
           backgroundColor: 'rgba(86, 142, 70, 0.9)',
           borderColor: '#568e46',
@@ -210,7 +222,7 @@ function OverviewDashboard({ rows }) {
           borderRadius: 5,
         },
         {
-          label: 'Pending (RM)',
+          label: 'Pending',
           data: summary.picList.map((p) => p.pending || 0),
           backgroundColor: 'rgba(229, 67, 48, 0.85)',
           borderColor: '#e54330',
@@ -227,12 +239,12 @@ function OverviewDashboard({ rows }) {
     plugins: {
       legend: {
         position: 'top',
-        align: 'end',
+        align: 'start',
         labels: {
-          color: '#5b5545',
-          font: { size: 11, weight: '700' },
-          boxWidth: 12,
-          padding: 8,
+          color: '#334155',
+          font: { size: chartFonts.legend, weight: '700' },
+          boxWidth: chartFonts.boxWidth,
+          padding: chartFonts.padding,
         },
       },
       tooltip: {
@@ -249,36 +261,41 @@ function OverviewDashboard({ rows }) {
     },
     scales: {
       x: {
-        ticks: { color: '#5b5545', font: { size: 10, weight: '700' } },
+        ticks: {
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '700' },
+          autoSkip: true,
+          maxRotation: 35,
+        },
         grid: { display: false },
       },
       y: {
         ticks: {
-          color: '#5b5545',
-          font: { size: 10, weight: '600' },
+          color: '#334155',
+          font: { size: chartFonts.tick, weight: '600' },
           callback: (val) => formatCompactCurrency(val),
         },
-        grid: { color: 'rgba(91, 66, 0, 0.1)' },
+        grid: { color: 'rgba(7, 43, 97, 0.1)' },
       },
     },
   };
 
   return (
     <div className="tv-overview">
-      {/* Top KPI Cards (Compact Row for TV) */}
+      {/* Top KPI Cards */}
       <div className="tv-overview__kpis">
         <KpiCard
-          title="Total Target"
+          title="Target"
           value={formatCurrency(summary.totalTarget)}
           status="primary"
           icon="🎯"
         />
         <KpiCard
-          title="Actual Sales"
+          title="Sales"
           value={formatCurrency(summary.totalSales)}
           badge={
             summary.overallSalesPercent !== null
-              ? `${summary.overallSalesPercent.toFixed(1)}% Achieved`
+              ? `${summary.overallSalesPercent.toFixed(1)}%`
               : 'No Data'
           }
           status={
@@ -301,18 +318,18 @@ function OverviewDashboard({ rows }) {
           icon="📈"
         />
         <KpiCard
-          title="Payment Collected"
+          title="Collected"
           value={formatCurrency(summary.totalCollected)}
           badge={
             summary.overallCollectionPercent !== null
-              ? `${summary.overallCollectionPercent.toFixed(1)}% Settled`
-              : 'Pending Input'
+              ? `${summary.overallCollectionPercent.toFixed(1)}%`
+              : 'Pending'
           }
           status="success"
           icon="💵"
         />
         <KpiCard
-          title="Payment Pending"
+          title="Pending"
           value={formatCurrency(summary.totalPending)}
           status={summary.totalPending && summary.totalPending > 0 ? 'danger' : 'neutral'}
           icon="⏳"
@@ -336,8 +353,8 @@ function OverviewDashboard({ rows }) {
         {/* Left: Person In Charge Scorecard Cards */}
         <div className="tv-overview__left">
           <div className="tv-panel-header">
-            <h2 className="tv-panel-title">Person in Charge Performance</h2>
-            <span className="tv-panel-subtitle">{summary.picList.length} Team Leaders</span>
+            <h2 className="tv-panel-title">PIC Performance</h2>
+            <span className="tv-panel-subtitle">{summary.picList.length}</span>
           </div>
 
           <div className="tv-pic-list">
@@ -351,7 +368,7 @@ function OverviewDashboard({ rows }) {
                     <span className="tv-pic-card__avatar">{pic.name[0]}</span>
                     <div>
                       <h3 className="tv-pic-card__name">{pic.name}</h3>
-                      <span className="tv-pic-card__meta">{pic.storeCount} Stores Managed</span>
+                      <span className="tv-pic-card__meta">{pic.storeCount} outlets</span>
                     </div>
                   </div>
 
@@ -359,7 +376,7 @@ function OverviewDashboard({ rows }) {
                     {[
                       { label: 'Sales', value: pic.percent },
                       { label: 'Collected', value: pic.collectionPercent },
-                      { label: 'Average', value: pic.averagePercent },
+                      { label: 'Avg', value: pic.averagePercent },
                     ].map((c) => (
                       <div key={c.label} className="tv-pill">
                         <div
@@ -376,25 +393,25 @@ function OverviewDashboard({ rows }) {
                 {/* Metrics Breakdown Grid */}
                 <div className="tv-pic-card__metrics">
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Target:</span>
+                    <span className="tv-metric-label">Target</span>
                     <span className="tv-metric-value text-primary font-bold">
                       {formatCurrency(pic.target)}
                     </span>
                   </div>
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Sales:</span>
+                    <span className="tv-metric-label">Sales</span>
                     <span className="tv-metric-value text-success font-bold">
                       {formatCurrency(pic.sales)}
                     </span>
                   </div>
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Collected:</span>
+                    <span className="tv-metric-label">Collected</span>
                     <span className="tv-metric-value text-success font-bold">
                       {formatCurrency(pic.collected)}
                     </span>
                   </div>
                   <div className="tv-metric-item">
-                    <span className="tv-metric-label">Pending:</span>
+                    <span className="tv-metric-label">Pending</span>
                     <span className="tv-metric-value text-danger font-bold">
                       {formatCurrency(pic.pending)}
                     </span>
@@ -417,8 +434,7 @@ function OverviewDashboard({ rows }) {
         <div className="tv-overview__right">
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Sales vs Target by PIC</h2>
-              <span className="tv-panel-subtitle">Target (Blue) vs Sales (Green)</span>
+              <h2 className="tv-panel-title">Target vs Sales</h2>
             </div>
             <div className="tv-chart-container">
               <Bar data={salesChartData} options={compactChartOptions} />
@@ -427,8 +443,7 @@ function OverviewDashboard({ rows }) {
 
           <div className="tv-chart-box">
             <div className="tv-panel-header">
-              <h2 className="tv-panel-title">Payment Collection Status</h2>
-              <span className="tv-panel-subtitle">Collected (Green) vs Pending (Red)</span>
+              <h2 className="tv-panel-title">Collection Status</h2>
             </div>
             <div className="tv-chart-container">
               <Bar data={collectionChartData} options={compactChartOptions} />

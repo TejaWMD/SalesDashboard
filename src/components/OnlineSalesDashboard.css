@@ -18,3 +18,13 @@
 .text-danger {
   color: #f87171 !important;
 }
+
+@media (max-width: 768px) {
+  .collection-section {
+    gap: 16px;
+  }
+  .collection-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

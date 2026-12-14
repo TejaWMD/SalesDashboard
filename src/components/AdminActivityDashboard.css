@@ -105,6 +105,13 @@
   flex-shrink: 0;
 }
 
+.admin-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .admin-panel__title {
   margin: 0;
   font-size: 0.9rem;
@@ -523,11 +530,144 @@
 }
 
 @media (max-width: 768px) {
+  .admin-tracker-page {
+    height: auto;
+    overflow: visible;
+    gap: 14px;
+    padding-bottom: 20px;
+  }
+
   .admin-kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .admin-kpi-card {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+
+  .admin-kpi-card__label {
+    font-size: 0.78rem;
+  }
+
+  .admin-kpi-card__value {
+    font-size: 1.45rem;
+  }
+
+  .admin-kpi-card__sub {
+    font-size: 0.85rem;
+    white-space: normal;
+  }
+
+  .admin-tracker-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    gap: 16px;
+  }
+
+  .admin-panel {
+    padding: 16px;
+    border-radius: 16px;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .admin-panel__header {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .admin-panel__title {
+    font-size: 1.05rem;
+  }
+
+  .admin-reset-filter-btn,
+  .admin-clear-btn {
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 0.875rem;
+  }
+
+  .admin-table-container {
+    max-height: 55dvh;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-users-table {
+    min-width: 680px;
+    font-size: 0.875rem;
+  }
+
+  .admin-users-table thead th {
+    font-size: 0.78rem;
+    padding: 12px;
+  }
+
+  .admin-users-table tbody td {
+    padding: 12px;
+  }
+
+  .admin-user-email,
+  .admin-location-text,
+  .admin-action-desc,
+  .admin-time-relative {
+    font-size: 0.875rem;
+  }
+
+  .admin-time-exact {
+    font-size: 0.78rem;
+  }
+
+  .admin-status-pill {
+    font-size: 0.8rem;
+    padding: 5px 10px;
   }
 
   .admin-log-filters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .admin-filter-select,
+  .admin-filter-search {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 1rem;
+  }
+
+  .admin-logs-list {
+    max-height: 55dvh;
+    gap: 10px;
+    padding-right: 0;
+  }
+
+  .admin-log-item {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .admin-log-item__email,
+  .admin-log-item__details {
+    font-size: 0.875rem;
+    word-break: break-word;
+  }
+
+  .admin-log-item__time,
+  .admin-log-item__location {
+    font-size: 0.8rem;
+  }
+
+  .admin-action-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-kpi-grid {
     grid-template-columns: 1fr;
   }
 }

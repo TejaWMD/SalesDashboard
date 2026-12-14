@@ -137,10 +137,7 @@ function PaymentUpdateTable({
       {/* Top Filter & Controls Bar */}
       <div className="pu-top-bar">
         <div className="pu-title-group">
-          <h2 className="pu-title">PAYMENT UPDATE TRACKING</h2>
-          {/* <span className="pu-subtitle">
-            Weekly 3-Week Status Updates Across Outlets
-          </span> */}
+          <h2 className="pu-title">Updates</h2>
         </div>
 
         <div className="pu-controls-actions">
@@ -150,7 +147,7 @@ function PaymentUpdateTable({
             <input
               type="text"
               className="pu-search-input"
-              placeholder="Search customer, outlet, update..."
+              placeholder="Search..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label="Search payment updates"
@@ -177,7 +174,7 @@ function PaymentUpdateTable({
               onChange={(e) => setSelectedCustomer(e.target.value)}
               aria-label="Filter by Customer"
             >
-              <option value="ALL">All Customers ({customerList.length})</option>
+              <option value="ALL">All ({customerList.length})</option>
               {customerList.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -209,10 +206,10 @@ function PaymentUpdateTable({
           <thead>
             <tr>
               {/* Column 1: Customer Name (Col A) */}
-              <th className="pu-col-customer">CUSTOMER NAME</th>
+              <th className="pu-col-customer">CUSTOMER</th>
 
               {/* Column 2: Outlet Name (Col B) */}
-              <th className="pu-col-outlet">OUTLET NAME</th>
+              <th className="pu-col-outlet">OUTLET</th>
 
               {/* Column 3: Update 1 */}
               <th className="pu-col-update pu-col-u1">
@@ -244,13 +241,13 @@ function PaymentUpdateTable({
               <tr>
                 <td colSpan={5} className="pu-empty-cell">
                   <div className="pu-spinner" />
-                  <span>Loading payment updates from Google Sheets...</span>
+                  <span>Loading...</span>
                 </td>
               </tr>
             ) : filteredRows.length === 0 ? (
               <tr>
                 <td colSpan={5} className="pu-empty-cell">
-                  <span>No matching payment updates found.</span>
+                  <span>No matching updates.</span>
                   {(searchTerm || selectedCustomer !== 'ALL' || selectedSection !== 'ALL') && (
                     <button
                       type="button"
@@ -261,7 +258,7 @@ function PaymentUpdateTable({
                         setSelectedSection('ALL');
                       }}
                     >
-                      Reset Filters
+                      Reset
                     </button>
                   )}
                 </td>

@@ -185,78 +185,70 @@ function AdminActivityDashboard({ currentUserEmail }) {
       <div className="admin-kpi-grid">
         <div className="admin-kpi-card admin-kpi-card--Online">
           <div className="admin-kpi-card__top">
-            <span className="admin-kpi-card__label">CURRENTLY IN DASHBOARD</span>
+            <span className="admin-kpi-card__label">ACTIVE NOW</span>
             <span className="admin-kpi-card__icon">🟢</span>
           </div>
-          <div className="admin-kpi-card__value">{summaryStats.onlineCount} Active</div>
+          <div className="admin-kpi-card__value">{summaryStats.onlineCount}</div>
           <div className="admin-kpi-card__sub">
             {summaryStats.onlineCount > 0
               ? summaryStats.onlineEmails.join(', ')
-              : 'No active sessions detected'}
+              : 'None'}
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__top">
-            <span className="admin-kpi-card__label">AUTHORIZED ACCOUNTS</span>
+            <span className="admin-kpi-card__label">ACCOUNTS</span>
             <span className="admin-kpi-card__icon">👥</span>
           </div>
-          <div className="admin-kpi-card__value">{summaryStats.totalAccounts} Users</div>
+          <div className="admin-kpi-card__value">{summaryStats.totalAccounts}</div>
           <div className="admin-kpi-card__sub">
-            {summaryStats.adminCount} Admin • {summaryStats.standardCount} Standard Accounts
+            {summaryStats.adminCount} Admin • {summaryStats.standardCount} Staff
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__top">
-            <span className="admin-kpi-card__label">ACCOUNTS WITH HISTORY</span>
+            <span className="admin-kpi-card__label">SIGNED IN</span>
             <span className="admin-kpi-card__icon">🔐</span>
           </div>
           <div className="admin-kpi-card__value">
             {summaryStats.accessedCount} / {summaryStats.totalAccounts}
           </div>
-          <div className="admin-kpi-card__sub">
-            Users who have signed in at least once
-          </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__top">
-            <span className="admin-kpi-card__label">TRACKED ACTIVITY EVENTS</span>
+            <span className="admin-kpi-card__label">EVENTS</span>
             <span className="admin-kpi-card__icon">📋</span>
           </div>
           <div className="admin-kpi-card__value">{summaryStats.totalLogsCount}</div>
           <div className="admin-kpi-card__sub">
             {summaryStats.mostRecentUser
-              ? `Latest: ${summaryStats.mostRecentUser.email} (${formatRelativeTime(
+              ? `${summaryStats.mostRecentUser.email} (${formatRelativeTime(
                   summaryStats.mostRecentUser.lastAccessedAt
                 )})`
-              : 'Real-time audit trail active'}
+              : 'No events yet'}
           </div>
         </div>
       </div>
 
       {/* Main Two-Column Content: Live User Status Table + Activity Audit Log */}
       <div className="admin-tracker-workspace">
-        {/* Left Panel: All Authorized Users - Who's Doing What & Last Access */}
+        {/* Left Panel: All Authorized Users */}
         <section className="admin-panel admin-panel--users">
           <div className="admin-panel__header">
-            <div>
-              <h2 className="admin-panel__title">
-                <span>👤</span> USER ACCESS & LIVE LOCATION STATUS
-              </h2>
-              {/* <p className="admin-panel__subtitle">
-                Live multi-device cloud sync active • Click any account row to filter history
-              </p> */}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <h2 className="admin-panel__title">
+              <span>👤</span> Users
+            </h2>
+            <div className="admin-panel__actions">
               {selectedUserFilter !== 'ALL' && (
                 <button
                   type="button"
                   className="admin-reset-filter-btn"
                   onClick={() => setSelectedUserFilter('ALL')}
                 >
-                  Show All Users ✕
+                  All ✕
                 </button>
               )}
               <button
@@ -264,9 +256,9 @@ function AdminActivityDashboard({ currentUserEmail }) {
                 className="admin-reset-filter-btn"
                 onClick={handleManualCloudSync}
                 disabled={isSyncingCloud}
-                title="Sync latest activity across all PCs, laptops & devices"
+                title="Sync activity"
               >
-                {isSyncingCloud ? 'Syncing...' : '☁️ Sync Devices'}
+                {isSyncingCloud ? 'Syncing...' : '☁️ Sync'}
               </button>
             </div>
           </div>
@@ -275,11 +267,11 @@ function AdminActivityDashboard({ currentUserEmail }) {
             <table className="admin-users-table">
               <thead>
                 <tr>
-                  <th>ACCOUNT EMAIL</th>
+                  <th>ACCOUNT</th>
                   <th>STATUS</th>
-                  <th>WHERE ARE THEY (PAGE / VIEW)</th>
-                  <th>WHAT ARE THEY DOING</th>
-                  <th>LAST ACCESSED</th>
+                  <th>PAGE</th>
+                  <th>LAST ACTION</th>
+                  <th>LAST SEEN</th>
                   <th className="text-right">LOGINS</th>
                 </tr>
               </thead>
@@ -327,7 +319,7 @@ function AdminActivityDashboard({ currentUserEmail }) {
                         {user.isOnline ? (
                           <span className="admin-status-pill admin-status-pill--online">
                             <span className="admin-status-dot admin-status-dot--online" />
-                            Active Now
+                            Online
                           </span>
                         ) : user.lastAccessedAt ? (
                           <span className="admin-status-pill admin-status-pill--offline">
@@ -337,7 +329,7 @@ function AdminActivityDashboard({ currentUserEmail }) {
                         ) : (
                           <span className="admin-status-pill admin-status-pill--never">
                             <span className="admin-status-dot admin-status-dot--never" />
-                            Never Signed In
+                            Never
                           </span>
                         )}
                       </td>
@@ -379,22 +371,17 @@ function AdminActivityDashboard({ currentUserEmail }) {
         {/* Right Panel: Chronological Activity & Audit Feed */}
         <section className="admin-panel admin-panel--logs">
           <div className="admin-panel__header">
-            <div>
-              <h2 className="admin-panel__title">
-                <span>🕒</span> REAL-TIME ACTIVITY LOG
-              </h2>
-              {/* <p className="admin-panel__subtitle">
-                Every sign-in, page switch, filter change & action across the dashboard
-              </p> */}
-            </div>
+            <h2 className="admin-panel__title">
+              <span>🕒</span> Activity Log
+            </h2>
 
             <button
               type="button"
               className={`admin-clear-btn ${confirmClear ? 'admin-clear-btn--confirm' : ''}`}
               onClick={handleClearLogs}
-              title="Clear stored activity log history"
+              title="Clear activity logs"
             >
-              {confirmClear ? 'Click Again to Confirm' : 'Clear Logs'}
+              {confirmClear ? 'Confirm Clear' : 'Clear'}
             </button>
           </div>
 
@@ -423,16 +410,16 @@ function AdminActivityDashboard({ currentUserEmail }) {
               <option value="ALL">All Actions</option>
               <option value="LOGIN">Sign In</option>
               <option value="LOGOUT">Sign Out</option>
-              <option value="NAVIGATION">Page Navigation</option>
-              <option value="SUBTAB_CHANGE">Dashboard / Table Switch</option>
+              <option value="NAVIGATION">Page View</option>
+              <option value="SUBTAB_CHANGE">Tab Switch</option>
               <option value="FILTER_CHANGE">Month Filter</option>
-              <option value="DATA_REFRESH">manual Refresh</option>
+              <option value="DATA_REFRESH">Refresh</option>
             </select>
 
             <input
               type="text"
               className="admin-filter-search"
-              placeholder="Search email, page, action..."
+              placeholder="Search logs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -442,7 +429,7 @@ function AdminActivityDashboard({ currentUserEmail }) {
           <div className="admin-logs-list">
             {filteredLogs.length === 0 ? (
               <div className="admin-logs-empty">
-                <p>No activity events match the current filters.</p>
+                <p>No matching events.</p>
               </div>
             ) : (
               filteredLogs.map((log) => {

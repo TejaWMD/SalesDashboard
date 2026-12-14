@@ -536,8 +536,12 @@ export function getChartResponsiveFonts() {
     // 1080p Full HD 50" TV / Large Display
     return { tick: 12, legend: 13, boxWidth: 14, padding: 10 };
   }
-  // Mobile, Laptop, Desktop PC
-  return { tick: 10, legend: 11, boxWidth: 12, padding: 8 };
+  if (w <= 768) {
+    // Phones & Small Tablets: crisp, legible chart labels
+    return { tick: 11, legend: 12, boxWidth: 12, padding: 10 };
+  }
+  // Laptop, Desktop PC
+  return { tick: 11, legend: 12, boxWidth: 12, padding: 10 };
 }
 
 
