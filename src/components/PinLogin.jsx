@@ -88,10 +88,6 @@ export const STANDARD_USERS = [
     password: '',
   },
   {
-    email: 'wmdhelen@gmail.com', // Helen (SE)
-    password: '',
-  },
-  {
     email: 'wmdhamka@gmail.com', // Hamka (SE)
     password: '',
   },

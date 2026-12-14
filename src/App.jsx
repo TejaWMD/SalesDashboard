@@ -11,6 +11,8 @@ import {
   canAccessView,
   ACCOUNT_MANAGER_NAMES,
   AR_TEAM_NAMES,
+  SE_TEAM_NAMES,
+  normalizePersonName,
 } from './utils/userAccess';
 import Sidebar from './components/Sidebar';
 import HomepageDashboard from './components/HomepageDashboard';
@@ -324,10 +326,18 @@ function App() {
         activePaymentRes = await fetchPaymentData(selectedCollectionGidRef.current);
       }
 
+      const activeSeSet = new Set(SE_TEAM_NAMES);
+      const activeSeRows = (seSalesRes?.rows || []).filter((r) =>
+        activeSeSet.has(normalizePersonName(r.person))
+      );
+      const activeSeMonths = Array.from(
+        new Set(activeSeRows.map((r) => normalizeMonth(r.month)).filter(Boolean))
+      );
+
       setSalesRows(salesRes.rows);
-      setSeSalesRows(seSalesRes?.rows || []);
+      setSeSalesRows(activeSeRows);
       setAvailableMonths(salesRes.availableMonths);
-      setSeAvailableMonths(seSalesRes?.availableMonths || []);
+      setSeAvailableMonths(activeSeMonths);
       setPaymentDataByMonth(allCollectionRes?.byMonth || {});
       setPaymentData(activePaymentRes);
       if (paymentUpdateRes) {

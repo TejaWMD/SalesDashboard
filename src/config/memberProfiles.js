@@ -261,23 +261,6 @@ export const MEMBER_PROFILES = {
     shadow: 'rgba(217, 119, 6, 0.22)',
     gradient: 'linear-gradient(135deg, #d97706, #fbbf24)',
   },
-  HELEN: {
-    id: 'helen',
-    name: 'HELEN',
-    role: 'Sales Executive • Sales',
-    targetType: 'sales',
-    animal: 'Swan',
-    animalKey: 'swan',
-    emoji: '🦢',
-    hasAvatarAssets: false,
-    // Rose
-    accent: '#e11d48',
-    soft: '#ffe4e6',
-    border: '#fda4af',
-    cardBg: '#fff1f2',
-    shadow: 'rgba(225, 29, 72, 0.22)',
-    gradient: 'linear-gradient(135deg, #e11d48, #fb7185)',
-  },
   HAMKA: {
     id: 'hamka',
     name: 'HAMKA',

@@ -6,7 +6,7 @@ import { isSSOAdmin } from './ssoAuth';
 // Canonical member lists (uppercase for case-insensitive matching against Google Sheets)
 export const ACCOUNT_MANAGER_NAMES = ['SHAKTI', 'KAVITA', 'LINDA', 'MUUGAA', 'JAY'];
 export const AR_TEAM_NAMES = ['USHA', 'KIRTHI', 'NANTHINI'];
-export const SE_TEAM_NAMES = ['MALIK', 'WAN', 'WINNIE', 'LYNA', 'ERIE', 'KHAIRUL', 'HELEN', 'HAMKA'];
+export const SE_TEAM_NAMES = ['MALIK', 'WAN', 'WINNIE', 'LYNA', 'ERIE', 'KHAIRUL', 'HAMKA'];
 export const AWI_NAME = 'AWI';
 
 // Authorized email groups
@@ -27,7 +27,6 @@ export const SE_TEAM_EMAILS = [
   'wmdlyna@gmail.com',      // Lyna (SE)
   'wmdkhairul@gmail.com',   // Khairul (SE)
   'wmderie@gmail.com',      // Erie (SE)
-  'wmdhelen@gmail.com',     // Helen (SE)
   'wmdhamka@gmail.com',     // Hamka (SE)
 ];
 
