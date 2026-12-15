@@ -16,7 +16,7 @@ export const SE_SALES_SHEET = {
 
 export const PAYMENT_SHEET = {
   id: '1z2lgK4l9GKiykqMPJk_UF9NzQnzUJIPOiLhv0qfeVm4',
-  gid: '1645199720',
+  gid: '969611760',
   tab: 'SUMMARY OCTOBER TEJA',
 };
 
@@ -27,6 +27,7 @@ export const PAYMENT_SHEET = {
 export const COLLECTION_MONTHS = [
   { label: 'OCTOBER', gid: '969611760', tab: 'SUMMARY OCTOBER TEJA' },
   { label: 'NOVEMBER', gid: '182735412', tab: 'SUMMARY NOVEMBER TEJA' },
+  { label: 'DECEMBER', gid: '45624732', tab: 'SUMMARY DECEMBER TEJA' },
 ];
 
 export const ONLINE_SHEET = {
@@ -153,13 +154,19 @@ export function findCollectionMonthByCode(monthCode, collectionMonths = COLLECTI
   return collectionMonths.find((m) => getCollectionMonthCode(m) === targetCode) || null;
 }
 
+function normalizeOwnerKey(name) {
+  const normalized = String(name || '').trim().toUpperCase();
+  if (normalized === 'KEERTHI') return 'KIRTHI';
+  return normalized;
+}
+
 /**
  * Aggregates raw payment rows by either Account Manager (Column B, groupBy='am')
  * or AR Team (Column C, groupBy='ar'), optionally filtering to an allowed list of names.
  */
 export function buildPaymentViewData(rawRows = [], { groupBy = 'am', allowedNames = null } = {}) {
   const allowedSet = Array.isArray(allowedNames) && allowedNames.length > 0
-    ? new Set(allowedNames.map((n) => String(n).trim().toUpperCase()))
+    ? new Set(allowedNames.map((n) => normalizeOwnerKey(n)))
     : null;
 
   const filteredRows = [];
@@ -175,13 +182,13 @@ export function buildPaymentViewData(rawRows = [], { groupBy = 'am', allowedName
   (Array.isArray(rawRows) ? rawRows : []).forEach((row) => {
     const rawOwner = groupBy === 'ar' ? (row.ar || '') : (row.accountManager ?? row.person ?? '');
     const ownerClean = String(rawOwner || '').trim();
-    const ownerUpper = ownerClean.toUpperCase();
+    const ownerUpper = normalizeOwnerKey(ownerClean);
 
     if (allowedSet && !allowedSet.has(ownerUpper)) {
       return;
     }
 
-    const ownerName = ownerClean || 'Unassigned';
+    const ownerName = ownerUpper || ownerClean || 'Unassigned';
     const target = row.target !== null && row.target !== undefined && !isNaN(row.target) ? Number(row.target) : 0;
     const collected = row.collected !== null && row.collected !== undefined && !isNaN(row.collected) ? Number(row.collected) : 0;
     const pending = row.pending !== null && row.pending !== undefined && !isNaN(row.pending) ? Number(row.pending) : 0;
@@ -386,7 +393,7 @@ export async function fetchAllCollectionMonths(collectionMonths = COLLECTION_MON
     collectionMonths.map(async (entry) => ({
       entry,
       monthCode: getCollectionMonthCode(entry),
-      data: await fetchPaymentData(entry.gid),
+      data: await fetchPaymentData(entry),
     }))
   );
 
@@ -810,78 +817,96 @@ export async function fetchSeSalesData() {
 }
 
 /**
+ * Validates that a fetched CSV actually belongs to a Collection Summary tab
+ * (and is not a silent Google Sheets fallback to the first tab such as TRADING TERM).
+ */
+function isValidPaymentSummaryCsv(csvText) {
+  if (!csvText || !String(csvText).trim()) return false;
+  const preview = Papa.parse(csvText, {
+    header: false,
+    preview: 2,
+    skipEmptyLines: 'greedy',
+  });
+  const headerRow = (preview.data && preview.data[0]) || [];
+  const colA = String(headerRow[0] || '').trim().toUpperCase();
+  const colB = String(headerRow[1] || '').trim().toUpperCase();
+  const colC = String(headerRow[2] || '').trim().toUpperCase();
+  const colE = String(headerRow[4] || '').trim().toUpperCase();
+  return (
+    colA.includes('CUSTOMER') &&
+    (colB.includes('ACCOUNT') || colB.includes('AM') || colC === 'AR' || colE.includes('TARGET'))
+  );
+}
+
+/**
  * Fetches Payment Data from Google Sheets.
  *
  * Source columns:
  * A = Customer
  * B = Account Manager
+ * C = AR Team
  * E = Target
  * F = Payment Collected
  * K = Payment Pending
  *
  * No receivable field is created or returned.
  */
-export async function fetchPaymentData(monthGid = null) {
+export async function fetchPaymentData(monthRef = null) {
   const timestamp = Date.now();
 
-  // Find matching month config or fallback
-  const matchedMonth = monthGid
-    ? COLLECTION_MONTHS.find((m) => String(m.gid) === String(monthGid))
-    : null;
+  // Accept either a month config object ({ label, gid, tab }) or a GID string
+  let matchedMonth = null;
+  if (monthRef && typeof monthRef === 'object') {
+    matchedMonth = monthRef;
+  } else if (monthRef) {
+    matchedMonth = COLLECTION_MONTHS.find(
+      (m) =>
+        String(m.gid) === String(monthRef) ||
+        getCollectionMonthCode(m) === normalizeMonth(monthRef)
+    );
+  }
   const config = matchedMonth || COLLECTION_MONTHS[COLLECTION_MONTHS.length - 1] || PAYMENT_SHEET;
-  const targetGid = String(config.gid || monthGid || PAYMENT_SHEET.gid);
+  const targetGid = String(config.gid || (typeof monthRef === 'string' ? monthRef : '') || PAYMENT_SHEET.gid);
   const targetTab = config.tab || PAYMENT_SHEET.tab;
-  const encodedTab = encodeURIComponent(targetTab);
+  const monthCode = getCollectionMonthCode(config) || 'UNK';
+  const encodedTab = targetTab ? encodeURIComponent(targetTab) : '';
 
-  const gvizUrl = targetGid
-    ? `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/gviz/tq?tqx=out:csv&gid=${targetGid}&_t=${timestamp}`
-    : `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/gviz/tq?tqx=out:csv&sheet=${encodedTab}&_t=${timestamp}`;
-
-  const directExportUrl = targetGid
-    ? `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/export?format=csv&gid=${targetGid}&_t=${timestamp}`
-    : `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/export?format=csv&sheet=${encodedTab}&_t=${timestamp}`;
+  const candidateUrls = [];
+  if (targetGid) {
+    candidateUrls.push(
+      `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/gviz/tq?tqx=out:csv&gid=${targetGid}&_t=${timestamp}`,
+      `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/export?format=csv&gid=${targetGid}&_t=${timestamp}`
+    );
+  }
+  if (encodedTab) {
+    candidateUrls.push(
+      `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/gviz/tq?tqx=out:csv&sheet=${encodedTab}&_t=${timestamp}`
+    );
+  }
 
   let csvText = '';
+  let lastError = null;
 
-  try {
-    const response = await fetch(gvizUrl, { cache: 'no-store' });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    csvText = await response.text();
-  } catch (error) {
-    console.warn(
-      'Google Visualization request failed. Trying CSV export...',
-      error
-    );
-
+  for (const url of candidateUrls) {
     try {
-      const response = await fetch(directExportUrl, {
-        cache: 'no-store',
-      });
-
+      const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) {
-        throw new Error(
-          `Payment sheet request failed: HTTP ${response.status}`
-        );
+        throw new Error(`HTTP ${response.status}`);
       }
-
-      csvText = await response.text();
-    } catch (exportErr) {
-      if (encodedTab) {
-        console.warn('Direct GID export failed. Trying sheet name export...', exportErr);
-        const nameUrl = `https://docs.google.com/spreadsheets/d/${PAYMENT_SHEET.id}/gviz/tq?tqx=out:csv&sheet=${encodedTab}&_t=${timestamp}`;
-        const res = await fetch(nameUrl, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`Payment sheet request failed: HTTP ${res.status}`);
-        }
-        csvText = await res.text();
-      } else {
-        throw exportErr;
+      const text = await response.text();
+      if (!isValidPaymentSummaryCsv(text)) {
+        throw new Error(`Unexpected sheet structure for ${targetTab || targetGid}`);
       }
+      csvText = text;
+      break;
+    } catch (err) {
+      lastError = err;
+      console.warn(`Payment sheet fetch attempt failed (${targetTab || targetGid}):`, err);
     }
+  }
+
+  if (!csvText) {
+    throw lastError || new Error(`Payment sheet request failed for ${targetTab || targetGid}`);
   }
 
   return new Promise((resolve, reject) => {
@@ -980,7 +1005,8 @@ export async function fetchPaymentData(monthGid = null) {
                 ? (pending / basis) * 100
                 : null;
 
-            const accountManager = person || 'Unassigned';
+            const accountManager = normalizeOwnerKey(person) || 'Unassigned';
+            const arTeamMember = normalizeOwnerKey(arPerson) || 'Unassigned';
 
             if (!picMap[accountManager]) {
               picMap[accountManager] = {
@@ -1003,12 +1029,13 @@ export async function fetchPaymentData(monthGid = null) {
             picMap[accountManager].customerCount += 1;
 
             processed.push({
-              id: `pay-${customer}-${person}-${arPerson}-${i}`,
+              id: `pay-${monthCode}-${customer}-${accountManager}-${arTeamMember}-${i}`,
 
+              month: monthCode,
               customer: customer || 'Unknown Customer',
               person: accountManager,
               accountManager,
-              ar: arPerson || 'Unassigned',
+              ar: arTeamMember,
 
               target: targetVal.isBlank
                 ? null

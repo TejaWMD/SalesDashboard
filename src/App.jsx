@@ -38,6 +38,7 @@ import {
   MONTH_ORDER,
   normalizeMonth,
   getCollectionMonthCode,
+  findCollectionMonthByCode,
   createEmptyPaymentData,
   mergePaymentDataList,
   buildPaymentViewData,
@@ -719,6 +720,17 @@ function App() {
   const handleMonthChange = (newMonth) => {
     hasManuallySelectedSalesMonthRef.current = true;
     setSelectedMonth(newMonth);
+
+    const normalized = normalizeMonth(newMonth);
+    const matchedCollection = findCollectionMonthByCode(normalized, COLLECTION_MONTHS);
+    if (matchedCollection?.gid) {
+      selectedCollectionGidRef.current = matchedCollection.gid;
+      setSelectedCollectionGid(matchedCollection.gid);
+      if (paymentDataByMonth[normalized]) {
+        setPaymentData(paymentDataByMonth[normalized]);
+      }
+    }
+
     if (currentUserEmail) {
       const nextLoc = formatDashboardLocation(
         activeView,
@@ -730,7 +742,7 @@ function App() {
         email: currentUserEmail,
         actionType: 'FILTER_CHANGE',
         location: nextLoc,
-        details: `Changed Sales Month filter to ${newMonth === 'ALL' ? 'All Months' : newMonth}`,
+        details: `Changed Month filter to ${newMonth === 'ALL' ? 'All Months' : newMonth}`,
       });
     }
   };
@@ -780,8 +792,8 @@ function App() {
       const [reportSalesRows, reportPaymentData, reportOnlineData] = await Promise.all([
         salesRows.length > 0 ? Promise.resolve(salesRows) : fetchSalesData().then((r) => r.rows),
         monthEntry.hasCollection && monthEntry.collectionGid
-          ? String(monthEntry.collectionGid) === String(selectedCollectionGidRef.current) && paymentData.rows?.length > 0
-            ? Promise.resolve(paymentData)
+          ? paymentDataByMonth[monthEntry.code]?.rows?.length > 0
+            ? Promise.resolve(paymentDataByMonth[monthEntry.code])
             : fetchPaymentData(monthEntry.collectionGid)
           : Promise.resolve(emptyPayment),
         monthEntry.hasOnline && monthEntry.onlineTab
