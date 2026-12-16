@@ -13,6 +13,9 @@ function TvControls({
   cnMonths = [],
   selectedCnMonth = 'ALL',
   onCnMonthChange,
+  cnCompareMonths = [],
+  selectedCnCompareMonth = 'ALL',
+  onCnCompareMonthChange,
   collectionMonths = [],
   selectedCollectionGid = '',
   onCollectionMonthChange,
@@ -40,11 +43,40 @@ function TvControls({
     activeView === 'collection' ||
     activeView === 'credit-note';
 
+  const isCnCompareSubTab =
+    activeView === 'collection' && activeSubTab === 'cn-vs-collection';
+
   return (
     <div className="tv-controls">
       {/* Left controls: Month selector & Dashboard/Table Tabs */}
       <div className="tv-controls__group tv-controls__left">
-        {activeView === 'homepage' ||
+        {isCnCompareSubTab ? (
+          <div className="tv-controls__item">
+            <label htmlFor="cn-compare-month-select" className="tv-controls__label">
+              Month
+            </label>
+            <select
+              id="cn-compare-month-select"
+              aria-label="Select CN vs Collection month"
+              className="tv-controls__select"
+              value={selectedCnCompareMonth}
+              onChange={(e) =>
+                onCnCompareMonthChange && onCnCompareMonthChange(e.target.value)
+              }
+            >
+              <option value="ALL">
+                {cnCompareMonths.length > 0
+                  ? `All (${cnCompareMonths.join('/')})`
+                  : 'All'}
+              </option>
+              {cnCompareMonths.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : activeView === 'homepage' ||
         activeView === 'sales' ||
         activeView === 'kpi' ||
         activeView === 'collection' ? (
@@ -206,8 +238,11 @@ function TvControls({
           </div>
         )}
 
-        {/* Admin-only Collection Team Switcher: Account Manager vs AR Team */}
-        {activeView === 'collection' && isAdmin && onCollectionTeamTabChange && (
+        {/* Admin-only Collection Team Switcher: Account Manager vs AR Team (hidden on CN vs Collection) */}
+        {activeView === 'collection' &&
+          !isCnCompareSubTab &&
+          isAdmin &&
+          onCollectionTeamTabChange && (
           <div className="tv-view-switcher" role="tablist" aria-label="Collection Team Tabs">
             <button
               type="button"
@@ -256,16 +291,28 @@ function TvControls({
               Table
             </button>
             {activeView === 'collection' && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeSubTab === 'payment-update'}
-                className={`tv-view-btn ${activeSubTab === 'payment-update' ? 'active' : ''}`}
-                onClick={() => onSubTabChange('payment-update')}
-                title="Payment Updates"
-              >
-                Updates
-              </button>
+              <>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSubTab === 'cn-vs-collection'}
+                  className={`tv-view-btn ${activeSubTab === 'cn-vs-collection' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('cn-vs-collection')}
+                  title="CN vs Collection Comparison"
+                >
+                  CN vs Collection
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSubTab === 'payment-update'}
+                  className={`tv-view-btn ${activeSubTab === 'payment-update' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('payment-update')}
+                  title="Payment Updates"
+                >
+                  Updates
+                </button>
+              </>
             )}
           </div>
         )}

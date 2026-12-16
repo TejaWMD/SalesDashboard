@@ -21,6 +21,7 @@ import SalesDashboard from './components/SalesDashboard';
 import TableDashboard from './components/TableDashboard';
 import CollectionDashboard from './components/CollectionDashboard';
 import CollectionTableDashboard from './components/CollectionTableDashboard';
+import CnVsCollectionDashboard from './components/CnVsCollectionDashboard';
 import PaymentUpdateTable from './components/PaymentUpdateTable';
 import CreditNoteDashboard from './components/CreditNoteDashboard';
 import CreditNoteTableDashboard from './components/CreditNoteTableDashboard';
@@ -148,7 +149,7 @@ function App() {
       : 'dashboard'
   );
   const [collectionSubTab, setCollectionSubTab] = useState(() =>
-    ['dashboard', 'table', 'payment-update'].includes(initialSavedState.collectionSubTab)
+    ['dashboard', 'table', 'cn-vs-collection', 'payment-update'].includes(initialSavedState.collectionSubTab)
       ? initialSavedState.collectionSubTab
       : 'dashboard'
   );
@@ -249,6 +250,9 @@ function App() {
   const [selectedCnCompany, setSelectedCnCompany] = useState('ALL');
   const [selectedCnReason, setSelectedCnReason] = useState('ALL');
   const [cnDrillOutlet, setCnDrillOutlet] = useState('ALL');
+  const [selectedCnCompareMonth, setSelectedCnCompareMonth] = useState(() =>
+    initialSavedState.selectedCnCompareMonth || 'ALL'
+  );
 
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState('');
@@ -499,6 +503,7 @@ function App() {
       hasManualMonth: hasManuallySelectedSalesMonthRef.current,
       selectedCnMonth,
       hasManualCnMonth: hasManuallySelectedCnMonthRef.current,
+      selectedCnCompareMonth,
       selectedCollectionGid,
       selectedOnlineTab,
     });
@@ -526,6 +531,7 @@ function App() {
     collectionTeamTab,
     selectedMonth,
     selectedCnMonth,
+    selectedCnCompareMonth,
     selectedCollectionGid,
     selectedOnlineTab,
   ]);
@@ -719,7 +725,14 @@ function App() {
         activeView === 'credit-note' ? tab : cnSubTab,
         selectedCnMonth
       );
-      const subTabTitle = tab === 'table' ? 'Table View' : tab === 'payment-update' ? 'Payment Update View' : 'Dashboard View';
+      const subTabTitle =
+        tab === 'table'
+          ? 'Table View'
+          : tab === 'cn-vs-collection'
+            ? 'CN vs Collection View'
+            : tab === 'payment-update'
+              ? 'Payment Update View'
+              : 'Dashboard View';
       const sectionLabel =
         activeView === 'sales'
           ? 'Sales Performance'
@@ -731,6 +744,47 @@ function App() {
         actionType: 'SUBTAB_CHANGE',
         location: nextLoc,
         details: `Switched to ${subTabTitle} in ${sectionLabel}`,
+      });
+    }
+  };
+
+  // Overlapping months present in both Collection and Credit Note (e.g. OCT, NOV, DEC)
+  const overlappingCnCollectionMonths = useMemo(() => {
+    const colCodes = new Set(
+      COLLECTION_MONTHS.map((m) => getCollectionMonthCode(m)).filter(Boolean)
+    );
+    Object.keys(paymentDataByMonth || {}).forEach((code) => {
+      if (code) colCodes.add(normalizeMonth(code));
+    });
+    const cnCodes = Array.isArray(cnData.availableMonths) ? cnData.availableMonths : [];
+    const overlap = cnCodes.filter((code) => colCodes.has(normalizeMonth(code)));
+    return overlap.sort((a, b) => {
+      const ia = MONTH_ORDER.indexOf(a);
+      const ib = MONTH_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      return a.localeCompare(b);
+    });
+  }, [paymentDataByMonth, cnData.availableMonths]);
+
+  // Keep selectedCnCompareMonth valid if overlapping months change
+  useEffect(() => {
+    if (
+      selectedCnCompareMonth !== 'ALL' &&
+      overlappingCnCollectionMonths.length > 0 &&
+      !overlappingCnCollectionMonths.includes(selectedCnCompareMonth)
+    ) {
+      setSelectedCnCompareMonth('ALL');
+    }
+  }, [overlappingCnCollectionMonths, selectedCnCompareMonth]);
+
+  const handleCnCompareMonthChange = (newMonth) => {
+    setSelectedCnCompareMonth(newMonth);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'FILTER_CHANGE',
+        location: currentLocationLabel,
+        details: `Changed CN vs Collection Month filter to ${newMonth === 'ALL' ? 'All Overlapping Months' : newMonth}`,
       });
     }
   };
@@ -1063,6 +1117,9 @@ function App() {
             cnMonths={cnData.availableMonths}
             selectedCnMonth={selectedCnMonth}
             onCnMonthChange={handleCnMonthChange}
+            cnCompareMonths={overlappingCnCollectionMonths}
+            selectedCnCompareMonth={selectedCnCompareMonth}
+            onCnCompareMonthChange={handleCnCompareMonthChange}
             collectionMonths={COLLECTION_MONTHS}
             selectedCollectionGid={selectedCollectionGid}
             onCollectionMonthChange={handleCollectionMonthChange}
@@ -1169,6 +1226,13 @@ function App() {
                   <CollectionTableDashboard
                     rows={filteredCollectionData.rows}
                     teamMode={effectiveCollectionTeamTab}
+                  />
+                ) : collectionSubTab === 'cn-vs-collection' ? (
+                  <CnVsCollectionDashboard
+                    paymentDataByMonth={paymentDataByMonth}
+                    cnByMonth={cnData.byMonth}
+                    overlappingMonths={overlappingCnCollectionMonths}
+                    selectedMonth={selectedCnCompareMonth}
                   />
                 ) : (
                   <PaymentUpdateTable data={paymentUpdateData} isLoading={isLoading} />

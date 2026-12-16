@@ -28,6 +28,46 @@ function normalizeKey(str) {
     .toUpperCase();
 }
 
+/**
+ * Explicit alias overrides to align small naming differences between
+ * CN REPORT.xlsx ("Store Names (T)") and COLLECTION TARGETING tabs.
+ */
+const CUSTOMER_MATCH_ALIASES = {
+  'CB FROZEN': 'CB',
+  'KENWINGSTON GROCER': 'KENWINGSTON',
+  'KENWINGSTON GROCER SDN BHD': 'KENWINGSTON',
+  'SB PROVISION': 'SB PROVISIONS STORE',
+  'SHAIK DAWOOD': 'SHAIK DAWOOD FEROZ',
+  'SHAIK DAWOOD FEROZ (SAP)': 'SHAIK DAWOOD FEROZ',
+  'FARIDABI NOTHERN': 'FARIDABI NOTHERN STORE',
+  'BINTANG FRESH': 'BINTANG FRESH KULIM',
+  'BINTANG FRESH (KULIM)': 'BINTANG FRESH KULIM',
+  'TT FRESH MART': 'TT FRESH MART PREMIUM',
+};
+
+/**
+ * Produces a deterministic canonical key for matching customer names across
+ * Collection Targeting and CN Report without changing how names are displayed.
+ */
+export function normalizeCustomerMatchKey(name) {
+  let key = normalizeKey(name);
+  if (!key) return '';
+
+  // Remove trailing/embedded "(WMD)" tags and legal suffixes like "SDN. BHD."
+  key = key
+    .replace(/\(\s*WMD\s*\)/g, '')
+    .replace(/\bSDN\.?\s*BHD\.?\b/g, '')
+    .replace(/\bK\.C\.\s*HUAT\b/g, 'K.C.HUAT')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (CUSTOMER_MATCH_ALIASES[key]) {
+    key = CUSTOMER_MATCH_ALIASES[key];
+  }
+
+  return key;
+}
+
 function normalizeReason(rawReason) {
   const clean = normalizeKey(rawReason);
   if (!clean || clean === '0') return 'UNSPECIFIED';
@@ -130,11 +170,13 @@ export async function fetchStoreNameMapping() {
       const branch = String(row[1] || '').trim();
       if (!outlet || !branch) continue;
 
-      // Skip header row
+      // Skip header row (supports both legacy "OUTLET | BRANCH" and updated "CUSTOMER | OUTLET")
+      const col0Upper = outlet.toUpperCase();
+      const col1Upper = branch.toUpperCase();
       if (
         i === 0 &&
-        outlet.toUpperCase() === 'OUTLET' &&
-        branch.toUpperCase() === 'BRANCH'
+        ((col0Upper === 'OUTLET' && col1Upper === 'BRANCH') ||
+          (col0Upper === 'CUSTOMER' && (col1Upper === 'OUTLET' || col1Upper === 'BRANCH')))
       ) {
         continue;
       }
@@ -161,9 +203,10 @@ function findCnHeaderRowIndex(rawRows) {
     const row = rawRows[i] || [];
     const upperCells = row.map((c) => normalizeKey(c));
     const hasCnNo = upperCells.some((c) => c === 'CN NO' || c === 'CN NO.');
-    const hasCustomer = upperCells.includes('CUSTOMER');
+    const hasOutletOrCustomer =
+      upperCells.includes('OUTLET') || upperCells.includes('CUSTOMER');
     const hasTotal = upperCells.includes('TOTAL');
-    if (hasCnNo && hasCustomer && hasTotal) {
+    if (hasCnNo && hasOutletOrCustomer && hasTotal) {
       return i;
     }
   }
@@ -190,7 +233,7 @@ function resolveCnColumns(headerRow = []) {
     cnNo: findCol(['CN NO', 'CN NO.'], 3),
     company: findCol(['COMPANY'], 4),
     grnNote: findCol(['GRN NOTE', 'GRN'], 5),
-    customer: findCol(['CUSTOMER'], 6),
+    customer: findCol(['OUTLET', 'CUSTOMER'], 6),
     reason: findCol(['REASON'], 7),
     otherIssue: findCol(['OTHER ISSUE'], 8),
     total: findCol(['TOTAL'], 9),

@@ -846,7 +846,8 @@ function isValidPaymentSummaryCsv(csvText) {
  * B = Account Manager
  * C = AR Team
  * E = Target
- * F = Payment Collected
+ * F = Payment Collected (IV Collected = Actual + CN)
+ * H = Actual Cash Paid
  * K = Payment Pending
  *
  * No receivable field is created or returned.
@@ -965,6 +966,9 @@ export async function fetchPaymentData(monthRef = null) {
             // Column F: Payment Collected (Column index 5)
             const collectedVal = parseSheetValue(row[5]);
 
+            // Column H: Actual Cash Paid (Column index 7)
+            const actualVal = parseSheetValue(row[7]);
+
             // Column K: Payment Pending (Column index 10)
             const pendingVal = parseSheetValue(row[10]);
 
@@ -1045,6 +1049,10 @@ export async function fetchPaymentData(monthRef = null) {
                 ? null
                 : collectedVal.num,
 
+              actual: actualVal.isBlank
+                ? null
+                : actualVal.num,
+
               pending: pendingVal.isBlank
                 ? null
                 : pendingVal.num,
@@ -1054,10 +1062,12 @@ export async function fetchPaymentData(monthRef = null) {
 
               targetRaw: targetVal.raw,
               collectedRaw: collectedVal.raw,
+              actualRaw: actualVal.raw,
               pendingRaw: pendingVal.raw,
 
               isTargetBlank: targetVal.isBlank,
               isCollectedBlank: collectedVal.isBlank,
+              isActualBlank: actualVal.isBlank,
               isPendingBlank: pendingVal.isBlank,
             });
           }

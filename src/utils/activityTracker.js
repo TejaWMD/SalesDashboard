@@ -82,6 +82,8 @@ export function formatDashboardLocation(
       const mode =
         collectionSubTab === 'payment-update'
           ? 'Payment Update'
+          : collectionSubTab === 'cn-vs-collection'
+          ? 'CN vs Collection'
           : collectionSubTab === 'table'
           ? 'Table View'
           : 'Dashboard View';
