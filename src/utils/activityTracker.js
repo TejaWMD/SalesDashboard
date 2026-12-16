@@ -58,7 +58,14 @@ function notifySubscribers() {
 /**
  * Formats view + subTab + month into a human-readable location string
  */
-export function formatDashboardLocation(activeView, salesSubTab, collectionSubTab, selectedMonth) {
+export function formatDashboardLocation(
+  activeView,
+  salesSubTab,
+  collectionSubTab,
+  selectedMonth,
+  cnSubTab = 'dashboard',
+  selectedCnMonth = 'ALL'
+) {
   switch (activeView) {
     case 'homepage':
       return 'Homepage';
@@ -79,6 +86,11 @@ export function formatDashboardLocation(activeView, salesSubTab, collectionSubTa
           ? 'Table View'
           : 'Dashboard View';
       return `Collection Tracking • ${mode}`;
+    }
+    case 'credit-note': {
+      const mode = cnSubTab === 'table' ? 'Table View' : 'Dashboard View';
+      const monthLabel = selectedCnMonth === 'ALL' ? 'All Months' : selectedCnMonth || 'DEC';
+      return `Credit Note • ${mode} (${monthLabel})`;
     }
     case 'payment-update':
       return 'Payment Update Tracking';

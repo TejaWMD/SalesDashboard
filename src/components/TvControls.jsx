@@ -10,6 +10,9 @@ function TvControls({
   onlineTabs = [],
   selectedOnlineTab = '',
   onOnlineTabChange,
+  cnMonths = [],
+  selectedCnMonth = 'ALL',
+  onCnMonthChange,
   collectionMonths = [],
   selectedCollectionGid = '',
   onCollectionMonthChange,
@@ -32,7 +35,10 @@ function TvControls({
   onToggleFullscreen,
   onReturnToMainApp,
 }) {
-  const showHeaderTabs = activeView === 'sales' || activeView === 'collection';
+  const showHeaderTabs =
+    activeView === 'sales' ||
+    activeView === 'collection' ||
+    activeView === 'credit-note';
 
   return (
     <div className="tv-controls">
@@ -55,6 +61,26 @@ function TvControls({
             >
               <option value="ALL">All</option>
               {availableMonths.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : activeView === 'credit-note' ? (
+          <div className="tv-controls__item">
+            <label htmlFor="cn-month-select" className="tv-controls__label">
+              Month
+            </label>
+            <select
+              id="cn-month-select"
+              aria-label="Select credit note month"
+              className="tv-controls__select"
+              value={selectedCnMonth}
+              onChange={(e) => onCnMonthChange && onCnMonthChange(e.target.value)}
+            >
+              <option value="ALL">All</option>
+              {cnMonths.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>

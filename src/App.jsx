@@ -22,6 +22,8 @@ import TableDashboard from './components/TableDashboard';
 import CollectionDashboard from './components/CollectionDashboard';
 import CollectionTableDashboard from './components/CollectionTableDashboard';
 import PaymentUpdateTable from './components/PaymentUpdateTable';
+import CreditNoteDashboard from './components/CreditNoteDashboard';
+import CreditNoteTableDashboard from './components/CreditNoteTableDashboard';
 import OnlineSalesDashboard from './components/OnlineSalesDashboard';
 import AdminActivityDashboard from './components/AdminActivityDashboard';
 import MonthlyReportModal from './components/MonthlyReportModal';
@@ -48,6 +50,11 @@ import {
   getDefaultOnlineTab,
 } from './utils/fetchSheet';
 import { fetchPaymentUpdateData } from './utils/fetchPaymentUpdate';
+import {
+  fetchAllCreditNoteData,
+  getDefaultCnMonth,
+  CN_MONTHS,
+} from './utils/fetchCreditNote';
 import { generateExecutivePdfReport } from './utils/generatePdfReport';
 import {
   recordUserActivity,
@@ -60,7 +67,7 @@ import './styles.css';
 
 const AUTO_REFRESH_INTERVAL_MS = 60000; // 60 seconds auto-sync
 const HEARTBEAT_INTERVAL_MS = 12000; // 12 seconds presence heartbeat
-const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'payment-update', 'online', 'admin'];
+const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'admin'];
 const VIEW_STATE_STORAGE_KEY = 'wmd_sales_dashboard_view_state';
 
 function readSavedViewState() {
@@ -145,6 +152,11 @@ function App() {
       ? initialSavedState.collectionSubTab
       : 'dashboard'
   );
+  const [cnSubTab, setCnSubTab] = useState(() =>
+    ['dashboard', 'table'].includes(initialSavedState.cnSubTab)
+      ? initialSavedState.cnSubTab
+      : 'dashboard'
+  );
   // Admin-only team switchers for Homepage ('am' | 'ar' | 'se'), KPI ('am' | 'ar' | 'se'),
   // Sales ('am' | 'se'), and Collection ('am' | 'ar')
   const [homepageTeamTab, setHomepageTeamTab] = useState(() =>
@@ -221,6 +233,23 @@ function App() {
     peakDay: null,
   });
 
+  // Credit Note (CN) data states
+  const [cnData, setCnData] = useState({
+    rows: [],
+    byMonth: {},
+    availableMonths: CN_MONTHS.map((m) => m.code),
+    storeMappingCount: 0,
+  });
+  const [selectedCnMonth, setSelectedCnMonth] = useState(() =>
+    initialSavedState.hasManualCnMonth && initialSavedState.selectedCnMonth
+      ? initialSavedState.selectedCnMonth
+      : getDefaultCnMonth(CN_MONTHS.map((m) => m.code))
+  );
+  const hasManuallySelectedCnMonthRef = useRef(Boolean(initialSavedState.hasManualCnMonth));
+  const [selectedCnCompany, setSelectedCnCompany] = useState('ALL');
+  const [selectedCnReason, setSelectedCnReason] = useState('ALL');
+  const [cnDrillOutlet, setCnDrillOutlet] = useState('ALL');
+
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState('');
   const [error, setError] = useState(null);
@@ -239,9 +268,11 @@ function App() {
         activeView,
         salesSubTab,
         collectionSubTab,
-        selectedMonth
+        selectedMonth,
+        cnSubTab,
+        selectedCnMonth
       ),
-    [activeView, salesSubTab, collectionSubTab, selectedMonth]
+    [activeView, salesSubTab, collectionSubTab, selectedMonth, cnSubTab, selectedCnMonth]
   );
 
   // Start cross-device cloud activity sync on mount
@@ -300,7 +331,7 @@ function App() {
     if (!isSilent) setIsLoading(true);
     setError(null);
     try {
-      const [salesRes, seSalesRes, allCollectionRes, onlineRes, paymentUpdateRes] = await Promise.all([
+      const [salesRes, seSalesRes, allCollectionRes, onlineRes, paymentUpdateRes, creditNoteRes] = await Promise.all([
         fetchSalesData(),
         fetchSeSalesData().catch((err) => {
           console.warn('Failed to fetch SE sales sheet:', err);
@@ -319,6 +350,10 @@ function App() {
           return { tabs, tab, data };
         })(),
         fetchPaymentUpdateData(),
+        fetchAllCreditNoteData().catch((err) => {
+          console.warn('Failed to fetch Credit Note spreadsheet:', err);
+          return null;
+        }),
       ]);
 
       const activeCollectionGid = String(selectedCollectionGidRef.current || '');
@@ -350,6 +385,15 @@ function App() {
         setOnlineTabs(onlineRes.tabs);
         setSelectedOnlineTab(onlineRes.tab);
         setOnlineData(onlineRes.data);
+      }
+      if (creditNoteRes) {
+        setCnData(creditNoteRes);
+        if (
+          creditNoteRes.availableMonths.length > 0 &&
+          !hasManuallySelectedCnMonthRef.current
+        ) {
+          setSelectedCnMonth(getDefaultCnMonth(creditNoteRes.availableMonths));
+        }
       }
 
       // Default Sales month to current calendar month (or latest available) until user manually picks one
@@ -446,12 +490,15 @@ function App() {
       activeView,
       salesSubTab,
       collectionSubTab,
+      cnSubTab,
       homepageTeamTab,
       kpiTeamTab,
       salesTeamTab,
       collectionTeamTab,
       selectedMonth,
       hasManualMonth: hasManuallySelectedSalesMonthRef.current,
+      selectedCnMonth,
+      hasManualCnMonth: hasManuallySelectedCnMonthRef.current,
       selectedCollectionGid,
       selectedOnlineTab,
     });
@@ -472,11 +519,13 @@ function App() {
     activeView,
     salesSubTab,
     collectionSubTab,
+    cnSubTab,
     homepageTeamTab,
     kpiTeamTab,
     salesTeamTab,
     collectionTeamTab,
     selectedMonth,
+    selectedCnMonth,
     selectedCollectionGid,
     selectedOnlineTab,
   ]);
@@ -502,7 +551,9 @@ function App() {
         nextView,
         salesSubTab,
         collectionSubTab,
-        selectedMonth
+        selectedMonth,
+        cnSubTab,
+        selectedCnMonth
       );
       recordUserActivity({
         email: currentUserEmail,
@@ -645,30 +696,75 @@ function App() {
     }
   };
 
-  const activeSubTab = activeView === 'sales' ? salesSubTab : collectionSubTab;
+  const activeSubTab =
+    activeView === 'sales'
+      ? salesSubTab
+      : activeView === 'credit-note'
+        ? cnSubTab
+        : collectionSubTab;
   const handleSubTabChange = (tab) => {
     if (activeView === 'sales') {
       setSalesSubTab(tab);
     } else if (activeView === 'collection') {
       setCollectionSubTab(tab);
+    } else if (activeView === 'credit-note') {
+      setCnSubTab(tab);
     }
     if (currentUserEmail) {
       const nextLoc = formatDashboardLocation(
         activeView,
         activeView === 'sales' ? tab : salesSubTab,
         activeView === 'collection' ? tab : collectionSubTab,
-        selectedMonth
+        selectedMonth,
+        activeView === 'credit-note' ? tab : cnSubTab,
+        selectedCnMonth
       );
       const subTabTitle = tab === 'table' ? 'Table View' : tab === 'payment-update' ? 'Payment Update View' : 'Dashboard View';
+      const sectionLabel =
+        activeView === 'sales'
+          ? 'Sales Performance'
+          : activeView === 'credit-note'
+            ? 'Credit Note'
+            : 'Collection Tracking';
       recordUserActivity({
         email: currentUserEmail,
         actionType: 'SUBTAB_CHANGE',
         location: nextLoc,
-        details: `Switched to ${subTabTitle} in ${
-          activeView === 'sales' ? 'Sales Performance' : 'Collection Tracking'
-        }`,
+        details: `Switched to ${subTabTitle} in ${sectionLabel}`,
       });
     }
+  };
+
+  // Credit Note rows filtered by selected CN month
+  const activeCnRows = useMemo(() => {
+    if (selectedCnMonth === 'ALL') return cnData.rows || [];
+    return cnData.byMonth?.[selectedCnMonth] || [];
+  }, [cnData, selectedCnMonth]);
+
+  const handleCnMonthChange = (newMonth) => {
+    hasManuallySelectedCnMonthRef.current = true;
+    setSelectedCnMonth(newMonth);
+    if (currentUserEmail) {
+      const nextLoc = formatDashboardLocation(
+        activeView,
+        salesSubTab,
+        collectionSubTab,
+        selectedMonth,
+        cnSubTab,
+        newMonth
+      );
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'FILTER_CHANGE',
+        location: nextLoc,
+        details: `Changed Credit Note Month filter to ${newMonth === 'ALL' ? 'All Months' : newMonth}`,
+      });
+    }
+  };
+
+  const handleCnDrillDownOutlet = (outletName) => {
+    setCnDrillOutlet(outletName || 'ALL');
+    setCnSubTab('table');
   };
 
   const handleOnlineTabChange = async (newTab) => {
@@ -927,6 +1023,7 @@ function App() {
                 {activeView === 'kpi' && '🎯'}
                 {activeView === 'sales' && '💰'}
                 {activeView === 'collection' && '💵'}
+                {activeView === 'credit-note' && '🧾'}
                 {activeView === 'payment-update' && '📝'}
                 {activeView === 'online' && '🛒'}
                 {activeView === 'admin' && '🛡️'}
@@ -937,6 +1034,7 @@ function App() {
                   {activeView === 'kpi' && 'KPI'}
                   {activeView === 'sales' && 'Sales'}
                   {activeView === 'collection' && 'Collection'}
+                  {activeView === 'credit-note' && 'Credit Note'}
                   {activeView === 'payment-update' && 'Updates'}
                   {activeView === 'online' && 'Online'}
                   {activeView === 'admin' && 'Activity'}
@@ -962,6 +1060,9 @@ function App() {
             onlineTabs={onlineTabs}
             selectedOnlineTab={selectedOnlineTab}
             onOnlineTabChange={handleOnlineTabChange}
+            cnMonths={cnData.availableMonths}
+            selectedCnMonth={selectedCnMonth}
+            onCnMonthChange={handleCnMonthChange}
             collectionMonths={COLLECTION_MONTHS}
             selectedCollectionGid={selectedCollectionGid}
             onCollectionMonthChange={handleCollectionMonthChange}
@@ -1071,6 +1172,29 @@ function App() {
                   />
                 ) : (
                   <PaymentUpdateTable data={paymentUpdateData} isLoading={isLoading} />
+                ))}
+              {activeView === 'credit-note' && canAccessView(roleGroup, 'credit-note') &&
+                (cnSubTab === 'dashboard' ? (
+                  <CreditNoteDashboard
+                    rows={activeCnRows}
+                    allRows={cnData.rows}
+                    selectedMonth={selectedCnMonth}
+                    selectedCompany={selectedCnCompany}
+                    onCompanyChange={setSelectedCnCompany}
+                    selectedReason={selectedCnReason}
+                    onReasonChange={setSelectedCnReason}
+                    onDrillDownOutlet={handleCnDrillDownOutlet}
+                  />
+                ) : (
+                  <CreditNoteTableDashboard
+                    rows={activeCnRows}
+                    selectedCompany={selectedCnCompany}
+                    onCompanyChange={setSelectedCnCompany}
+                    selectedReason={selectedCnReason}
+                    onReasonChange={setSelectedCnReason}
+                    initialOutletFilter={cnDrillOutlet}
+                    onClearInitialOutlet={() => setCnDrillOutlet('ALL')}
+                  />
                 ))}
               {activeView === 'payment-update' && (
                 <PaymentUpdateTable data={paymentUpdateData} isLoading={isLoading} />

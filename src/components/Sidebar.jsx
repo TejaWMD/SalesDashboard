@@ -25,6 +25,11 @@ const NAV_ITEMS = [
     icon: '💵',
   },
   {
+    id: 'credit-note',
+    label: 'Credit Note',
+    icon: '🧾',
+  },
+  {
     id: 'online',
     label: 'Online',
     icon: '🛒',

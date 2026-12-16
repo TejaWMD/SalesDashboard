@@ -54,23 +54,23 @@ export function getUserRoleGroup(session) {
 
 /**
  * Returns the list of allowed navigation view IDs for a role group.
- * - admin: homepage, kpi, sales, collection, payment-update, online, admin
- * - am:    homepage, kpi, sales, collection, payment-update
- * - ar:    homepage, kpi, collection, payment-update
+ * - admin: homepage, kpi, sales, collection, credit-note, payment-update, online, admin
+ * - am:    homepage, kpi, sales, collection, credit-note, payment-update
+ * - ar:    homepage, kpi, collection, credit-note, payment-update
  * - se:    homepage, kpi, sales
  */
 export function getAllowedViewsForRole(roleGroup) {
   if (roleGroup === 'admin') {
-    return ['homepage', 'kpi', 'sales', 'collection', 'payment-update', 'online', 'admin'];
+    return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'admin'];
   }
   if (roleGroup === 'ar') {
-    return ['homepage', 'kpi', 'collection', 'payment-update'];
+    return ['homepage', 'kpi', 'collection', 'credit-note', 'payment-update'];
   }
   if (roleGroup === 'se') {
     return ['homepage', 'kpi', 'sales'];
   }
   // Account Managers (including Awi)
-  return ['homepage', 'kpi', 'sales', 'collection', 'payment-update'];
+  return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update'];
 }
 
 export function canAccessView(roleGroup, viewId) {

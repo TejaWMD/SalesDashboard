@@ -1,0 +1,660 @@
+/* src/components/CreditNoteDashboard.css */
+
+.cn-overview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Company & Quick Filter Strip */
+.cn-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg-card-translucent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 6px 12px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.cn-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cn-toolbar__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.cn-company-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.cn-company-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.cn-company-pill:hover {
+  background: var(--bg-card-alt);
+  color: var(--text-main);
+}
+
+.cn-company-pill.active {
+  background: #072b61;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(7, 43, 97, 0.22);
+}
+
+.cn-toolbar__reason-select {
+  max-width: 240px;
+}
+
+.cn-reason-chart-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.cn-reason-chart-inner {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Main Outlet List Cards (Light WMD Theme Native) */
+.cn-outlet-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 9px;
+  min-width: 150px;
+}
+
+.cn-outlet-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 130px;
+}
+
+.cn-outlet-search input::placeholder {
+  color: var(--text-dim);
+}
+
+.cn-outlet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cn-outlet-card {
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid #0a387d;
+  border-radius: 12px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.cn-outlet-card--top {
+  border-left-color: #bf5144;
+  background: linear-gradient(90deg, rgba(191, 81, 68, 0.08) 0%, var(--bg-card-elevated) 55%);
+}
+
+.cn-outlet-card--expanded {
+  border-color: rgba(10, 56, 125, 0.45);
+  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+}
+
+.cn-outlet-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cn-outlet-card__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cn-outlet-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #072b61;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cn-outlet-card--top .cn-outlet-rank {
+  background: #bf5144;
+}
+
+.cn-outlet-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cn-outlet-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cn-outlet-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cn-outlet-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cn-outlet-amount {
+  text-align: right;
+}
+
+.cn-outlet-amount__val {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #072b61;
+  white-space: nowrap;
+}
+
+.cn-outlet-amount__pct {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cn-outlet-chevron {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.cn-outlet-chevron.open {
+  transform: rotate(180deg);
+}
+
+.cn-outlet-bar-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(7, 43, 97, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cn-outlet-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #072b61 0%, #009bd6 100%);
+  transition: width 0.35s ease;
+}
+
+.cn-outlet-card--top .cn-outlet-bar-fill {
+  background: linear-gradient(90deg, #bf5144 0%, #f97316 100%);
+}
+
+/* Expanded Sub-Outlets Drawer */
+.cn-suboutlets {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(7, 43, 97, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cn-suboutlets__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cn-drill-btn {
+  border: 1px solid rgba(10, 56, 125, 0.3);
+  background: #e6eefb;
+  color: #072b61;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cn-drill-btn:hover {
+  background: #072b61;
+  color: #ffffff;
+}
+
+.cn-suboutlet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-card-elevated);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+}
+
+.cn-suboutlet-row__name {
+  color: var(--text-body);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cn-suboutlet-row__vals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.cn-suboutlet-row__cnt {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.cn-suboutlet-row__amt {
+  color: #072b61;
+  font-weight: 800;
+}
+
+/* Panel Switcher Tabs (Reason/Trend & SM/Status/IssueBy) */
+.cn-chart-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.cn-chart-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.cn-chart-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-card-alt);
+}
+
+.cn-chart-tab.active {
+  background: #072b61;
+  color: #ffffff;
+}
+
+/* Credit Note Table Enhancements */
+.cn-table-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cn-filter-select {
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  max-width: 190px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cn-filter-select:hover,
+.cn-filter-select:focus {
+  border-color: #072b61;
+  box-shadow: 0 0 0 2px rgba(7, 43, 97, 0.1);
+}
+
+.cn-reset-btn {
+  border: 1px solid rgba(191, 81, 68, 0.4);
+  background: rgba(191, 81, 68, 0.1);
+  color: #9f2c20;
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cn-reset-btn:hover {
+  background: #bf5144;
+  color: #ffffff;
+}
+
+.cn-table-search {
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.cn-table-search .table-search-input {
+  color: var(--text-main);
+  width: 175px;
+}
+
+.cn-table-search .table-clear-search:hover {
+  color: var(--text-main);
+}
+
+/* Badges inside CN Table */
+.cn-co-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.02em;
+}
+
+.cn-co-badge--wmg {
+  background: #e6eefb;
+  color: #072b61;
+  border: 1px solid #bfd3f5;
+}
+
+.cn-co-badge--wmd {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.cn-co-badge--other {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.cn-status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #e8f5ec;
+  color: #1e6031;
+  border: 1px solid #b8e0c4;
+}
+
+.cn-status-pill--pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.cn-status-pill--blank {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.cn-reason-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cn-reason-main {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.cn-reason-note {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cn-table-cell-outlet {
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.cn-table-cell-suboutlet {
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.cn-table-cell-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.cn-table-cell-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: #072b61;
+}
+
+.cn-table-title {
+  color: var(--text-main) !important;
+}
+
+/* Compact desktop density for 12-column Credit Note table */
+.cn-data-table {
+  font-size: 0.75rem;
+}
+
+.cn-data-table th {
+  padding: 9px 8px;
+  font-size: 0.68rem;
+}
+
+.cn-data-table td {
+  padding: 7px 8px;
+}
+
+.cn-cell-truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cn-col-grn {
+  max-width: 105px;
+}
+
+.cn-col-outlet {
+  max-width: 125px;
+}
+
+.cn-col-customer {
+  max-width: 135px;
+}
+
+.cn-col-reason {
+  max-width: 125px;
+}
+
+.cn-data-table .pic-badge {
+  padding: 2px 6px;
+  font-size: 0.68rem;
+}
+
+.cn-empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* TV 1080p Scaling */
+@media (min-width: 1920px) {
+  .cn-outlet-name {
+    font-size: 0.98rem;
+  }
+  .cn-outlet-amount__val {
+    font-size: 0.96rem;
+  }
+  .cn-outlet-sub {
+    font-size: 0.78rem;
+  }
+  .cn-company-pill {
+    font-size: 0.84rem;
+    padding: 5px 13px;
+  }
+  .cn-chart-tab {
+    font-size: 0.8rem;
+    padding: 4px 11px;
+  }
+  .cn-filter-select {
+    font-size: 0.86rem;
+    padding: 6px 12px;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .cn-overview {
+    height: auto;
+    overflow: visible;
+    padding-bottom: 20px;
+  }
+  .cn-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+  }
+  .cn-company-pills {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .cn-company-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 0.75rem;
+  }
+  .cn-outlet-search {
+    width: 100%;
+  }
+  .cn-outlet-search input {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  .cn-table-filters {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cn-filter-select,
+  .cn-reset-btn {
+    width: 100%;
+    max-width: 100%;
+    min-height: 42px;
+    font-size: 0.92rem;
+  }
+  .cn-data-table {
+    min-width: 1120px;
+  }
+}
