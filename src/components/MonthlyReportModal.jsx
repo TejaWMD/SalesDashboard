@@ -26,14 +26,16 @@ function MonthlyReportModal({
   isOpen,
   onClose,
   availableMonths = [],
+  seAvailableMonths = [],
   collectionMonths = [],
+  cnMonths = [],
   onlineTabs = [],
   isGenerating = false,
   onGenerate,
 }) {
   const currentYear = new Date().getFullYear();
 
-  // Build a unified list of months across Sales, Collection, and Online
+  // Build a unified list of months across AM Sales, SE Sales, Collection, CN, and Online
   const unifiedMonths = useMemo(() => {
     const map = {};
 
@@ -46,9 +48,11 @@ function MonthlyReportModal({
           shortLabel: FULL_MONTH_LABELS[code] || code,
           hasSales: false,
           salesMonth: null,
+          hasSeSales: false,
           hasCollection: false,
           collectionGid: null,
           collectionLabel: null,
+          hasCn: false,
           hasOnline: false,
           onlineTab: null,
         };
@@ -65,6 +69,14 @@ function MonthlyReportModal({
       }
     });
 
+    seAvailableMonths.forEach((m) => {
+      const code = normalizeMonth(m);
+      const entry = ensure(code);
+      if (entry) {
+        entry.hasSeSales = true;
+      }
+    });
+
     collectionMonths.forEach((cm) => {
       const code = normalizeMonth(cm.label || cm.tab);
       const entry = ensure(code);
@@ -75,11 +87,18 @@ function MonthlyReportModal({
       }
     });
 
+    cnMonths.forEach((m) => {
+      const code = normalizeMonth(m);
+      const entry = ensure(code);
+      if (entry) {
+        entry.hasCn = true;
+      }
+    });
+
     onlineTabs.forEach((tab) => {
       const code = normalizeMonth(tab);
       const entry = ensure(code);
       if (entry) {
-        // Prefer current year's tab if multiple years exist for same month
         if (!entry.onlineTab || String(tab).includes(String(currentYear))) {
           entry.hasOnline = true;
           entry.onlineTab = tab;
@@ -104,9 +123,11 @@ function MonthlyReportModal({
           shortLabel: FULL_MONTH_LABELS[fallbackCode] || fallbackCode,
           hasSales: false,
           salesMonth: fallbackCode,
+          hasSeSales: false,
           hasCollection: false,
           collectionGid: null,
           collectionLabel: null,
+          hasCn: false,
           hasOnline: false,
           onlineTab: null,
         },
@@ -114,7 +135,7 @@ function MonthlyReportModal({
     }
 
     return list;
-  }, [availableMonths, collectionMonths, onlineTabs, currentYear]);
+  }, [availableMonths, seAvailableMonths, collectionMonths, cnMonths, onlineTabs, currentYear]);
 
   const defaultCode = useMemo(() => {
     const cur = getCurrentMonthCode();
@@ -209,17 +230,29 @@ function MonthlyReportModal({
           </div>
 
           <div className="report-modal__sources">
-            <span className="report-modal__sources-label">Included for {selectedEntry?.shortLabel}:</span>
+            <span className="report-modal__sources-label">Data ({selectedEntry?.shortLabel})</span>
             <div className="report-modal__chips">
               <span className={`report-modal__chip ${selectedEntry?.hasSales ? 'ok' : 'missing'}`}>
-                {selectedEntry?.hasSales ? '✓' : '•'} Sales
+                {selectedEntry?.hasSales ? '✓' : '•'} AM Sales
+              </span>
+              <span className={`report-modal__chip ${selectedEntry?.hasSeSales ? 'ok' : 'missing'}`}>
+                {selectedEntry?.hasSeSales ? '✓' : '•'} SE Sales
               </span>
               <span className={`report-modal__chip ${selectedEntry?.hasCollection ? 'ok' : 'missing'}`}>
                 {selectedEntry?.hasCollection ? '✓' : '•'} Collection
               </span>
-              {/* <span className={`report-modal__chip ${selectedEntry?.hasOnline ? 'ok' : 'missing'}`}>
-                {selectedEntry?.hasOnline ? '✓' : '•'} Online
-              </span> */}
+              <span className={`report-modal__chip ${selectedEntry?.hasCn ? 'ok' : 'missing'}`}>
+                {selectedEntry?.hasCn ? '✓' : '•'} CN
+              </span>
+            </div>
+          </div>
+
+          <div className="report-modal__sources">
+            <span className="report-modal__sources-label">Reports Generated (3 PDFs)</span>
+            <div className="report-modal__chips">
+              <span className="report-modal__chip report-modal__chip--team">AM</span>
+              <span className="report-modal__chip report-modal__chip--team">AR</span>
+              <span className="report-modal__chip report-modal__chip--team">SE</span>
             </div>
           </div>
 
@@ -245,7 +278,7 @@ function MonthlyReportModal({
               ) : (
                 <>
                   <span>⬇️</span>
-                  <span>Download PDF</span>
+                  <span>Download 3 PDFs</span>
                 </>
               )}
             </button>

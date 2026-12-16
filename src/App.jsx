@@ -56,7 +56,7 @@ import {
   getDefaultCnMonth,
   CN_MONTHS,
 } from './utils/fetchCreditNote';
-import { generateExecutivePdfReport } from './utils/generatePdfReport';
+import { generateMonthlyReportBundle } from './utils/generatePdfReport';
 import {
   recordUserActivity,
   sendUserHeartbeat,
@@ -909,68 +909,51 @@ function App() {
     }
   };
 
-  // Download Monthly PDF Report for Admin (fetches exact data for the chosen month only)
+  // Download Monthly PDF Reports for Admin (AM, AR, SE — 3 PDFs in one click)
   const handleDownloadReport = async (monthEntry) => {
     if (!isAdmin || !monthEntry) return;
     setIsGeneratingReport(true);
     try {
-      const emptyPayment = {
-        rows: [],
-        picList: [],
-        summary: {
-          totalTarget: 0,
-          totalCollected: 0,
-          totalPending: 0,
-          overallCollectionRate: null,
-          overallPendingRate: null,
-          totalCustomers: 0,
-        },
-      };
-      const emptyOnline = {
-        shopeeTotal: 0,
-        tiktokTotal: 0,
-        totalSales: 0,
-        shopeePercent: 0,
-        tiktokPercent: 0,
-        dailyRecords: [],
-        activeDaysCount: 0,
-        dailyAverage: 0,
-        peakDay: null,
-      };
+      const emptyPayment = createEmptyPaymentData();
+      const activeSeSet = new Set(SE_TEAM_NAMES);
 
-      // Fetch exact month data for Sales, Collection, and Online concurrently
-      const [reportSalesRows, reportPaymentData, reportOnlineData] = await Promise.all([
+      // Fetch exact month data for AM Sales, SE Sales, Collection, and Credit Notes concurrently
+      const [reportSalesRows, reportSeSalesRows, reportPaymentData, reportCnRows] = await Promise.all([
         salesRows.length > 0 ? Promise.resolve(salesRows) : fetchSalesData().then((r) => r.rows),
+        seSalesRows.length > 0
+          ? Promise.resolve(seSalesRows)
+          : fetchSeSalesData()
+              .then((r) => (r.rows || []).filter((row) => activeSeSet.has(normalizePersonName(row.person))))
+              .catch(() => []),
         monthEntry.hasCollection && monthEntry.collectionGid
           ? paymentDataByMonth[monthEntry.code]?.rows?.length > 0
             ? Promise.resolve(paymentDataByMonth[monthEntry.code])
             : fetchPaymentData(monthEntry.collectionGid)
           : Promise.resolve(emptyPayment),
-        monthEntry.hasOnline && monthEntry.onlineTab
-          ? monthEntry.onlineTab === selectedOnlineTabRef.current && onlineData.totalSales > 0
-            ? Promise.resolve(onlineData)
-            : fetchOnlineData(monthEntry.onlineTab)
-          : Promise.resolve(emptyOnline),
+        cnData.byMonth?.[monthEntry.code]
+          ? Promise.resolve(cnData.byMonth[monthEntry.code])
+          : monthEntry.hasCn
+            ? fetchAllCreditNoteData()
+                .then((res) => res?.byMonth?.[monthEntry.code] || [])
+                .catch(() => [])
+            : Promise.resolve([]),
       ]);
 
-      const res = await generateExecutivePdfReport({
+      const res = await generateMonthlyReportBundle({
         salesRows: reportSalesRows,
+        seSalesRows: reportSeSalesRows,
         selectedMonth: monthEntry.code,
         monthLabel: monthEntry.label,
         paymentData: reportPaymentData,
-        onlineData: reportOnlineData,
+        cnRows: reportCnRows,
         currentUserEmail,
-        dataAvailability: {
-          hasSales: monthEntry.hasSales,
-          hasCollection: monthEntry.hasCollection,
-          hasOnline: monthEntry.hasOnline,
-        },
       });
 
       setIsReportModalOpen(false);
+      const teamList = res.files.map((f) => f.team).join(', ');
       setReportToast({
         type: 'success',
-        message: `Report saved: ${res.filename}`,
+        message: `3 reports downloaded (${teamList})`,
       });
 
       if (currentUserEmail) {
@@ -978,17 +961,17 @@ function App() {
           email: currentUserEmail,
           actionType: 'EXPORT_REPORT',
           location: currentLocationLabel,
-          details: `Exported Monthly PDF Report for ${monthEntry.label}`,
+          details: `Exported AM, AR & SE Monthly PDF Reports for ${monthEntry.label}`,
         });
       }
     } catch (err) {
-      console.error('Failed to generate PDF report:', err);
+      console.error('Failed to generate PDF reports:', err);
       const detail = err instanceof Error && err.message
         ? ` ${err.message}`
         : '';
       setReportToast({
         type: 'error',
-        message: `Failed to generate PDF.${detail}`,
+        message: `Failed to generate PDFs.${detail}`,
       });
     } finally {
       setIsGeneratingReport(false);
@@ -1036,7 +1019,9 @@ function App() {
           isOpen={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
           availableMonths={availableMonths}
+          seAvailableMonths={seAvailableMonths}
           collectionMonths={COLLECTION_MONTHS}
+          cnMonths={cnData.availableMonths}
           onlineTabs={onlineTabs}
           isGenerating={isGeneratingReport}
           onGenerate={handleDownloadReport}

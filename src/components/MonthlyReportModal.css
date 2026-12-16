@@ -199,6 +199,13 @@
   border: 1px solid #fde68a;
 }
 
+.report-modal__chip--team {
+  background: #eff6ff;
+  color: #072b61;
+  border: 1px solid #bfdbfe;
+  letter-spacing: 0.03em;
+}
+
 .report-modal__note {
   display: flex;
   align-items: flex-start;
