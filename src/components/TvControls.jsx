@@ -322,7 +322,13 @@ function TvControls({
       <div className="tv-controls__group tv-controls__right">
         <div
           className="tv-controls__sync-status"
-          title={isLoading ? 'Syncing Google Sheets...' : `Last synced: ${lastUpdated || 'Just now'}`}
+          title={
+            isLoading
+              ? activeView === 'order-tracking'
+                ? 'Syncing orders...'
+                : 'Syncing Google Sheets...'
+              : `Last synced: ${lastUpdated || 'Just now'}`
+          }
         >
           <span className={`tv-controls__live-dot ${isLoading ? 'pulsing' : ''}`} />
           <span className="tv-controls__last-sync">

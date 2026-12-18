@@ -19,10 +19,12 @@ export const SOURCE_DB_LABELS = {
 };
 
 export const ORDER_STATUS_OPTIONS = [
-  { value: 'order_received', label: 'Order Received' },
-  { value: 'ready_for_production', label: 'Ready for Production' },
-  { value: 'out_for_delivery', label: 'Out for Delivery' },
-  { value: 'late', label: 'Late' },
+  { value: 'order_received', label: 'Order Received', mode: 'auto' },
+  { value: 'ready_for_production', label: 'Ready for Production', mode: 'auto' },
+  { value: 'ready_for_delivery', label: 'Ready for Delivery', mode: 'auto' },
+  { value: 'out_for_delivery', label: 'Out for Delivery', mode: 'manual' },
+  { value: 'delivered', label: 'Delivered', mode: 'manual' },
+  { value: 'late', label: 'Late', mode: 'auto' },
 ];
 
 export const ORDER_STATUS_LABEL_MAP = ORDER_STATUS_OPTIONS.reduce((acc, opt) => {
@@ -59,13 +61,16 @@ export function calendarDaysBetween(startIso, endIso) {
  * Computes effective status, late highlight, completion flag, and day metrics for a Sales Order.
  *
  * Rules:
- * - Auto status from SQL Accounting:
+ * - Auto statuses driven by SQL Accounting (read-only sync -> Sales Supabase):
  *   - Order Received: SO exists (no IV, no DO)
  *   - Ready for Production: Invoice (SL_IV) exists
- *   - Out for Delivery: Delivery Order (SL_DO) exists
+ *   - Ready for Delivery: Delivery Order (SL_DO) exists
  *   - Late:
- *     - If no DO yet and (today - doc_date) > 7 calendar days -> top (incomplete), Late, highlighted red
- *     - If DO exists and (first_do_date - doc_date) > 7 calendar days -> bottom (completed), Late, highlighted red
+ *     - If no DO yet and (today - doc_date) > 7 calendar days -> Late (red)
+ *     - If DO exists and (first_do_date - doc_date) > 7 calendar days -> Late (red)
+ * - Manual statuses edited by staff in the web app (saved in Sales Supabase `manual_status` only):
+ *   - Out for Delivery: Order is out for delivery (still pending)
+ *   - Delivered: Product is delivered and completed
  * - Manual override (`manual_status`) takes precedence over auto status.
  */
 export function computeOrderStatusMeta(order, todayIso = getLocalTodayIso()) {
@@ -84,8 +89,12 @@ export function computeOrderStatusMeta(order, todayIso = getLocalTodayIso()) {
   let autoEffectiveStatus = 'order_received';
   if (isAutoLate) {
     autoEffectiveStatus = 'late';
-  } else if (hasDo || order.auto_status === 'out_for_delivery') {
-    autoEffectiveStatus = 'out_for_delivery';
+  } else if (
+    hasDo ||
+    order.auto_status === 'ready_for_delivery' ||
+    order.auto_status === 'out_for_delivery'
+  ) {
+    autoEffectiveStatus = 'ready_for_delivery';
   } else if (hasInvoice || order.auto_status === 'ready_for_production') {
     autoEffectiveStatus = 'ready_for_production';
   }
@@ -93,19 +102,10 @@ export function computeOrderStatusMeta(order, todayIso = getLocalTodayIso()) {
   const manualStatus = order.manual_status || null;
   const effectiveStatus = manualStatus || autoEffectiveStatus;
 
-  // Determine whether this order counts as completed (sorts to bottom)
-  let isCompleted = false;
-  if (manualStatus === 'out_for_delivery') {
-    isCompleted = true;
-  } else if (manualStatus === 'order_received' || manualStatus === 'ready_for_production') {
-    isCompleted = false;
-  } else {
-    // Auto mode or manually marked Late: completed if Delivery Order has been issued
-    isCompleted = hasDo;
-  }
-
+  // Completed only once marked Delivered ("Product is delivered and its completed")
+  const isCompleted = effectiveStatus === 'delivered';
   const isLate = effectiveStatus === 'late';
-  const isDeliveredLate = isCompleted && isLate;
+  const isDeliveredLate = isCompleted && isAutoLate;
   const isOverduePending = !isCompleted && isLate;
 
   return {
@@ -116,6 +116,7 @@ export function computeOrderStatusMeta(order, todayIso = getLocalTodayIso()) {
     isManual: Boolean(manualStatus),
     isCompleted,
     isLate,
+    isAutoLate,
     isDeliveredLate,
     isOverduePending,
     isHighlightedRed: isLate,

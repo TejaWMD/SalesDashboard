@@ -263,6 +263,7 @@ function App() {
   // Order Tracking (SQL Accounting -> Sales Supabase, Admin only)
   const [orderTrackingData, setOrderTrackingData] = useState({ orders: [], syncedAt: null });
   const [isOrderTrackingLoading, setIsOrderTrackingLoading] = useState(false);
+  const [orderTrackingLastUpdated, setOrderTrackingLastUpdated] = useState('');
   const [orderTrackingError, setOrderTrackingError] = useState(null);
 
   // Fullscreen state
@@ -432,6 +433,10 @@ function App() {
     try {
       const res = await fetchOrderTrackingData();
       setOrderTrackingData(res);
+      const now = new Date();
+      setOrderTrackingLastUpdated(
+        now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      );
     } catch (err) {
       console.error('Failed to fetch Order Tracking data:', err);
       setOrderTrackingError(err?.message || 'Unable to load order tracking data.');
@@ -937,10 +942,19 @@ function App() {
   };
 
   const handleManualRefresh = () => {
-    loadData(false);
     if (isAdmin && activeView === 'order-tracking') {
       loadOrderTracking(false);
+      if (currentUserEmail) {
+        recordUserActivity({
+          email: currentUserEmail,
+          actionType: 'DATA_REFRESH',
+          location: currentLocationLabel,
+          details: 'Triggered manual Order Tracking data sync',
+        });
+      }
+      return;
     }
+    loadData(false);
     if (currentUserEmail) {
       recordUserActivity({
         email: currentUserEmail,
@@ -1164,9 +1178,13 @@ function App() {
             onSalesTeamTabChange={handleSalesTeamTabChange}
             collectionTeamTab={effectiveCollectionTeamTab}
             onCollectionTeamTabChange={handleCollectionTeamTabChange}
-            lastUpdated={lastUpdated}
+            lastUpdated={
+              activeView === 'order-tracking'
+                ? orderTrackingLastUpdated || lastUpdated
+                : lastUpdated
+            }
             onManualRefresh={handleManualRefresh}
-            isLoading={isLoading}
+            isLoading={activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading}
             isFullscreen={isFullscreen}
             onToggleFullscreen={handleToggleFullscreen}
             onLockDashboard={handleLockDashboard}
@@ -1217,10 +1235,8 @@ function App() {
           ) : activeView === 'order-tracking' && isAdmin ? (
             <OrderTrackingDashboard
               orders={orderTrackingData.orders}
-              syncedAt={orderTrackingData.syncedAt}
               loading={isOrderTrackingLoading}
               error={orderTrackingError}
-              onRefresh={() => loadOrderTracking(false)}
               onOrderUpdated={handleOrderTrackingUpdated}
               currentUserEmail={currentUserEmail}
             />

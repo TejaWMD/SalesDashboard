@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS public.sales_orders (
   auto_status TEXT NOT NULL DEFAULT 'order_received'
     CHECK (auto_status IN ('order_received', 'ready_for_production', 'out_for_delivery')),
   manual_status TEXT
-    CHECK (manual_status IS NULL OR manual_status IN ('order_received', 'ready_for_production', 'out_for_delivery', 'late')),
+    CHECK (manual_status IS NULL OR manual_status IN ('order_received', 'ready_for_production', 'ready_for_delivery', 'out_for_delivery', 'delivered', 'late')),
   manual_status_updated_by TEXT,
   manual_status_updated_at TIMESTAMPTZ,
   synced_at TIMESTAMPTZ NOT NULL DEFAULT now(),

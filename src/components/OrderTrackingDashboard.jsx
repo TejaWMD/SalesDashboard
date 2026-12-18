@@ -34,23 +34,6 @@ function formatDateDisplay(isoStr) {
   return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
 }
 
-function formatSyncedTime(isoStr) {
-  if (!isoStr) return 'Not synced yet';
-  try {
-    const dt = new Date(isoStr);
-    if (Number.isNaN(dt.getTime())) return isoStr;
-    return dt.toLocaleString('en-MY', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return isoStr;
-  }
-}
-
 function StatusBadgeMenu({
   order,
   meta,
@@ -75,12 +58,14 @@ function StatusBadgeMenu({
   const badgeToneClass = `ot-badge--${meta.effectiveStatus}`;
 
   let tooltipText = meta.effectiveLabel;
-  if (meta.isDeliveredLate) {
-    tooltipText = `Delivered Late (DO issued ${meta.deliveryDays} days after SO)`;
-  } else if (meta.isOverduePending) {
-    tooltipText = `Overdue: ${meta.daysElapsed} days since SO (limit: 7 days)`;
+  if (meta.isLate && order.has_do && meta.deliveryDays !== null) {
+    tooltipText = `Late: DO issued ${meta.deliveryDays} days after SO (limit: 7 days)`;
+  } else if (meta.isLate) {
+    tooltipText = `Late: ${meta.daysElapsed} days since SO (limit: 7 days)`;
   } else if (meta.isCompleted && meta.deliveryDays !== null) {
-    tooltipText = `Delivered in ${meta.deliveryDays} day${meta.deliveryDays === 1 ? '' : 's'}`;
+    tooltipText = `Delivered (DO issued in ${meta.deliveryDays} day${meta.deliveryDays === 1 ? '' : 's'})`;
+  } else if (order.has_do && meta.deliveryDays !== null) {
+    tooltipText = `${meta.effectiveLabel} (DO issued in ${meta.deliveryDays} day${meta.deliveryDays === 1 ? '' : 's'})`;
   }
   if (meta.isManual) {
     tooltipText += ` • Manually set (Auto: ${meta.autoLabel})`;
@@ -105,7 +90,7 @@ function StatusBadgeMenu({
         <span className="ot-badge-text">
           {isSaving ? 'Saving...' : meta.effectiveLabel}
         </span>
-        {meta.isDeliveredLate && !isSaving && (
+        {meta.isLate && order.has_do && !isSaving && (
           <span className="ot-badge-subtag">DO</span>
         )}
         <svg
@@ -137,10 +122,13 @@ function StatusBadgeMenu({
                 className={`ot-status-option ot-status-option--${opt.value} ${
                   isSelected ? 'selected' : ''
                 }`}
-                onClick={() => onSelectStatus(order, opt.value)}
+                onClick={() => onSelectStatus(order, meta, opt)}
               >
                 <span className={`ot-option-dot ot-option-dot--${opt.value}`} />
                 <span className="ot-option-label">{opt.label}</span>
+                <span className={`ot-option-mode ot-option-mode--${opt.mode}`}>
+                  {opt.mode === 'manual' ? 'Manual' : 'Auto'}
+                </span>
                 {isSelected && <span className="ot-option-check">✓</span>}
               </button>
             );
@@ -152,7 +140,7 @@ function StatusBadgeMenu({
               <button
                 type="button"
                 className="ot-status-option ot-status-option--reset"
-                onClick={() => onSelectStatus(order, null)}
+                onClick={() => onSelectStatus(order, meta, null)}
               >
                 <span className="ot-option-label">
                   Reset to Auto ({meta.autoLabel})
@@ -168,10 +156,8 @@ function StatusBadgeMenu({
 
 function OrderTrackingDashboard({
   orders = [],
-  syncedAt = null,
   loading = false,
   error = null,
-  onRefresh,
   onOrderUpdated,
   currentUserEmail = '',
 }) {
@@ -203,44 +189,53 @@ function OrderTrackingDashboard({
         : enrichedOrders.filter((e) => e.order.source_db === sourceFilter);
 
     let pendingCount = 0;
-    let overduePendingCount = 0;
-    let deliveredLateCount = 0;
+    let lateCount = 0;
     let completedCount = 0;
+    const byStatus = {
+      order_received: 0,
+      ready_for_production: 0,
+      ready_for_delivery: 0,
+      out_for_delivery: 0,
+      delivered: 0,
+      late: 0,
+    };
 
     for (const { meta } of scoped) {
+      if (byStatus[meta.effectiveStatus] !== undefined) {
+        byStatus[meta.effectiveStatus] += 1;
+      }
       if (meta.isCompleted) {
         completedCount += 1;
-        if (meta.isDeliveredLate) deliveredLateCount += 1;
+      } else if (meta.isLate) {
+        lateCount += 1;
       } else {
         pendingCount += 1;
-        if (meta.isOverduePending) overduePendingCount += 1;
       }
     }
 
     return {
       total: scoped.length,
       pending: pendingCount,
-      overduePending: overduePendingCount,
-      lateTotal: overduePendingCount + deliveredLateCount,
+      lateTotal: lateCount,
       completed: completedCount,
+      byStatus,
     };
   }, [enrichedOrders, sourceFilter]);
 
   // Filter and sort:
-  // 1. Incomplete orders on TOP (Late/overdue first, oldest overdue first; then other pending newest first)
-  // 2. Completed orders at BOTTOM (newest first)
+  // 1. Pending / In Progress orders on TOP (descending by date)
+  // 2. Red (Late) orders in MIDDLE (descending by date)
+  // 3. Completed (Delivered) orders at BOTTOM (descending by date)
   const filteredAndSorted = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     const filtered = enrichedOrders.filter(({ order, meta }) => {
       if (sourceFilter !== 'ALL' && order.source_db !== sourceFilter) return false;
 
-      if (statusFilter === 'PENDING' && meta.isCompleted) return false;
-      if (statusFilter === 'COMPLETED' && !meta.isCompleted) return false;
+      if (statusFilter === 'PENDING' && (meta.isCompleted || meta.isLate)) return false;
       if (
         statusFilter !== 'ALL' &&
         statusFilter !== 'PENDING' &&
-        statusFilter !== 'COMPLETED' &&
         meta.effectiveStatus !== statusFilter
       ) {
         return false;
@@ -265,32 +260,32 @@ function OrderTrackingDashboard({
       return true;
     });
 
+    const getSortTier = (meta) => {
+      if (!meta.isCompleted && !meta.isLate) return 0; // Pending / In Progress on top
+      if (meta.isLate) return 1; // Red (Late) in middle
+      return 2; // Completed (Delivered) at bottom
+    };
+
     filtered.sort((a, b) => {
-      // Incomplete first, completed at bottom
-      if (a.meta.isCompleted !== b.meta.isCompleted) {
-        return a.meta.isCompleted ? 1 : -1;
+      const tierDiff = getSortTier(a.meta) - getSortTier(b.meta);
+      if (tierDiff !== 0) return tierDiff;
+
+      const dateA = String(a.order.doc_date || '').slice(0, 10);
+      const dateB = String(b.order.doc_date || '').slice(0, 10);
+      if (dateA !== dateB) {
+        if (!dateA) return 1;
+        if (!dateB) return -1;
+        return dateB.localeCompare(dateA);
       }
 
-      // Within incomplete: overdue/late orders pinned at the very top (oldest first)
-      if (!a.meta.isCompleted) {
-        if (a.meta.isLate !== b.meta.isLate) {
-          return a.meta.isLate ? -1 : 1;
-        }
-        if (a.meta.isLate && b.meta.isLate) {
-          const dateCmpAsc = String(a.order.doc_date || '').localeCompare(
-            String(b.order.doc_date || '')
-          );
-          if (dateCmpAsc !== 0) return dateCmpAsc;
-          return String(a.order.doc_no || '').localeCompare(String(b.order.doc_no || ''));
-        }
-      }
-
-      // Default ordering within group: newest date first, then doc_no descending
-      const dateCmpDesc = String(b.order.doc_date || '').localeCompare(
-        String(a.order.doc_date || '')
+      const docNoCmp = String(b.order.doc_no || '').localeCompare(
+        String(a.order.doc_no || ''),
+        undefined,
+        { numeric: true, sensitivity: 'base' }
       );
-      if (dateCmpDesc !== 0) return dateCmpDesc;
-      return String(b.order.doc_no || '').localeCompare(String(a.order.doc_no || ''));
+      if (docNoCmp !== 0) return docNoCmp;
+
+      return (Number(b.order.doc_key) || 0) - (Number(a.order.doc_key) || 0);
     });
 
     return filtered;
@@ -318,13 +313,20 @@ function OrderTrackingDashboard({
     });
   };
 
-  const handleStatusChange = async (order, nextManualStatus) => {
+  const handleStatusChange = async (order, meta, selectedOption) => {
     setOpenMenuOrderId(null);
     setToastError(null);
 
-    // If selecting the same status that is already active in auto mode (and not currently manual),
-    // still allow explicitly setting it or skip no-op when manual already matches
-    if (order.manual_status === nextManualStatus) {
+    // If user picks an Auto status that already matches the current SQL Auto status,
+    // clear manual_status back to null so future SQL updates keep auto-updating.
+    const nextManualStatus =
+      selectedOption === null
+        ? null
+        : selectedOption.mode === 'auto' && selectedOption.value === meta.autoEffectiveStatus
+          ? null
+          : selectedOption.value;
+
+    if ((order.manual_status || null) === nextManualStatus) {
       return;
     }
 
@@ -368,49 +370,41 @@ function OrderTrackingDashboard({
     <div className="ot-dashboard">
       {/* Top Control & Filter Bar */}
       <div className="ot-top-bar">
-        <div className="ot-title-group">
-          <div className="ot-title-row">
-            <h2 className="ot-title">Order Tracking</h2>
-            <span className="ot-sync-pill" title={syncedAt || ''}>
-              SQL Sync: {formatSyncedTime(syncedAt)}
-            </span>
-          </div>
-          <div className="ot-summary-pills">
-            <button
-              type="button"
-              className={`ot-stat-pill ${statusFilter === 'ALL' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('ALL')}
-            >
-              All <strong>{summaryStats.total}</strong>
-            </button>
-            <button
-              type="button"
-              className={`ot-stat-pill ot-stat-pill--pending ${
-                statusFilter === 'PENDING' ? 'active' : ''
-              }`}
-              onClick={() => setStatusFilter('PENDING')}
-            >
-              In Progress <strong>{summaryStats.pending}</strong>
-            </button>
-            <button
-              type="button"
-              className={`ot-stat-pill ot-stat-pill--late ${
-                statusFilter === 'late' ? 'active' : ''
-              }`}
-              onClick={() => setStatusFilter('late')}
-            >
-              Late (&gt;7d) <strong>{summaryStats.lateTotal}</strong>
-            </button>
-            <button
-              type="button"
-              className={`ot-stat-pill ot-stat-pill--completed ${
-                statusFilter === 'COMPLETED' ? 'active' : ''
-              }`}
-              onClick={() => setStatusFilter('COMPLETED')}
-            >
-              Completed <strong>{summaryStats.completed}</strong>
-            </button>
-          </div>
+        <div className="ot-summary-pills">
+          <button
+            type="button"
+            className={`ot-stat-pill ${statusFilter === 'ALL' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('ALL')}
+          >
+            All <strong>{summaryStats.total}</strong>
+          </button>
+          <button
+            type="button"
+            className={`ot-stat-pill ot-stat-pill--pending ${
+              statusFilter === 'PENDING' ? 'active' : ''
+            }`}
+            onClick={() => setStatusFilter('PENDING')}
+          >
+            In Progress <strong>{summaryStats.pending}</strong>
+          </button>
+          <button
+            type="button"
+            className={`ot-stat-pill ot-stat-pill--late ${
+              statusFilter === 'late' ? 'active' : ''
+            }`}
+            onClick={() => setStatusFilter('late')}
+          >
+            Late (&gt;7d) <strong>{summaryStats.lateTotal}</strong>
+          </button>
+          <button
+            type="button"
+            className={`ot-stat-pill ot-stat-pill--completed ${
+              statusFilter === 'delivered' ? 'active' : ''
+            }`}
+            onClick={() => setStatusFilter('delivered')}
+          >
+            Completed <strong>{summaryStats.completed}</strong>
+          </button>
         </div>
 
         <div className="ot-controls-actions">
@@ -461,29 +455,23 @@ function OrderTrackingDashboard({
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="PENDING">Not Completed Only</option>
-            <option value="COMPLETED">Completed Only</option>
-            {ORDER_STATUS_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
+            <option value="ALL">All Statuses ({summaryStats.total})</option>
+            <option value="PENDING">In Progress ({summaryStats.pending})</option>
+            {ORDER_STATUS_OPTIONS.map((opt) => {
+              const count = summaryStats.byStatus[opt.value] ?? 0;
+              const label =
+                opt.value === 'delivered'
+                  ? 'Delivered (Completed)'
+                  : opt.value === 'late'
+                    ? 'Late (>7d)'
+                    : opt.label;
+              return (
+                <option key={opt.value} value={opt.value}>
+                  {label} ({count})
+                </option>
+              );
+            })}
           </select>
-
-          {/* Manual Refresh Button */}
-          {onRefresh && (
-            <button
-              type="button"
-              className="ot-refresh-btn"
-              onClick={onRefresh}
-              disabled={loading}
-              title="Refresh orders from Supabase"
-            >
-              <span className={loading ? 'ot-spin' : ''}>↻</span>
-              <span>{loading ? 'Loading...' : 'Refresh'}</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -551,14 +539,16 @@ function OrderTrackingDashboard({
                   const prevRow = idx > 0 ? pageRows[idx - 1] : null;
                   const showCompletedDivider =
                     meta.isCompleted &&
-                    (prevRow ? !prevRow.meta.isCompleted : safePage > 1 && !filteredAndSorted[(safePage - 1) * pageSize - 1]?.meta.isCompleted);
+                    (prevRow
+                      ? !prevRow.meta.isCompleted
+                      : safePage > 1 &&
+                        !filteredAndSorted[(safePage - 1) * pageSize - 1]?.meta.isCompleted);
 
                   const rowClasses = [
                     'ot-order-row',
                     isExpanded ? 'ot-order-row--expanded' : '',
-                    meta.isOverduePending ? 'ot-order-row--overdue' : '',
-                    meta.isDeliveredLate ? 'ot-order-row--delivered-late' : '',
-                    meta.isCompleted && !meta.isDeliveredLate ? 'ot-order-row--completed' : '',
+                    meta.isHighlightedRed ? 'ot-order-row--overdue' : '',
+                    meta.isCompleted ? 'ot-order-row--completed' : '',
                   ]
                     .filter(Boolean)
                     .join(' ');
@@ -649,7 +639,7 @@ function OrderTrackingDashboard({
                                   <span className="ot-meta-label">Lead Time:</span>
                                   <span
                                     className={`ot-meta-val ${
-                                      meta.isLate ? 'ot-meta-val--late' : ''
+                                      meta.isLate || meta.isDeliveredLate ? 'ot-meta-val--late' : ''
                                     }`}
                                   >
                                     {meta.deliveryDays !== null
