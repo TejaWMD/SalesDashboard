@@ -98,6 +98,8 @@ export function formatDashboardLocation(
       return 'Payment Update Tracking';
     case 'online':
       return 'Online Sales (Shopee & TikTok)';
+    case 'order-tracking':
+      return 'Order Tracking';
     case 'admin':
       return 'Admin Activity Tracker';
     default:

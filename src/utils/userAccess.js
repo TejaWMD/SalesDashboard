@@ -61,7 +61,7 @@ export function getUserRoleGroup(session) {
  */
 export function getAllowedViewsForRole(roleGroup) {
   if (roleGroup === 'admin') {
-    return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'admin'];
+    return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
   }
   if (roleGroup === 'ar') {
     return ['homepage', 'kpi', 'collection', 'credit-note', 'payment-update'];

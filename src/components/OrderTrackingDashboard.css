@@ -1,0 +1,976 @@
+/* src/components/OrderTrackingDashboard.css */
+
+.ot-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   TOP BAR & FILTERS
+   ========================================================================= */
+.ot-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  background: var(--bg-card-translucent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 14px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+}
+
+.ot-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ot-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ot-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+}
+
+.ot-sync-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.ot-summary-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ot-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+  color: var(--text-body);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ot-stat-pill strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+}
+
+.ot-stat-pill:hover {
+  border-color: var(--color-blue);
+}
+
+.ot-stat-pill.active {
+  background: var(--color-blue);
+  border-color: var(--color-blue);
+  color: #ffffff;
+}
+
+.ot-stat-pill--late {
+  color: #a63226;
+  background: rgba(191, 81, 68, 0.08);
+  border-color: rgba(191, 81, 68, 0.28);
+}
+
+.ot-stat-pill--late.active {
+  background: #bf5144;
+  border-color: #bf5144;
+  color: #ffffff;
+}
+
+.ot-stat-pill--completed {
+  color: #216134;
+  background: rgba(47, 122, 68, 0.08);
+  border-color: rgba(47, 122, 68, 0.28);
+}
+
+.ot-stat-pill--completed.active {
+  background: #2f7a44;
+  border-color: #2f7a44;
+  color: #ffffff;
+}
+
+.ot-controls-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ot-search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 5px 10px;
+  transition: all 0.18s ease;
+}
+
+.ot-search-box:focus-within {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 2px rgba(10, 56, 125, 0.15);
+  background: #ffffff;
+}
+
+.ot-search-icon {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.ot-search-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  width: 195px;
+}
+
+.ot-search-input::placeholder {
+  color: var(--text-dim);
+}
+
+.ot-clear-search {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.75rem;
+}
+
+.ot-clear-search:hover {
+  color: var(--text-main);
+}
+
+.ot-source-pills {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ot-source-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ot-source-pill:hover {
+  color: var(--text-main);
+}
+
+.ot-source-pill.active {
+  background: var(--color-blue);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.ot-status-filter-select {
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: var(--text-main);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.ot-status-filter-select:focus {
+  border-color: var(--color-blue);
+}
+
+.ot-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-blue);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.16s ease, transform 0.12s ease;
+}
+
+.ot-refresh-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.ot-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.ot-spin {
+  display: inline-block;
+  animation: otSpin 0.9s linear infinite;
+}
+
+@keyframes otSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ot-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fdeceb;
+  border: 1px solid rgba(191, 81, 68, 0.4);
+  color: #8f2419;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ot-error-dismiss {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+/* =========================================================================
+   MAIN TABLE CARD
+   ========================================================================= */
+.ot-table-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.ot-table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.ot-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #eef4fc;
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.ot-table thead th.ot-col-amount {
+  text-align: right;
+}
+
+.ot-table thead th.ot-col-status {
+  text-align: center;
+}
+
+.ot-col-expand {
+  width: 36px;
+  padding-left: 12px !important;
+  padding-right: 4px !important;
+  text-align: center;
+}
+
+.ot-col-so {
+  min-width: 165px;
+  white-space: nowrap;
+}
+
+.ot-col-date {
+  min-width: 115px;
+  white-space: nowrap;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.ot-col-company {
+  min-width: 240px;
+}
+
+.ot-col-amount {
+  min-width: 130px;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.ot-col-status {
+  min-width: 190px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Order Rows */
+.ot-order-row {
+  cursor: pointer;
+  border-bottom: 1px solid rgba(7, 43, 97, 0.08);
+  transition: background-color 0.14s ease;
+}
+
+.ot-order-row td {
+  padding: 10px 14px;
+  vertical-align: middle;
+}
+
+.ot-order-row:hover {
+  background-color: #f4f8ff;
+}
+
+.ot-order-row--expanded {
+  background-color: #edf4ff;
+}
+
+/* Red highlight for >7 days overdue (incomplete) */
+.ot-order-row--overdue {
+  background-color: rgba(220, 38, 38, 0.11);
+  box-shadow: inset 4px 0 0 #dc2626;
+}
+
+.ot-order-row--overdue:hover {
+  background-color: rgba(220, 38, 38, 0.17);
+}
+
+.ot-order-row--overdue .ot-so-no,
+.ot-order-row--overdue .ot-company-name {
+  color: #8f1d1d;
+}
+
+/* Red highlight for delivered late (completed at bottom) */
+.ot-order-row--delivered-late {
+  background-color: rgba(220, 38, 38, 0.075);
+  box-shadow: inset 4px 0 0 rgba(220, 38, 38, 0.6);
+}
+
+.ot-order-row--delivered-late:hover {
+  background-color: rgba(220, 38, 38, 0.12);
+}
+
+/* Completed on-time rows at bottom */
+.ot-order-row--completed {
+  background-color: #fafcff;
+}
+
+.ot-order-row--completed td {
+  color: var(--text-muted);
+}
+
+.ot-order-row--completed .ot-col-amount {
+  color: var(--text-body);
+}
+
+/* Completed Section Divider */
+.ot-section-divider-row td {
+  padding: 6px 14px;
+  background: #f1f5fb;
+  border-top: 2px solid rgba(7, 43, 97, 0.14);
+  border-bottom: 1px solid rgba(7, 43, 97, 0.1);
+}
+
+.ot-section-divider-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* Chevron & SO primary cell */
+.ot-chevron {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+
+.ot-chevron.expanded {
+  transform: rotate(90deg);
+  color: var(--color-blue);
+}
+
+.ot-so-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ot-so-no {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: var(--text-main);
+  font-size: 0.82rem;
+}
+
+.ot-db-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+
+.ot-db-tag--wmg {
+  background: rgba(10, 56, 125, 0.11);
+  color: #0a387d;
+}
+
+.ot-db-tag--wmd {
+  background: rgba(200, 146, 0, 0.18);
+  color: #7c5600;
+}
+
+.ot-company-name {
+  font-weight: 700;
+  color: var(--text-main);
+  display: inline-block;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* =========================================================================
+   EDITABLE STATUS BADGE & POPOVER MENU
+   ========================================================================= */
+.ot-badge-cell {
+  position: relative;
+  display: inline-block;
+}
+
+.ot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  white-space: nowrap;
+}
+
+.ot-badge:hover:not(:disabled) {
+  filter: brightness(0.96);
+  box-shadow: 0 2px 6px rgba(7, 43, 97, 0.14);
+}
+
+.ot-badge:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ot-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ot-badge-subtag {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #991b1b;
+  letter-spacing: 0.03em;
+}
+
+.ot-badge-caret {
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+
+.ot-badge-caret.open {
+  transform: rotate(180deg);
+}
+
+.ot-badge--order_received {
+  background: #e8f0fe;
+  color: #174ea6;
+  border-color: rgba(23, 78, 166, 0.25);
+}
+
+.ot-badge--order_received .ot-badge-dot {
+  background: #1a73e8;
+}
+
+.ot-badge--ready_for_production {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.28);
+}
+
+.ot-badge--ready_for_production .ot-badge-dot {
+  background: #d97706;
+}
+
+.ot-badge--out_for_delivery {
+  background: #dcfce7;
+  color: #166534;
+  border-color: rgba(22, 101, 52, 0.25);
+}
+
+.ot-badge--out_for_delivery .ot-badge-dot {
+  background: #16a34a;
+}
+
+.ot-badge--late {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+.ot-badge--late .ot-badge-dot {
+  background: #dc2626;
+}
+
+.ot-badge--manual {
+  box-shadow: inset 0 0 0 1px rgba(7, 43, 97, 0.2);
+}
+
+.ot-status-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 5px);
+  z-index: 30;
+  min-width: 195px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 10px 28px rgba(7, 43, 97, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.ot-status-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.ot-status-option:hover {
+  background: #f1f6fd;
+}
+
+.ot-status-option.selected {
+  background: #e6eefb;
+  font-weight: 800;
+}
+
+.ot-option-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ot-option-dot--order_received {
+  background: #1a73e8;
+}
+
+.ot-option-dot--ready_for_production {
+  background: #d97706;
+}
+
+.ot-option-dot--out_for_delivery {
+  background: #16a34a;
+}
+
+.ot-option-dot--late {
+  background: #dc2626;
+}
+
+.ot-option-label {
+  flex: 1;
+}
+
+.ot-option-check {
+  color: var(--color-blue);
+  font-weight: 900;
+}
+
+.ot-status-menu-divider {
+  height: 1px;
+  background: rgba(7, 43, 97, 0.1);
+  margin: 3px 4px;
+}
+
+.ot-status-option--reset {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+/* =========================================================================
+   EXPANDED SKU DETAIL DRAWER
+   ========================================================================= */
+.ot-detail-row {
+  background: #f6f9fe;
+  border-bottom: 2px solid rgba(7, 43, 97, 0.12);
+}
+
+.ot-detail-cell {
+  padding: 0 !important;
+}
+
+.ot-detail-panel {
+  padding: 12px 18px 16px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ot-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.ot-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.ot-meta-label {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.ot-meta-val {
+  color: var(--text-main);
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.ot-meta-val--late {
+  color: #b91c1c;
+}
+
+.ot-sku-table-wrap {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.ot-sku-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.ot-sku-table thead th {
+  position: static;
+  background: #f3f7fd;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ot-sku-table thead th.num,
+.ot-sku-table tbody td.num {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+
+.ot-sku-table tbody tr {
+  border-bottom: 1px solid rgba(7, 43, 97, 0.06);
+}
+
+.ot-sku-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.ot-sku-table tbody td {
+  padding: 7px 12px;
+  color: var(--text-body);
+}
+
+.ot-sku-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: var(--color-blue) !important;
+  white-space: nowrap;
+}
+
+.ot-sku-desc {
+  font-weight: 600;
+  color: var(--text-main) !important;
+  min-width: 200px;
+}
+
+.ot-uom {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ot-delivered-qty {
+  color: #166534 !important;
+  font-weight: 700;
+}
+
+.ot-balance-pending {
+  color: #b45309 !important;
+  font-weight: 800;
+}
+
+.ot-balance-done {
+  color: #166534 !important;
+  font-weight: 700;
+}
+
+.ot-sku-amount {
+  font-weight: 800;
+  color: var(--text-main) !important;
+}
+
+.ot-sku-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   EMPTY STATE & PAGINATION FOOTER
+   ========================================================================= */
+.ot-empty-cell {
+  padding: 46px 20px !important;
+  text-align: center;
+}
+
+.ot-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ot-empty-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.ot-empty-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  max-width: 520px;
+  line-height: 1.45;
+}
+
+.ot-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #f8fbff;
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.ot-pagination-info {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ot-pagination-info strong {
+  color: var(--text-main);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.ot-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ot-pagesize-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ot-pagesize-select {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.ot-page-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ot-arrow-btn {
+  width: 34px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ot-arrow-btn:hover:not(:disabled) {
+  background: var(--color-blue);
+  border-color: var(--color-blue);
+  color: #ffffff;
+}
+
+.ot-arrow-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ot-page-indicator {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-body);
+  font-family: 'JetBrains Mono', monospace;
+  min-width: 92px;
+  text-align: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .ot-top-bar {
+    padding: 10px;
+  }
+
+  .ot-search-input {
+    width: 145px;
+  }
+
+  .ot-detail-panel {
+    padding: 10px 12px 14px 14px;
+  }
+
+  .ot-company-name {
+    max-width: 180px;
+  }
+}

@@ -34,6 +34,11 @@ const NAV_ITEMS = [
     label: 'Online',
     icon: '🛒',
   },
+  {
+    id: 'order-tracking',
+    label: 'Orders',
+    icon: '📦',
+  },
 ];
 
 function Sidebar({

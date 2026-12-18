@@ -26,6 +26,7 @@ import PaymentUpdateTable from './components/PaymentUpdateTable';
 import CreditNoteDashboard from './components/CreditNoteDashboard';
 import CreditNoteTableDashboard from './components/CreditNoteTableDashboard';
 import OnlineSalesDashboard from './components/OnlineSalesDashboard';
+import OrderTrackingDashboard from './components/OrderTrackingDashboard';
 import AdminActivityDashboard from './components/AdminActivityDashboard';
 import MonthlyReportModal from './components/MonthlyReportModal';
 import TvControls from './components/TvControls';
@@ -51,6 +52,7 @@ import {
   getDefaultOnlineTab,
 } from './utils/fetchSheet';
 import { fetchPaymentUpdateData } from './utils/fetchPaymentUpdate';
+import { fetchOrderTrackingData } from './utils/fetchOrderTracking';
 import {
   fetchAllCreditNoteData,
   getDefaultCnMonth,
@@ -68,7 +70,7 @@ import './styles.css';
 
 const AUTO_REFRESH_INTERVAL_MS = 60000; // 60 seconds auto-sync
 const HEARTBEAT_INTERVAL_MS = 12000; // 12 seconds presence heartbeat
-const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'admin'];
+const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
 const VIEW_STATE_STORAGE_KEY = 'wmd_sales_dashboard_view_state';
 
 function readSavedViewState() {
@@ -258,6 +260,11 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState('');
   const [error, setError] = useState(null);
 
+  // Order Tracking (SQL Accounting -> Sales Supabase, Admin only)
+  const [orderTrackingData, setOrderTrackingData] = useState({ orders: [], syncedAt: null });
+  const [isOrderTrackingLoading, setIsOrderTrackingLoading] = useState(false);
+  const [orderTrackingError, setOrderTrackingError] = useState(null);
+
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -417,6 +424,38 @@ function App() {
       setIsLoading(false);
     }
   }, []);
+
+  // Fetch Order Tracking data from Sales Supabase (Admin only)
+  const loadOrderTracking = useCallback(async (isSilent = false) => {
+    if (!isSilent) setIsOrderTrackingLoading(true);
+    setOrderTrackingError(null);
+    try {
+      const res = await fetchOrderTrackingData();
+      setOrderTrackingData(res);
+    } catch (err) {
+      console.error('Failed to fetch Order Tracking data:', err);
+      setOrderTrackingError(err?.message || 'Unable to load order tracking data.');
+    } finally {
+      setIsOrderTrackingLoading(false);
+    }
+  }, []);
+
+  const handleOrderTrackingUpdated = useCallback((orderId, patch) => {
+    setOrderTrackingData((prev) => ({
+      ...prev,
+      orders: (prev.orders || []).map((o) => (o.id === orderId ? { ...o, ...patch } : o)),
+    }));
+  }, []);
+
+  // Load Order Tracking when Admin opens it & keep refreshed every 60s
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || activeView !== 'order-tracking') return undefined;
+    loadOrderTracking(false);
+    const timer = setInterval(() => {
+      loadOrderTracking(true);
+    }, AUTO_REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, isAdmin, activeView, loadOrderTracking]);
 
   // Initial load & automatic refresh every 60s
   useEffect(() => {
@@ -899,6 +938,9 @@ function App() {
 
   const handleManualRefresh = () => {
     loadData(false);
+    if (isAdmin && activeView === 'order-tracking') {
+      loadOrderTracking(false);
+    }
     if (currentUserEmail) {
       recordUserActivity({
         email: currentUserEmail,
@@ -1065,6 +1107,7 @@ function App() {
                 {activeView === 'credit-note' && '🧾'}
                 {activeView === 'payment-update' && '📝'}
                 {activeView === 'online' && '🛒'}
+                {activeView === 'order-tracking' && '📦'}
                 {activeView === 'admin' && '🛡️'}
               </div>
               <div>
@@ -1076,6 +1119,7 @@ function App() {
                   {activeView === 'credit-note' && 'Credit Note'}
                   {activeView === 'payment-update' && 'Updates'}
                   {activeView === 'online' && 'Online'}
+                  {activeView === 'order-tracking' && 'Orders'}
                   {activeView === 'admin' && 'Activity'}
                 </h1>
               </div>
@@ -1169,6 +1213,16 @@ function App() {
               activeTeamTab={effectiveHomepageTeamTab}
               roleGroup={roleGroup}
               isLoading={isLoading}
+            />
+          ) : activeView === 'order-tracking' && isAdmin ? (
+            <OrderTrackingDashboard
+              orders={orderTrackingData.orders}
+              syncedAt={orderTrackingData.syncedAt}
+              loading={isOrderTrackingLoading}
+              error={orderTrackingError}
+              onRefresh={() => loadOrderTracking(false)}
+              onOrderUpdated={handleOrderTrackingUpdated}
+              currentUserEmail={currentUserEmail}
             />
           ) : activeView === 'admin' && isAdmin ? (
             <AdminActivityDashboard currentUserEmail={currentUserEmail} />
