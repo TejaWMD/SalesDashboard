@@ -356,14 +356,16 @@ export async function fetchCnMonthTab(monthConfig, storeMap = new Map()) {
  * Returns flat rows, indexed by month code, plus ordered available month codes.
  */
 export async function fetchAllCreditNoteData(monthsConfig = CN_MONTHS) {
-  const storeMap = await fetchStoreNameMapping();
-
-  const results = await Promise.allSettled(
-    monthsConfig.map(async (monthCfg) => ({
-      monthCfg,
-      rows: await fetchCnMonthTab(monthCfg, storeMap),
-    }))
-  );
+  // Fetch Store Names (T) and all monthly CN tabs in parallel (instead of waterfall)
+  const [storeMap, results] = await Promise.all([
+    fetchStoreNameMapping(),
+    Promise.allSettled(
+      monthsConfig.map(async (monthCfg) => ({
+        monthCfg,
+        rows: await fetchCnMonthTab(monthCfg),
+      }))
+    ),
+  ]);
 
   const byMonth = {};
   const allRows = [];
@@ -372,8 +374,17 @@ export async function fetchAllCreditNoteData(monthsConfig = CN_MONTHS) {
   results.forEach((res) => {
     if (res.status === 'fulfilled' && res.value) {
       const { monthCfg, rows } = res.value;
-      byMonth[monthCfg.code] = rows;
-      allRows.push(...rows);
+      const mappedRows =
+        storeMap.size > 0
+          ? rows.map((row) => {
+              const mappedOutlet = storeMap.get(normalizeKey(row.customer));
+              return mappedOutlet
+                ? { ...row, mainOutlet: mappedOutlet, isMappedOutlet: true }
+                : row;
+            })
+          : rows;
+      byMonth[monthCfg.code] = mappedRows;
+      allRows.push(...mappedRows);
       availableMonths.push(monthCfg.code);
     } else if (res.status === 'rejected') {
       console.warn('Failed to load CN month tab:', res.reason);

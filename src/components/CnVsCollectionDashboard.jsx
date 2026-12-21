@@ -295,40 +295,64 @@ function CnVsCollectionDashboard({
             </span>
           </div>
 
-          <div className="cn-col-search">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              aria-label="Search customers"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                className="cn-col-search-clear"
-                onClick={() => setSearchTerm('')}
-                title="Clear search"
+          <div className="cn-col-bar-controls">
+            <div className="cn-col-search">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                aria-hidden="true"
               >
-                ✕
-              </button>
-            )}
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search customer, outlet, reason..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search customers"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="cn-col-search-clear"
+                  onClick={() => setSearchTerm('')}
+                  title="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Mobile-only sort picker (desktop/tablet sorts via column headers) */}
+            <div className="cn-col-mobile-sort">
+              <select
+                className="cn-col-sort-select"
+                value={`${sortBy}:${sortOrder}`}
+                onChange={(e) => {
+                  const [col, ord] = e.target.value.split(':');
+                  setSortBy(col);
+                  setSortOrder(ord);
+                }}
+                aria-label="Sort customers"
+              >
+                <option value="cnTotal:desc">Sort: Highest CN (RM)</option>
+                <option value="cnPct:desc">Sort: Highest CN %</option>
+                <option value="ivCollected:desc">Sort: Highest IV Collected</option>
+                <option value="actualCash:desc">Sort: Highest Actual</option>
+                <option value="target:desc">Sort: Highest Target</option>
+                <option value="customer:asc">Sort: Customer A → Z</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div className="cn-col-table-scroll">
+        {/* Desktop & Tablet Table (> 768px) */}
+        <div className="cn-col-table-scroll cn-col-desktop-only">
           <table className="master-data-table cn-col-table">
             <thead>
               <tr>
@@ -502,6 +526,160 @@ function CnVsCollectionDashboard({
               </tfoot>
             )}
           </table>
+        </div>
+
+        {/* Mobile Native Card View (<= 768px) */}
+        <div className="cn-col-mobile-list cn-col-mobile-only">
+          {filteredRows.length === 0 ? (
+            <div className="cn-col-mobile-empty">No matching records.</div>
+          ) : (
+            <>
+              {filteredRows.map((row) => {
+                const isExpanded = expandedKey === row.key;
+                const ratioTier = cnRatioStatus(row.cnPct);
+
+                return (
+                  <div
+                    key={row.key}
+                    className={`cn-col-mobile-card ${isExpanded ? 'cn-col-mobile-card--expanded' : ''}`}
+                  >
+                    <div
+                      className="cn-col-mobile-card-main"
+                      onClick={() => setExpandedKey(isExpanded ? null : row.key)}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isExpanded}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setExpandedKey(isExpanded ? null : row.key);
+                        }
+                      }}
+                    >
+                      <div className="cn-col-mobile-card-top">
+                        <div className="cn-col-mobile-customer">
+                          <span className={`cn-col-chevron ${isExpanded ? 'open' : ''}`}>▶</span>
+                          <span className="cn-col-mobile-name">{row.customer}</span>
+                          <span className="cn-col-count-pill">{row.cnCount}</span>
+                        </div>
+                        <span className={`cn-col-pct-badge cn-col-pct-badge--${ratioTier}`}>
+                          {row.cnPct !== null ? formatPercent(row.cnPct) : '—'}
+                        </span>
+                      </div>
+
+                      <div className="cn-col-mobile-metrics">
+                        <div className="cn-col-mobile-metric">
+                          <span className="cn-col-mobile-metric__label">CN Total</span>
+                          <span className="cn-col-mobile-metric__val cn-col-val-danger">
+                            {formatCurrency(row.cnTotal)}
+                          </span>
+                        </div>
+                        <div className="cn-col-mobile-metric">
+                          <span className="cn-col-mobile-metric__label">IV Collected</span>
+                          <span className="cn-col-mobile-metric__val cn-col-val-primary">
+                            {row.hasCollectionMatch ? formatCurrency(row.ivCollected) : '—'}
+                          </span>
+                        </div>
+                        <div className="cn-col-mobile-metric">
+                          <span className="cn-col-mobile-metric__label">Actual Cash</span>
+                          <span className="cn-col-mobile-metric__val cn-col-val-success">
+                            {row.hasCollectionMatch ? formatCurrency(row.actualCash) : '—'}
+                          </span>
+                        </div>
+                        <div className="cn-col-mobile-metric">
+                          <span className="cn-col-mobile-metric__label">Target</span>
+                          <span className="cn-col-mobile-metric__val cn-col-val-muted">
+                            {row.hasCollectionMatch ? formatCurrency(row.target) : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="cn-col-mobile-detail">
+                        <div className="cn-col-detail-grid">
+                          <div className="cn-col-detail-card">
+                            <div className="cn-col-detail-header">
+                              <span>Outlets ({row.subOutletCount})</span>
+                              <span>Amount</span>
+                            </div>
+                            <div className="cn-col-detail-list">
+                              {row.subOutlets.map((sub) => (
+                                <div key={sub.name} className="cn-col-detail-item">
+                                  <span className="cn-col-detail-item__name" title={sub.name}>
+                                    {sub.name}
+                                  </span>
+                                  <span className="cn-col-detail-item__vals">
+                                    <span className="cn-col-detail-item__meta">{sub.count}</span>
+                                    <span className="cn-col-detail-item__amt">
+                                      {formatCurrency(sub.total)}
+                                    </span>
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="cn-col-detail-card">
+                            <div className="cn-col-detail-header">
+                              <span>Reasons ({row.reasons.length})</span>
+                              <span>Amount</span>
+                            </div>
+                            <div className="cn-col-detail-list">
+                              {row.reasons.map((reas) => (
+                                <div key={reas.name} className="cn-col-detail-item">
+                                  <span className="cn-col-detail-item__name" title={reas.name}>
+                                    {reas.name}
+                                  </span>
+                                  <span className="cn-col-detail-item__vals">
+                                    <span className="cn-col-detail-item__meta">{reas.count}</span>
+                                    <span className="cn-col-detail-item__amt">
+                                      {formatCurrency(reas.total)}
+                                    </span>
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Mobile Total Summary Card */}
+              <div className="cn-col-mobile-total-card">
+                <div className="cn-col-mobile-total-head">
+                  <span>TOTAL ({filteredRows.length})</span>
+                  <span className="cn-col-mobile-total-pct">
+                    CN %:{' '}
+                    {filteredSummary.cnPct !== null
+                      ? formatPercent(filteredSummary.cnPct)
+                      : '—'}
+                  </span>
+                </div>
+                <div className="cn-col-mobile-total-grid">
+                  <div>
+                    <span className="cn-col-mobile-total-lbl">CN Total</span>
+                    <strong>{formatCurrency(filteredSummary.cnTotal)}</strong>
+                  </div>
+                  <div>
+                    <span className="cn-col-mobile-total-lbl">IV Collected</span>
+                    <strong>{formatCurrency(filteredSummary.ivCollected)}</strong>
+                  </div>
+                  <div>
+                    <span className="cn-col-mobile-total-lbl">Actual</span>
+                    <strong>{formatCurrency(filteredSummary.actualCash)}</strong>
+                  </div>
+                  <div>
+                    <span className="cn-col-mobile-total-lbl">Target</span>
+                    <strong>{formatCurrency(filteredSummary.target)}</strong>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

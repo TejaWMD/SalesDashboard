@@ -52,11 +52,20 @@ CREATE TABLE IF NOT EXISTS public.sales_orders (
     CHECK (manual_status IS NULL OR manual_status IN ('order_received', 'ready_for_production', 'ready_for_delivery', 'out_for_delivery', 'delivered', 'late')),
   manual_status_updated_by TEXT,
   manual_status_updated_at TIMESTAMPTZ,
+  delivery_remark TEXT,
+  delivery_remark_updated_by TEXT,
+  delivery_remark_updated_at TIMESTAMPTZ,
   synced_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT sales_orders_source_db_doc_key_key UNIQUE (source_db, doc_key)
 );
+
+-- Idempotent column additions for existing deployments
+ALTER TABLE public.sales_orders
+  ADD COLUMN IF NOT EXISTS delivery_remark TEXT,
+  ADD COLUMN IF NOT EXISTS delivery_remark_updated_by TEXT,
+  ADD COLUMN IF NOT EXISTS delivery_remark_updated_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_sales_orders_doc_date
   ON public.sales_orders (doc_date DESC);
@@ -124,8 +133,14 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.users TO anon, authenticated;
 
 REVOKE ALL ON public.sales_orders FROM anon, authenticated;
 GRANT SELECT ON public.sales_orders TO anon, authenticated;
-GRANT UPDATE (manual_status, manual_status_updated_by, manual_status_updated_at)
-  ON public.sales_orders TO anon, authenticated;
+GRANT UPDATE (
+  manual_status,
+  manual_status_updated_by,
+  manual_status_updated_at,
+  delivery_remark,
+  delivery_remark_updated_by,
+  delivery_remark_updated_at
+) ON public.sales_orders TO anon, authenticated;
 
 REVOKE ALL ON public.sales_order_items FROM anon, authenticated;
 GRANT SELECT ON public.sales_order_items TO anon, authenticated;

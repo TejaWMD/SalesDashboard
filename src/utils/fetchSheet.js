@@ -565,6 +565,25 @@ function normalizeRowKeys(rawRow) {
 }
 
 /**
+ * Fetch wrapper with an abort timeout so a slow/hung Google Sheets endpoint
+ * falls back promptly instead of stalling the dashboard indefinitely.
+ */
+async function fetchTextWithTimeout(url, timeoutMs = 15000) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      signal: controller?.signal,
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.text();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
  * 1. Fetches Sales Data from Sheet 1 ("Data for TV" tab)
  * Columns: Store, Person in Charge, Month, Target, Sales, S vs T %
  */
@@ -575,13 +594,10 @@ export async function fetchSalesData() {
 
   let csvText = '';
   try {
-    const response = await fetch(directExportUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    csvText = await response.text();
+    csvText = await fetchTextWithTimeout(directExportUrl);
   } catch (err) {
     console.warn('Direct export failed for Sales, trying gviz fallback...', err);
-    const response = await fetch(fallbackUrl, { cache: 'no-store' });
-    csvText = await response.text();
+    csvText = await fetchTextWithTimeout(fallbackUrl);
   }
 
   return new Promise((resolve, reject) => {
@@ -717,14 +733,10 @@ export async function fetchSeSalesData() {
 
   let csvText = '';
   try {
-    const response = await fetch(directExportUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    csvText = await response.text();
+    csvText = await fetchTextWithTimeout(directExportUrl);
   } catch (err) {
     console.warn('Direct export failed for SE Sales, trying gviz fallback...', err);
-    const response = await fetch(fallbackUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    csvText = await response.text();
+    csvText = await fetchTextWithTimeout(fallbackUrl);
   }
 
   return new Promise((resolve, reject) => {
@@ -890,11 +902,7 @@ export async function fetchPaymentData(monthRef = null) {
 
   for (const url of candidateUrls) {
     try {
-      const response = await fetch(url, { cache: 'no-store' });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const text = await response.text();
+      const text = await fetchTextWithTimeout(url);
       if (!isValidPaymentSummaryCsv(text)) {
         throw new Error(`Unexpected sheet structure for ${targetTab || targetGid}`);
       }
@@ -1210,42 +1218,87 @@ const ONLINE_MONTH_NAMES = [
   ['DECEMBER'],
 ];
 
-// Years searched for month tabs. Add more here when needed.
-const ONLINE_YEARS = [2026, 2027];
+// Dynamic year range starting at 2026 through next year (auto-extends into 2027, 2028, ...)
+const CURRENT_YEAR_NOW = new Date().getFullYear();
+const ONLINE_YEARS = Array.from(
+  { length: Math.max(2, CURRENT_YEAR_NOW - 2026 + 2) },
+  (_, idx) => 2026 + idx
+);
 
 // Every possible tab name in chronological order (alias names grouped together)
 const ONLINE_TAB_CANDIDATES = ONLINE_YEARS.flatMap((year) =>
   ONLINE_MONTH_NAMES.map((names) => names.map((n) => `${n} ${year}`))
 );
 
+const ONLINE_TABS_CACHE_KEY = 'wmd_online_tabs_cache_v1';
+const ONLINE_TABS_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+function readCachedOnlineTabs() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(ONLINE_TABS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      !Array.isArray(parsed.tabs) ||
+      parsed.tabs.length === 0 ||
+      Date.now() - (Number(parsed.savedAt) || 0) > ONLINE_TABS_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    return parsed.tabs;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedOnlineTabs(tabs) {
+  if (typeof window === 'undefined' || !Array.isArray(tabs) || tabs.length === 0) return;
+  try {
+    window.localStorage.setItem(
+      ONLINE_TABS_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), tabs })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 async function fetchOnlineTabCsv(tab) {
   const url =
     `https://docs.google.com/spreadsheets/d/${ONLINE_SHEET.id}` +
     `/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&_t=${Date.now()}`;
-  const response = await fetch(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.text();
+  return fetchTextWithTimeout(url, 12000);
 }
 
 /**
  * Discovers which month tabs exist in the online sales spreadsheet.
- * Google silently returns the first tab when a sheet name does not exist,
- * so a candidate counts as existing only if its content differs from that fallback.
- *
- * Pass the previously found tabs as `known` to only look for newer tabs
- * (e.g. a new DECEMBER 2026 tab) instead of re-checking everything.
+ * Uses a 6-hour localStorage cache and probes only a compact relevant window
+ * (Oct 2026 .. currentMonth + 1) instead of firing 25+ requests on every load.
  */
 export async function fetchOnlineTabs(known = []) {
-  let startIndex = 0;
+  // Fast path: return cached tabs immediately when available
+  if (known.length === 0) {
+    const cached = readCachedOnlineTabs();
+    if (cached) return cached;
+  }
+
+  let groups = [];
   if (known.length > 0) {
     const lastIdx = Math.max(
       ...known.map((k) => ONLINE_TAB_CANDIDATES.findIndex((g) => g.includes(k)))
     );
-    startIndex = lastIdx + 1;
+    const startIndex = Math.max(0, lastIdx + 1);
+    groups = ONLINE_TAB_CANDIDATES.slice(startIndex, startIndex + 2);
+  } else {
+    // Probe only from Oct 2026 (index 9) up to current month + 1 (max ~4-6 tabs instead of 24+)
+    const now = new Date();
+    const monthsSinceJan2026 = Math.max(0, (now.getFullYear() - 2026) * 12 + now.getMonth());
+    const startIdx = 9; // OCT 2026
+    const endIdx = Math.min(ONLINE_TAB_CANDIDATES.length, Math.max(startIdx + 3, monthsSinceJan2026 + 2));
+    groups = ONLINE_TAB_CANDIDATES.slice(startIdx, endIdx);
   }
-  const groups = known.length > 0
-    ? ONLINE_TAB_CANDIDATES.slice(startIndex, startIndex + 3)
-    : ONLINE_TAB_CANDIDATES;
 
   if (groups.length === 0) return known;
 
@@ -1272,7 +1325,11 @@ export async function fetchOnlineTabs(known = []) {
 
   const merged = [...known, ...found.filter(Boolean)];
   const order = (n) => ONLINE_TAB_CANDIDATES.findIndex((g) => g.includes(n));
-  return Array.from(new Set(merged)).sort((a, b) => order(a) - order(b));
+  const sorted = Array.from(new Set(merged)).sort((a, b) => order(a) - order(b));
+  if (sorted.length > 0) {
+    writeCachedOnlineTabs(sorted);
+  }
+  return sorted;
 }
 
 /**

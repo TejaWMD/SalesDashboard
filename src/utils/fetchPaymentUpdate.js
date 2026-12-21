@@ -21,16 +21,24 @@ export async function fetchPaymentUpdateData() {
   const directExportUrl = `https://docs.google.com/spreadsheets/d/${PAYMENT_UPDATE_SHEET.id}/export?format=csv&gid=${PAYMENT_UPDATE_SHEET.gid}&_t=${timestamp}`;
   const fallbackUrl = `https://docs.google.com/spreadsheets/d/${PAYMENT_UPDATE_SHEET.id}/gviz/tq?tqx=out:csv&gid=${PAYMENT_UPDATE_SHEET.gid}&_t=${timestamp}`;
 
+  const fetchWithTimeout = async (url, timeoutMs = 15000) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: controller?.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.text();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
   let csvText = '';
   try {
-    const response = await fetch(directExportUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    csvText = await response.text();
+    csvText = await fetchWithTimeout(directExportUrl);
   } catch (err) {
     console.warn('Direct export failed for Payment Update, trying fallback...', err);
-    const response = await fetch(fallbackUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Fallback HTTP ${response.status}`);
-    csvText = await response.text();
+    csvText = await fetchWithTimeout(fallbackUrl);
   }
 
   return new Promise((resolve, reject) => {
