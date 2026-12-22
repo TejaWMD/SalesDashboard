@@ -8,49 +8,107 @@
   border-radius: 14px;
   padding: 6px 14px;
   margin-bottom: 10px;
-  gap: 12px;
+  gap: 8px 12px;
   flex-wrap: wrap;
   flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
   box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .tv-controls__group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tv-controls__left {
+  flex: 1 1 auto;
+}
+
+.tv-controls__right {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
 }
 
 .tv-controls__item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tv-controls__label {
   font-size: 0.725rem;
   font-weight: 800;
-  color: var(--color-lemon);
-  letter-spacing: 0.05em;
+  color: var(--text-accent);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tv-controls__select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tv-controls__select-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-accent);
+  pointer-events: none;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.tv-controls__select-chevron {
+  position: absolute;
+  right: 8px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.tv-controls__select-wrap:focus-within .tv-controls__select-chevron {
+  color: var(--text-main);
 }
 
 .tv-controls__select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
   background: var(--bg-card-elevated);
-  border: 1px solid rgba(249, 215, 30, 0.35);
-  color: #ffffff;
-  padding: 5px 12px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 5px 26px 5px 28px;
   border-radius: 10px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.25;
   outline: none;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .tv-controls__select:hover,
 .tv-controls__select:focus {
-  border-color: var(--color-lemon);
-  box-shadow: var(--shadow-glow-lemon);
+  background: #ffffff;
+  border-color: #072b61;
+  box-shadow: 0 0 0 2px rgba(7, 43, 97, 0.14);
 }
 
 .tv-controls__badge-pill {
@@ -74,6 +132,18 @@
   padding: 2px;
   border-radius: 10px;
   gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tv-view-switcher--tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tv-view-switcher--tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tv-view-btn {
@@ -186,13 +256,13 @@
 }
 
 .tv-btn--fullscreen {
-  color: var(--color-lemon);
+  color: var(--text-main);
 }
 
 .tv-btn--fullscreen:hover {
-  background: rgba(133, 115, 15, 0.15);
-  border-color: var(--color-lemon);
-  color: #ffffff;               /* FIXED: was #513b3b (dark brown) */
+  background: var(--bg-card-alt);
+  border-color: #072b61;
+  color: #072b61;
   transform: translateY(-1px);
 }
 
@@ -284,9 +354,21 @@
   }
 
   .tv-controls__select {
-    padding: 6px 14px;
+    padding: 6px 30px 6px 32px;
     font-size: 0.88rem;
     border-radius: 11px;
+  }
+
+  .tv-controls__select-icon {
+    width: 15px;
+    height: 15px;
+    left: 10px;
+  }
+
+  .tv-controls__select-chevron {
+    width: 14px;
+    height: 14px;
+    right: 9px;
   }
 
   .tv-controls__badge-pill {
@@ -362,9 +444,21 @@
   }
 
   .tv-controls__select {
-    padding: 10px 18px;
+    padding: 10px 38px 10px 42px;
     font-size: 1.1rem;
     border-radius: 14px;
+  }
+
+  .tv-controls__select-icon {
+    width: 19px;
+    height: 19px;
+    left: 14px;
+  }
+
+  .tv-controls__select-chevron {
+    width: 17px;
+    height: 17px;
+    right: 12px;
   }
 
   .tv-controls__badge-pill {
@@ -424,14 +518,84 @@
   }
 }
 
-/* Tablet & Laptop (<= 1024px) */
+/* Tablet & Laptop (<= 1366px) — keep controls compact and prevent logo overflow */
+@media (max-width: 1366px) {
+  .tv-controls {
+    gap: 6px 8px;
+  }
+
+  .tv-controls__group {
+    gap: 6px;
+  }
+
+  .tv-controls__label {
+    display: none;
+  }
+
+  .tv-controls__select {
+    padding: 5px 24px 5px 26px;
+    font-size: 0.76rem;
+    border-radius: 9px;
+  }
+
+  .tv-controls__select-icon {
+    left: 8px;
+  }
+
+  .tv-view-btn {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+  }
+
+  .tv-view-switcher--tabs-four .tv-view-btn {
+    padding: 4px 7px;
+  }
+
+  .tv-view-switcher--tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tv-view-switcher--tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tv-company-logo__img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Tablet (<= 1024px) */
 @media (max-width: 1024px) {
   .tv-btn--fullscreen {
     display: none;
   }
+
+  .tv-controls {
+    gap: 6px 8px;
+    width: 100%;
+  }
+
+  .tv-controls__left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .tv-controls__sync-status {
+    font-size: 0.7rem;
+  }
 }
 
-/* Mobile responsive — comfortable touch targets, no iOS zoom, no crowding */
+@media (min-width: 769px) and (max-width: 920px) {
+  .tv-controls__last-sync {
+    display: none;
+  }
+}
+
+/* Mobile responsive — compact, flexible month dropdown & swipeable tabs */
 @media (max-width: 768px) {
   .tv-controls {
     display: flex;
@@ -439,7 +603,12 @@
     align-items: stretch;
     padding: 0;
     margin-bottom: 0;
-    gap: 10px;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .tv-controls--no-left {
+    display: none;
   }
 
   .tv-controls__left {
@@ -448,67 +617,116 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-  }
-
-  .tv-controls__item {
-    flex: 1 1 130px;
-    min-width: 0;
-  }
-
-  .tv-controls__right {
-    width: 100%;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 6px 8px;
+  }
+
+  .tv-controls__item,
+  .tv-controls__item--month {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Live status + refresh + logo live compactly in the top header row on mobile */
+  .tv-controls__right {
+    display: none;
   }
 
   .tv-controls__label {
     display: none;
   }
 
+  .tv-controls__select-wrap {
+    width: auto;
+    max-width: 100%;
+  }
+
   .tv-controls__select {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 1rem;
+    width: auto;
+    min-width: 0;
+    max-width: min(100%, 220px);
+    min-height: 36px;
+    padding: 6px 26px 6px 28px;
+    font-size: 0.84rem;
+    font-weight: 800;
     border-radius: 10px;
   }
 
-  .tv-view-switcher {
+  .tv-controls__select-icon {
+    left: 9px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .tv-controls__select-chevron {
+    right: 8px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .tv-view-switcher--team {
+    flex: 0 0 auto;
+    padding: 2px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .tv-view-switcher--team .tv-view-btn {
+    min-height: 32px;
+    padding: 4px 11px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  .tv-view-switcher--tabs {
     flex: 1 1 100%;
+    width: 100%;
     min-width: 0;
     padding: 3px;
-    border-radius: 12px;
-    gap: 4px;
-    flex-wrap: wrap;
+    border-radius: 10px;
+    gap: 3px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .tv-view-btn {
+  .tv-view-switcher--tabs.tv-view-switcher--tabs-compact {
+    flex: 1 1 170px;
+    width: auto;
+  }
+
+  .tv-view-switcher--tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tv-view-switcher--tabs .tv-view-btn {
+    flex: 1 0 auto;
+    min-height: 34px;
+    text-align: center;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  /* Collection 4-tab bar: compact side padding so all 4 tabs fit cleanly in one row without scrolling */
+  .tv-view-switcher--tabs.tv-view-switcher--tabs-four {
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+    overflow-x: hidden;
+  }
+
+  .tv-view-switcher--tabs.tv-view-switcher--tabs-four .tv-view-btn {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 38px;
-    text-align: center;
-    padding: 7px 10px;
-    font-size: 0.84rem;
-    border-radius: 9px;
-  }
-
-  .tv-controls__sync-status {
-    font-size: 0.85rem;
-    gap: 8px;
-  }
-
-  .tv-btn--icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-  }
-
-  .tv-btn__icon {
-    width: 18px;
-    height: 18px;
+    min-height: 33px;
+    padding: 5px clamp(4px, 1.4vw, 9px);
+    font-size: clamp(0.64rem, 2.75vw, 0.76rem);
+    letter-spacing: -0.01em;
+    border-radius: 7px;
   }
 
   .tv-company-logo {

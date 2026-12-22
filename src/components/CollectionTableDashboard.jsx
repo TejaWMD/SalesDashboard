@@ -128,10 +128,12 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
       {/* Top Filter and Controls Bar */}
       <div className="table-top-bar">
         <div className="table-info">
-          <h2 className="table-title">Customers</h2>
-          <span className="table-subtitle">
-            {filteredRows.length} / {rows.length}
-          </span>
+          <div className="table-info-left">
+            <h2 className="table-title">Customers</h2>
+            <span className="table-subtitle">
+              {filteredRows.length} / {rows.length}
+            </span>
+          </div>
         </div>
 
         <div className="table-actions">
@@ -184,7 +186,7 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
         <table className="master-data-table collection-data-table">
           <thead>
             <tr>
-              <th onClick={() => handleSort('customer')} className="sortable text-left">
+              <th onClick={() => handleSort('customer')} className="sortable text-left table-sticky-col">
                 CUSTOMER {sortBy === 'customer' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
@@ -224,7 +226,7 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
 
                 return (
                   <tr key={r.id || i}>
-                    <td className="store-name-cell font-semibold">
+                    <td className="store-name-cell font-semibold table-sticky-col">
                       {r.customer}
                     </td>
                     <td>
@@ -250,9 +252,10 @@ function CollectionTableDashboard({ rows = [], teamMode = 'am' }) {
           {filteredRows.length > 0 && (
             <tfoot>
               <tr className="table-summary-row">
-                <td colSpan="2" className="font-bold text-left">
+                <td className="font-bold text-left table-sticky-col">
                   TOTAL ({filteredRows.length})
                 </td>
+                <td />
                 <td className="text-right font-mono text-primary font-bold">
                   {formatCurrency(filteredSummary.targetTotal)}
                 </td>

@@ -46,103 +46,165 @@ function TvControls({
   const isCnCompareSubTab =
     activeView === 'collection' && activeSubTab === 'cn-vs-collection';
 
+  const hasMonthSelect =
+    isCnCompareSubTab ||
+    activeView === 'homepage' ||
+    activeView === 'sales' ||
+    activeView === 'kpi' ||
+    activeView === 'collection' ||
+    activeView === 'credit-note' ||
+    (activeView === 'online' && onlineTabs.length > 0);
+
+  const hasTeamSwitcher =
+    isAdmin &&
+    ((activeView === 'homepage' && Boolean(onHomepageTeamTabChange)) ||
+      (activeView === 'kpi' && Boolean(onKpiTeamTabChange)) ||
+      (activeView === 'sales' && Boolean(onSalesTeamTabChange)) ||
+      (activeView === 'collection' && !isCnCompareSubTab && Boolean(onCollectionTeamTabChange)));
+
+  const hasLeftControls = hasMonthSelect || hasTeamSwitcher || showHeaderTabs;
+
   return (
-    <div className="tv-controls">
+    <div className={`tv-controls ${!hasLeftControls ? 'tv-controls--no-left' : ''}`}>
       {/* Left controls: Month selector & Dashboard/Table Tabs */}
       <div className="tv-controls__group tv-controls__left">
         {isCnCompareSubTab ? (
-          <div className="tv-controls__item">
+          <div className="tv-controls__item tv-controls__item--month">
             <label htmlFor="cn-compare-month-select" className="tv-controls__label">
               Month
             </label>
-            <select
-              id="cn-compare-month-select"
-              aria-label="Select CN vs Collection month"
-              className="tv-controls__select"
-              value={selectedCnCompareMonth}
-              onChange={(e) =>
-                onCnCompareMonthChange && onCnCompareMonthChange(e.target.value)
-              }
-            >
-              <option value="ALL">
-                {cnCompareMonths.length > 0
-                  ? `All (${cnCompareMonths.join('/')})`
-                  : 'All'}
-              </option>
-              {cnCompareMonths.map((m) => (
-                <option key={m} value={m}>
-                  {m}
+            <div className="tv-controls__select-wrap">
+              <svg className="tv-controls__select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <select
+                id="cn-compare-month-select"
+                aria-label="Select CN vs Collection month"
+                className="tv-controls__select"
+                value={selectedCnCompareMonth}
+                onChange={(e) =>
+                  onCnCompareMonthChange && onCnCompareMonthChange(e.target.value)
+                }
+              >
+                <option value="ALL">
+                  {cnCompareMonths.length > 0
+                    ? `All (${cnCompareMonths.join('/')})`
+                    : 'All'}
                 </option>
-              ))}
-            </select>
+                {cnCompareMonths.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <svg className="tv-controls__select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
           </div>
         ) : activeView === 'homepage' ||
         activeView === 'sales' ||
         activeView === 'kpi' ||
         activeView === 'collection' ? (
-          <div className="tv-controls__item">
+          <div className="tv-controls__item tv-controls__item--month">
             <label htmlFor="month-select" className="tv-controls__label">
               Month
             </label>
-            <select
-              id="month-select"
-              aria-label="Select month"
-              className="tv-controls__select"
-              value={selectedMonth}
-              onChange={(e) => onMonthChange(e.target.value)}
-            >
-              <option value="ALL">All</option>
-              {availableMonths.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+            <div className="tv-controls__select-wrap">
+              <svg className="tv-controls__select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <select
+                id="month-select"
+                aria-label="Select month"
+                className="tv-controls__select"
+                value={selectedMonth}
+                onChange={(e) => onMonthChange(e.target.value)}
+              >
+                <option value="ALL">All</option>
+                {availableMonths.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <svg className="tv-controls__select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
           </div>
         ) : activeView === 'credit-note' ? (
-          <div className="tv-controls__item">
+          <div className="tv-controls__item tv-controls__item--month">
             <label htmlFor="cn-month-select" className="tv-controls__label">
               Month
             </label>
-            <select
-              id="cn-month-select"
-              aria-label="Select credit note month"
-              className="tv-controls__select"
-              value={selectedCnMonth}
-              onChange={(e) => onCnMonthChange && onCnMonthChange(e.target.value)}
-            >
-              <option value="ALL">All</option>
-              {cnMonths.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+            <div className="tv-controls__select-wrap">
+              <svg className="tv-controls__select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <select
+                id="cn-month-select"
+                aria-label="Select credit note month"
+                className="tv-controls__select"
+                value={selectedCnMonth}
+                onChange={(e) => onCnMonthChange && onCnMonthChange(e.target.value)}
+              >
+                <option value="ALL">All</option>
+                {cnMonths.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <svg className="tv-controls__select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
           </div>
         ) : activeView === 'online' && onlineTabs.length > 0 ? (
-          <div className="tv-controls__item">
+          <div className="tv-controls__item tv-controls__item--month">
             <label htmlFor="online-month-select" className="tv-controls__label">
               Month
             </label>
-            <select
-              id="online-month-select"
-              aria-label="Select online month"
-              className="tv-controls__select"
-              value={selectedOnlineTab}
-              onChange={(e) => onOnlineTabChange(e.target.value)}
-            >
-              {onlineTabs.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+            <div className="tv-controls__select-wrap">
+              <svg className="tv-controls__select-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <select
+                id="online-month-select"
+                aria-label="Select online month"
+                className="tv-controls__select"
+                value={selectedOnlineTab}
+                onChange={(e) => onOnlineTabChange(e.target.value)}
+              >
+                {onlineTabs.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <svg className="tv-controls__select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
           </div>
         ) : null}
 
         {/* Admin-only Homepage Team Switcher: AR / AM / SE */}
         {activeView === 'homepage' && isAdmin && onHomepageTeamTabChange && (
-          <div className="tv-view-switcher" role="tablist" aria-label="Homepage Team Tabs">
+          <div className="tv-view-switcher tv-view-switcher--team" role="tablist" aria-label="Homepage Team Tabs">
             <button
               type="button"
               role="tab"
@@ -178,7 +240,7 @@ function TvControls({
 
         {/* Admin-only KPI Team Switcher: AR / AM / SE */}
         {activeView === 'kpi' && isAdmin && onKpiTeamTabChange && (
-          <div className="tv-view-switcher" role="tablist" aria-label="KPI Team Tabs">
+          <div className="tv-view-switcher tv-view-switcher--team" role="tablist" aria-label="KPI Team Tabs">
             <button
               type="button"
               role="tab"
@@ -214,7 +276,7 @@ function TvControls({
 
         {/* Admin-only Sales Team Switcher: AM vs SE */}
         {activeView === 'sales' && isAdmin && onSalesTeamTabChange && (
-          <div className="tv-view-switcher" role="tablist" aria-label="Sales Team Tabs">
+          <div className="tv-view-switcher tv-view-switcher--team" role="tablist" aria-label="Sales Team Tabs">
             <button
               type="button"
               role="tab"
@@ -243,7 +305,7 @@ function TvControls({
           !isCnCompareSubTab &&
           isAdmin &&
           onCollectionTeamTabChange && (
-          <div className="tv-view-switcher" role="tablist" aria-label="Collection Team Tabs">
+          <div className="tv-view-switcher tv-view-switcher--team" role="tablist" aria-label="Collection Team Tabs">
             <button
               type="button"
               role="tab"
@@ -269,7 +331,17 @@ function TvControls({
 
         {/* Header Tabs for Sales & Collection: Dashboard vs Table */}
         {showHeaderTabs && (
-          <div className="tv-view-switcher" role="tablist" aria-label="View Mode Tabs">
+          <div
+            className={`tv-view-switcher tv-view-switcher--tabs ${
+              activeView === 'collection'
+                ? 'tv-view-switcher--tabs-four'
+                : !hasTeamSwitcher
+                  ? 'tv-view-switcher--tabs-compact'
+                  : ''
+            }`}
+            role="tablist"
+            aria-label="View Mode Tabs"
+          >
             <button
               type="button"
               role="tab"

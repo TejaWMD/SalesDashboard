@@ -20,6 +20,7 @@ function CreditNoteTableDashboard({
   const [selectedIssueBy, setSelectedIssueBy] = useState('ALL');
   const [sortBy, setSortBy] = useState('dateSortValue');
   const [sortOrder, setSortOrder] = useState('desc');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Sync drill-down outlet filter from Dashboard view
   useEffect(() => {
@@ -85,14 +86,16 @@ function CreditNoteTableDashboard({
     selectedIssueBy,
   ]);
 
-  const hasActiveFilters =
-    searchTerm.trim() !== '' ||
-    selectedCompany !== 'ALL' ||
-    selectedOutlet !== 'ALL' ||
-    selectedReason !== 'ALL' ||
-    selectedSm !== 'ALL' ||
-    selectedStatus !== 'ALL' ||
-    selectedIssueBy !== 'ALL';
+  const activeDropdownFilterCount = [
+    selectedCompany !== 'ALL',
+    selectedOutlet !== 'ALL',
+    selectedReason !== 'ALL',
+    selectedSm !== 'ALL',
+    selectedStatus !== 'ALL',
+    selectedIssueBy !== 'ALL',
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = searchTerm.trim() !== '' || activeDropdownFilterCount > 0;
 
   const handleResetFilters = () => {
     setSearchTerm('');
@@ -193,145 +196,168 @@ function CreditNoteTableDashboard({
       <div className="table-top-bar">
         <div className="table-info">
           <h2 className="table-title cn-table-title">Credit Notes</h2>
-          <span className="table-subtitle">
-            {filteredRows.length} / {rows.length} · {formatCurrency(filteredTotal)}
-          </span>
         </div>
 
         <div className="cn-table-filters">
-          {/* Instant Search */}
-          <div className="table-search-box cn-table-search">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
+          <div className="cn-table-search-row">
+            {/* Instant Search */}
+            <div className="table-search-box cn-table-search">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search CN, GRN, customer..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="table-search-input"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="table-clear-search"
+                  onClick={() => setSearchTerm('')}
+                  title="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Mobile-only collapsible filter toggle so 6 dropdowns never block the table */}
+            <button
+              type="button"
+              className={`cn-mobile-filter-toggle ${
+                showMobileFilters || activeDropdownFilterCount > 0 ? 'active' : ''
+              }`}
+              onClick={() => setShowMobileFilters((prev) => !prev)}
+              aria-expanded={showMobileFilters}
             >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search CN, GRN, customer..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="table-search-input"
-            />
-            {searchTerm && (
+              <span>Filters</span>
+              {activeDropdownFilterCount > 0 && (
+                <span className="cn-mobile-filter-count">{activeDropdownFilterCount}</span>
+              )}
+              <span className={`cn-mobile-filter-caret ${showMobileFilters ? 'open' : ''}`}>
+                ▾
+              </span>
+            </button>
+          </div>
+
+          <div
+            className={`cn-table-dropdowns ${
+              showMobileFilters ? 'cn-table-dropdowns--open' : ''
+            }`}
+          >
+            {/* Company Filter (All / WMG / WMD) */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by Company"
+              value={selectedCompany}
+              onChange={(e) => onCompanyChange && onCompanyChange(e.target.value)}
+            >
+              <option value="ALL">All Companies</option>
+              <option value="WMG">WMG</option>
+              <option value="WMD">WMD</option>
+            </select>
+
+            {/* Main Outlet Filter */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by Main Outlet"
+              value={selectedOutlet}
+              onChange={(e) => {
+                setSelectedOutlet(e.target.value);
+                if (e.target.value === 'ALL' && onClearInitialOutlet) {
+                  onClearInitialOutlet();
+                }
+              }}
+            >
+              <option value="ALL">All Outlets ({filterOptions.outlets.length})</option>
+              {filterOptions.outlets.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+
+            {/* Reason Filter */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by Reason"
+              value={selectedReason}
+              onChange={(e) => onReasonChange && onReasonChange(e.target.value)}
+            >
+              <option value="ALL">All Reasons</option>
+              {filterOptions.reasons.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+
+            {/* SM Details Filter */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by SM Details"
+              value={selectedSm}
+              onChange={(e) => setSelectedSm(e.target.value)}
+            >
+              <option value="ALL">All SM Details</option>
+              {filterOptions.sms.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+
+            {/* Status Filter */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by Status"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+            >
+              <option value="ALL">All Status</option>
+              {filterOptions.statuses.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+
+            {/* Issue By Filter */}
+            <select
+              className="cn-filter-select"
+              aria-label="Filter by Issue By"
+              value={selectedIssueBy}
+              onChange={(e) => setSelectedIssueBy(e.target.value)}
+            >
+              <option value="ALL">All Issue By</option>
+              {filterOptions.issuers.map((iss) => (
+                <option key={iss} value={iss}>
+                  {iss}
+                </option>
+              ))}
+            </select>
+
+            {hasActiveFilters && (
               <button
                 type="button"
-                className="table-clear-search"
-                onClick={() => setSearchTerm('')}
-                title="Clear search"
+                className="cn-reset-btn"
+                onClick={handleResetFilters}
               >
-                ✕
+                Reset
               </button>
             )}
           </div>
-
-          {/* Company Filter (All / WMG / WMD) */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by Company"
-            value={selectedCompany}
-            onChange={(e) => onCompanyChange && onCompanyChange(e.target.value)}
-          >
-            <option value="ALL">All Companies</option>
-            <option value="WMG">WMG</option>
-            <option value="WMD">WMD</option>
-          </select>
-
-          {/* Main Outlet Filter */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by Main Outlet"
-            value={selectedOutlet}
-            onChange={(e) => {
-              setSelectedOutlet(e.target.value);
-              if (e.target.value === 'ALL' && onClearInitialOutlet) {
-                onClearInitialOutlet();
-              }
-            }}
-          >
-            <option value="ALL">All Outlets ({filterOptions.outlets.length})</option>
-            {filterOptions.outlets.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-
-          {/* Reason Filter */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by Reason"
-            value={selectedReason}
-            onChange={(e) => onReasonChange && onReasonChange(e.target.value)}
-          >
-            <option value="ALL">All Reasons</option>
-            {filterOptions.reasons.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-
-          {/* SM Details Filter */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by SM Details"
-            value={selectedSm}
-            onChange={(e) => setSelectedSm(e.target.value)}
-          >
-            <option value="ALL">All SM Details</option>
-            {filterOptions.sms.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-
-          {/* Status Filter */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by Status"
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-          >
-            <option value="ALL">All Status</option>
-            {filterOptions.statuses.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
-
-          {/* Issue By Filter */}
-          <select
-            className="cn-filter-select"
-            aria-label="Filter by Issue By"
-            value={selectedIssueBy}
-            onChange={(e) => setSelectedIssueBy(e.target.value)}
-          >
-            <option value="ALL">All Issue By</option>
-            {filterOptions.issuers.map((iss) => (
-              <option key={iss} value={iss}>
-                {iss}
-              </option>
-            ))}
-          </select>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              className="cn-reset-btn"
-              onClick={handleResetFilters}
-            >
-              Reset
-            </button>
-          )}
         </div>
       </div>
 
@@ -340,7 +366,7 @@ function CreditNoteTableDashboard({
         <table className="master-data-table cn-data-table">
           <thead>
             <tr>
-              <th onClick={() => handleSort('dateSortValue')} className="sortable text-left">
+              <th onClick={() => handleSort('dateSortValue')} className="sortable text-left table-sticky-col">
                 DATE {sortIndicator('dateSortValue')}
               </th>
               <th onClick={() => handleSort('cnNo')} className="sortable text-left">
@@ -407,7 +433,7 @@ function CreditNoteTableDashboard({
 
                 return (
                   <tr key={r.id}>
-                    <td className="font-mono">{r.date}</td>
+                    <td className="font-mono table-sticky-col">{r.date}</td>
                     <td className="cn-table-cell-code">{r.cnNo}</td>
                     <td className="text-center">
                       <span className={`cn-co-badge ${coClass}`}>{r.company}</span>
@@ -453,9 +479,10 @@ function CreditNoteTableDashboard({
           {filteredRows.length > 0 && (
             <tfoot>
               <tr className="table-summary-row">
-                <td colSpan="7" className="font-bold text-left">
-                  TOTAL ({filteredRows.length} Credit Notes)
+                <td className="font-bold text-left table-sticky-col">
+                  TOTAL ({filteredRows.length})
                 </td>
+                <td colSpan="6" />
                 <td className="text-right font-mono font-bold">
                   {formatCurrency(filteredTotal)}
                 </td>

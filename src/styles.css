@@ -452,7 +452,9 @@ html, body {
 
   border: 1px solid var(--border-subtle);
 
-  color: #ffffff;
+  color: var(--text-main);
+
+  font-weight: 700;
 
   box-shadow: var(--shadow-md);
 
@@ -772,23 +774,37 @@ html, body {
 
 
 /* ========================================================
-   MOBILE VIEWPORT BASE (<= 768px)
+   TABLET & MOBILE NATURAL PAGE SCROLL (<= 1024px)
+   Un-fixes the header banner so it scrolls away cleanly and
+   never blocks tables or content on phones & tablets.
    ======================================================== */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   html,
   body,
   #root,
   .app-container {
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100vh;
-    max-height: 100dvh;
-    overflow: hidden;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
     overflow-x: clip;
   }
 
+  .app-main {
+    flex: 1 0 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: visible;
+  }
+}
+
+/* ========================================================
+   MOBILE VIEWPORT BASE (<= 768px)
+   ======================================================== */
+@media (max-width: 768px) {
   .app-container {
-    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 
   .app-header .tab-nav {
@@ -796,13 +812,7 @@ html, body {
   }
 
   .app-main {
-    flex: 1 1 auto;
-    min-height: 0;
-    min-width: 0;
-    overflow-y: auto;
-    overflow-x: clip;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 
@@ -1107,6 +1117,8 @@ select {
 
 
 .text-lemon,
+
+.text-warning,
 
 .pct-in-progress,
 
@@ -1445,44 +1457,48 @@ select {
   }
 }
 
-/* Mobile spacious overrides (<= 768px) — clean, readable, zero crowding */
+/* Mobile compact overrides (<= 768px) — clean, readable, zero header bloat */
 @media (max-width: 768px) {
   .app-container {
-    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 
   .app-header__branding {
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
+    flex: 1 1 auto;
   }
 
   .app-header__logo-icon {
-    font-size: 1.2rem;
-    padding: 6px 8px;
-    border-radius: 10px;
+    font-size: 1rem;
+    padding: 4px 6px;
+    border-radius: 8px;
   }
 
   .app-header__title {
-    font-size: 1.18rem;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .error-banner,
   .report-toast-banner {
     flex-wrap: wrap;
-    padding: 12px 14px;
-    font-size: 0.9rem;
-    gap: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    gap: 8px;
   }
 
   .error-banner button {
-    min-height: 38px;
-    padding: 8px 14px;
-    font-size: 0.875rem;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
   }
 
   .loading-state {
-    padding: 32px 20px;
-    font-size: 0.95rem;
+    padding: 28px 18px;
+    font-size: 0.92rem;
     text-align: center;
   }
 }
@@ -1496,11 +1512,11 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: clamp(10px, 1.4vw, 22px);
   width: 100%;
   min-width: 0;
   flex: 0 0 auto;
-  padding: 8px 14px;
+  padding: 7px 14px;
   margin-bottom: 8px;
   background: var(--bg-card-translucent);
   border: 1px solid var(--border-subtle);
@@ -1515,6 +1531,7 @@ select {
   color: #ffffff;
 }
 
+.app-header__mobile-actions,
 .app-header__mobile-logo {
   display: none;
 }
@@ -1548,10 +1565,16 @@ select {
   backdrop-filter: none;
 }
 
-/* Keep the title readable and prevent it from squeezing controls. */
+/* Keep the title readable and prevent it from squeezing controls on wide screens. */
 .app-topbar .app-header__branding {
   flex-shrink: 0;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.app-header__title-wrap {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .app-topbar .app-header__title {
@@ -1564,82 +1587,196 @@ select {
 }
 
 /* Laptop and smaller desktop layouts. */
-@media (max-width: 1024px) {
+@media (max-width: 1366px) {
   .app-topbar {
-    gap: 12px;
-    padding: 7px 10px;
+    gap: 8px 12px;
+    padding: 6px 12px;
+  }
+
+  .app-header__title {
+    font-size: 1.05rem;
+  }
+
+  .app-header__logo-icon {
+    font-size: 1.15rem;
+    padding: 3px 6px;
   }
 }
 
-/* Mobile: keep one shared outer bar, with controls below the title. */
+/* Narrow laptop & tablet: allow topbar to wrap cleanly so logo NEVER overflows the box */
+@media (max-width: 1200px) {
+  .app-topbar {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 7px 11px;
+    border-radius: 12px;
+  }
+
+  .app-topbar > .tv-controls {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Mobile: ultra-slim top bar that scrolls naturally with the page & NEVER clips logo */
 @media (max-width: 768px) {
   .app-topbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    border-radius: 14px;
+    gap: 7px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+    border-left-width: 4px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .app-topbar > .app-header {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 6px;
+  }
+
+  .app-topbar .app-header__branding {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: 100%;
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  .app-header__logo-icon {
+    flex-shrink: 0;
+    font-size: 0.96rem;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+
+  .app-header__title-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .app-topbar .app-header__title {
+    display: block;
+    font-size: clamp(0.92rem, 4.1vw, 1.05rem);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .app-topbar > .tv-controls {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .app-header__mobile-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+  }
+
+  .app-header__mobile-sync {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--bg-card-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .app-header__mobile-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(135deg, #072b61 0%, #0d4394 100%);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(7, 43, 97, 0.22);
+    transition: transform 0.16s ease, opacity 0.16s ease;
+  }
+
+  .app-header__mobile-refresh:active {
+    transform: scale(0.94);
+  }
+
+  .app-header__mobile-refresh:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .app-header__mobile-logo {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
     background: #ffffff;
     border: 1.5px solid rgba(242, 188, 108, 0.55);
-    border-radius: 12px;
-    padding: 4px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(242, 188, 108, 0.25);
+    border-radius: 9px;
+    padding: 2px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     flex-shrink: 0;
     cursor: pointer;
     overflow: hidden;
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-                box-shadow 0.2s ease,
-                border-color 0.2s ease;
-  }
-
-  .app-header__mobile-logo:hover {
-    transform: translateY(-2px) scale(1.06) rotate(-2deg);
-    border-color: #f2bc6c;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3),
-                0 0 0 2px rgba(242, 188, 108, 0.85),
-                0 0 14px rgba(242, 188, 108, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .app-header__mobile-logo:active {
-    transform: translateY(0) scale(0.94) rotate(0deg);
-    border-color: #d99b43;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25),
-                0 0 0 2px rgba(242, 188, 108, 0.9);
-  }
-
-  .app-header__mobile-logo:focus-visible {
-    outline: none;
-    border-color: #f2bc6c;
-    box-shadow: 0 0 0 3px rgba(242, 188, 108, 0.5);
+    transform: scale(0.94);
   }
 
   .app-header__mobile-logo img {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: 5px;
     display: block;
+  }
+}
+
+/* Phones (<= 520px): keep sync indicator as a clean live-dot pill so titles like
+   "Collection" and "Credit Note" display in full AND logo always fits inside the box */
+@media (max-width: 520px) {
+  .app-header__mobile-sync-text {
+    display: none;
+  }
+
+  .app-header__mobile-sync {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 350px) {
+  .app-header__logo-icon {
+    display: none;
   }
 }
 
@@ -1686,25 +1823,58 @@ select {
   }
 }
 
+@media (max-width: 1024px) {
+  .app-workspace {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .app-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible !important;
+  }
+}
+
 @media (max-width: 768px) {
   .app-container {
     flex-direction: column;
     gap: 0;
   }
 
-  .app-workspace {
-    overflow-x: clip;
-  }
-
   .mobile-sidebar-trigger {
-    display: inline-flex;
+    display: none;
   }
 
   .app-main {
-    overflow-y: auto !important;
-    overflow-x: clip !important;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    overflow: visible !important;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Short-height viewports (e.g. phone landscape or split-screen): un-fix viewport so header never crushes content */
+@media (max-height: 620px) {
+  html,
+  body,
+  #root,
+  .app-container,
+  .app-workspace {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .app-main {
+    overflow: visible !important;
   }
 }
 
