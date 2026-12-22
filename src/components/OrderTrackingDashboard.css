@@ -6,6 +6,9 @@
   height: 100%;
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   gap: 10px;
   overflow: hidden;
 }
@@ -19,6 +22,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 14px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   background: var(--bg-card-translucent);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
@@ -30,20 +36,31 @@
 .ot-summary-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+  padding: 2px 2px 4px;
 }
 
 .ot-stat-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card-elevated);
   color: var(--text-body);
   border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.72rem;
+  padding: 4px 11px;
+  font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -106,6 +123,7 @@
   height: 18px;
   background: var(--border-subtle);
   margin: 0 2px;
+  flex-shrink: 0;
 }
 
 .ot-stat-pill--late {
@@ -147,7 +165,9 @@
 }
 
 .ot-month-select {
-  min-width: 155px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ot-search-box {
@@ -285,10 +305,29 @@
   overflow: hidden;
 }
 
+.ot-table-mobile-hint {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #f8fbff;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 .ot-table-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.ot-table-scroll--menu-open {
+  min-height: 360px;
 }
 
 .ot-table {
@@ -470,16 +509,18 @@
   letter-spacing: 0.01em;
 }
 
-/* Order Rows */
+/* Order Rows — opaque backgrounds so sticky columns stay crisp during horizontal scroll */
 .ot-order-row {
   cursor: pointer;
   border-bottom: 1px solid rgba(7, 43, 97, 0.08);
+  background-color: #ffffff;
   transition: background-color 0.14s ease;
 }
 
 .ot-order-row td {
   padding: 10px 14px;
   vertical-align: middle;
+  background-color: inherit;
 }
 
 .ot-order-row:hover {
@@ -492,12 +533,12 @@
 
 /* Red highlight for >7 days overdue (incomplete) */
 .ot-order-row--overdue {
-  background-color: rgba(220, 38, 38, 0.11);
+  background-color: #fef2f2;
   box-shadow: inset 4px 0 0 #dc2626;
 }
 
 .ot-order-row--overdue:hover {
-  background-color: rgba(220, 38, 38, 0.17);
+  background-color: #fee2e2;
 }
 
 .ot-order-row--overdue .ot-so-no,
@@ -507,12 +548,12 @@
 
 /* Red highlight for delivered late (completed at bottom) */
 .ot-order-row--delivered-late {
-  background-color: rgba(220, 38, 38, 0.075);
+  background-color: #fef5f5;
   box-shadow: inset 4px 0 0 rgba(220, 38, 38, 0.6);
 }
 
 .ot-order-row--delivered-late:hover {
-  background-color: rgba(220, 38, 38, 0.12);
+  background-color: #fee7e7;
 }
 
 /* Completed (Delivered) rows at bottom */
@@ -740,6 +781,11 @@
   flex-direction: column;
   gap: 2px;
   text-align: left;
+}
+
+.ot-status-menu--up {
+  top: auto;
+  bottom: calc(100% + 5px);
 }
 
 .ot-status-option {
@@ -1219,11 +1265,6 @@
   text-align: center;
 }
 
-/* Visibility toggles for Desktop Table vs Mobile Card List */
-.ot-mobile-only {
-  display: none;
-}
-
 /* Tablet / Medium Laptop Adjustments (<= 1180px) */
 @media (max-width: 1180px) {
   .ot-table thead th,
@@ -1244,12 +1285,39 @@
   }
 }
 
-/* Tablet (769px to 1024px) */
-@media (max-width: 1024px) and (min-width: 769px) {
+/* Tablet & Mobile Natural Scroll + Proper Scrollable Table (<= 1024px) */
+@media (max-width: 1024px) {
+  .ot-dashboard {
+    height: auto;
+    flex: none;
+    overflow: visible;
+    padding-bottom: 16px;
+    gap: 10px;
+  }
+
   .ot-top-bar {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+    padding: 10px 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .ot-summary-pills {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    gap: 8px;
+    padding: 2px 2px 4px;
   }
 
   .ot-controls-actions {
@@ -1264,39 +1332,100 @@
   .ot-search-input {
     width: 100%;
   }
-}
 
-/* Mobile Responsive (<= 768px): Native Card View, Zero Horizontal Scroll */
-@media (max-width: 768px) {
-  .ot-dashboard {
-    height: auto;
-    overflow: visible;
-    padding-bottom: 20px;
-    gap: 12px;
+  .ot-table-card {
+    flex: none;
+    overflow: hidden;
   }
 
-  .ot-desktop-only {
-    display: none;
-  }
-
-  .ot-mobile-only {
+  .ot-table-mobile-hint {
     display: flex;
   }
 
-  .ot-top-bar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 12px;
+  .ot-table-scroll {
+    flex: none;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ot-table {
+    min-width: 820px;
+  }
+
+  /* Sticky Expand + Sales Order No columns during horizontal scroll */
+  .ot-sticky-expand {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    width: 28px;
+    min-width: 28px;
+    max-width: 28px;
+    padding-left: 8px !important;
+    padding-right: 2px !important;
+  }
+
+  .ot-sticky-so {
+    position: sticky;
+    left: 28px;
+    z-index: 4;
+    min-width: 138px;
+    max-width: 165px;
+    box-shadow: 2px 0 6px rgba(7, 43, 97, 0.09);
+  }
+
+  .ot-table thead th.ot-sticky-expand,
+  .ot-table thead th.ot-sticky-so {
+    z-index: 12;
+    background: #eef4fc;
+  }
+
+  .ot-order-row--overdue .ot-sticky-expand {
+    box-shadow: inset 4px 0 0 #dc2626;
+  }
+
+  .ot-section-divider-inner {
+    position: sticky;
+    left: 12px;
+    width: max-content;
+  }
+
+  .ot-detail-panel {
+    position: sticky;
+    left: 0;
+    width: 100%;
+    max-width: calc(100vw - 104px);
+    padding: 12px 14px;
+  }
+}
+
+/* Mobile Responsive (<= 768px): Compact Filters + Crisp Scrollable Table */
+@media (max-width: 768px) {
+  .ot-dashboard {
     gap: 10px;
+    padding-bottom: 18px;
+  }
+
+  .ot-top-bar {
+    padding: 9px 10px;
+    gap: 8px;
+    border-radius: 12px;
   }
 
   .ot-summary-pills {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
     scrollbar-width: none;
-    padding-bottom: 2px;
-    gap: 6px;
+    padding: 2px 2px 4px;
+    gap: 8px;
   }
 
   .ot-summary-pills::-webkit-scrollbar {
@@ -1304,230 +1433,169 @@
   }
 
   .ot-stat-pill {
+    flex: 0 0 auto;
     flex-shrink: 0;
+    white-space: nowrap;
     padding: 6px 11px;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
   }
 
   .ot-pill-divider {
     flex-shrink: 0;
+    margin: 0 2px;
   }
 
   .ot-controls-actions {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    gap: 8px;
+    gap: 7px;
   }
 
   .ot-search-box {
+    flex: none;
     width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
+    min-height: 38px;
+    padding: 6px 10px;
   }
 
   .ot-search-input {
     width: 100%;
-    font-size: 1rem;
+    font-size: 0.92rem;
   }
 
   .ot-controls-filters-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
     width: 100%;
   }
 
   .ot-source-pills {
     grid-column: 1 / -1;
     width: 100%;
-    padding: 3px;
+    padding: 2px;
   }
 
   .ot-source-pill {
     flex: 1;
-    min-height: 38px;
-    font-size: 0.85rem;
-    padding: 6px 10px;
+    min-height: 32px;
+    font-size: 0.78rem;
+    padding: 4px 8px;
   }
 
   .ot-status-filter-select,
   .ot-month-select {
     width: 100%;
     min-width: 0;
-    min-height: 42px;
-    padding: 8px 10px;
-    font-size: 0.92rem;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 0.82rem;
   }
 
   .ot-table-card {
-    overflow: visible;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    gap: 10px;
+    border-radius: 12px;
   }
 
-  .ot-mobile-list {
-    flex-direction: column;
-    gap: 10px;
+  .ot-table {
+    min-width: 780px;
+    font-size: 0.78rem;
   }
 
-  .ot-empty-state--mobile {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 32px 18px;
-    text-align: center;
+  .ot-table thead th {
+    font-size: 0.68rem;
+    padding: 9px 9px;
   }
 
-  .ot-mobile-section-divider {
+  .ot-order-row td {
+    padding: 9px 9px;
+  }
+
+  .ot-sticky-expand {
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    padding-left: 6px !important;
+    padding-right: 1px !important;
+  }
+
+  .ot-sticky-so {
+    left: 24px;
+    min-width: 124px;
+    max-width: 142px;
+  }
+
+  .ot-so-primary {
+    gap: 4px;
+  }
+
+  .ot-so-no {
+    font-size: 0.75rem;
+  }
+
+  .ot-db-tag {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+
+  .ot-col-date {
+    min-width: 92px;
+    font-size: 0.75rem;
+  }
+
+  .ot-col-company {
+    min-width: 155px;
+  }
+
+  .ot-company-name {
+    max-width: 185px;
+    font-size: 0.78rem;
+  }
+
+  .ot-company-remark {
+    max-width: 185px;
+  }
+
+  .ot-col-amount {
+    min-width: 106px;
+    font-size: 0.76rem;
+  }
+
+  .ot-col-sla {
+    min-width: 122px;
+  }
+
+  .ot-col-status {
+    min-width: 152px;
+  }
+
+  .ot-badge {
+    padding: 4px 9px;
     font-size: 0.72rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 7px 12px;
-    text-align: center;
   }
 
-  .ot-mobile-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    box-shadow: var(--shadow-sm);
-    overflow: visible;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  .ot-status-menu {
+    min-width: 220px;
   }
 
-  .ot-mobile-card--expanded {
-    border-color: var(--color-blue);
-    box-shadow: var(--shadow-md);
-  }
-
-  .ot-mobile-card--overdue {
-    background: #fff6f6;
-    border-color: rgba(220, 38, 38, 0.35);
-    box-shadow: inset 4px 0 0 #dc2626, var(--shadow-sm);
-  }
-
-  .ot-mobile-card--overdue .ot-so-no,
-  .ot-mobile-card--overdue .ot-mobile-company {
-    color: #8f1d1d;
-  }
-
-  .ot-mobile-card--completed {
-    background: #fafcff;
-    opacity: 0.94;
-  }
-
-  .ot-mobile-card-main {
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    cursor: pointer;
-  }
-
-  .ot-mobile-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  /* Pin expanded detail panel to phone viewport width so remark & SKUs never require sideways scroll */
+  .ot-detail-panel {
+    max-width: calc(100vw - 24px);
+    padding: 10px 10px 12px;
     gap: 8px;
-  }
-
-  .ot-mobile-amount {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: var(--text-main);
-    white-space: nowrap;
-  }
-
-  .ot-mobile-company {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--text-main);
-    line-height: 1.3;
-    word-break: break-word;
-  }
-
-  .ot-mobile-dates {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-
-  .ot-mobile-dates strong {
-    color: var(--text-body);
-    font-weight: 700;
-  }
-
-  .ot-mobile-remark-preview {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #475569;
-    background: #f1f5f9;
-    border-radius: 8px;
-    padding: 5px 9px;
-    line-height: 1.35;
-    word-break: break-word;
-  }
-
-  .ot-mobile-status-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-top: 6px;
-    border-top: 1px dashed rgba(7, 43, 97, 0.12);
-  }
-
-  .ot-mobile-status-row .ot-sla-wrap {
-    align-items: flex-start;
-  }
-
-  .ot-mobile-status-row .ot-badge {
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: 0.8rem;
-  }
-
-  .ot-mobile-status-row .ot-status-menu {
-    right: 0;
-    min-width: 230px;
-  }
-
-  .ot-mobile-card-detail {
-    border-top: 1px solid rgba(7, 43, 97, 0.12);
-    background: #f6f9fe;
-    border-radius: 0 0 14px 14px;
-  }
-
-  .ot-detail-panel--mobile {
-    padding: 12px;
-    gap: 10px;
   }
 
   .ot-detail-meta {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 5px;
   }
 
   .ot-meta-chip {
     justify-content: space-between;
     flex-wrap: wrap;
-    font-size: 0.78rem;
-    padding: 6px 10px;
+    font-size: 0.74rem;
+    padding: 5px 8px;
   }
 
   .ot-remark-row {
@@ -1536,9 +1604,9 @@
   }
 
   .ot-remark-input {
-    min-height: 42px;
-    font-size: 1rem;
-    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 0.92rem;
+    padding: 6px 10px;
   }
 
   .ot-remark-actions {
@@ -1548,73 +1616,29 @@
   .ot-remark-save-btn,
   .ot-remark-clear-btn {
     flex: 1;
-    min-height: 40px;
-    font-size: 0.88rem;
+    min-height: 36px;
+    font-size: 0.82rem;
   }
 
-  .ot-mobile-sku-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  .ot-sku-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .ot-mobile-sku-heading {
-    font-size: 0.72rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-  }
-
-  .ot-mobile-sku-card {
-    background: #ffffff;
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .ot-mobile-sku-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.8rem;
-  }
-
-  .ot-mobile-sku-amt {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 800;
-    color: var(--text-main);
-  }
-
-  .ot-mobile-sku-desc {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-body);
-    line-height: 1.3;
-  }
-
-  .ot-mobile-sku-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    font-family: 'JetBrains Mono', monospace;
+  .ot-sku-table {
+    min-width: 540px;
     font-size: 0.74rem;
-    color: var(--text-muted);
-    padding-top: 3px;
-    border-top: 1px dashed rgba(7, 43, 97, 0.08);
+  }
+
+  .ot-sku-table thead th,
+  .ot-sku-table tbody td {
+    padding: 6px 8px;
   }
 
   .ot-pagination-bar {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 10px 12px;
+    padding: 9px 10px;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .ot-pagination-controls {
@@ -1623,12 +1647,12 @@
   }
 
   .ot-arrow-btn {
-    width: 40px;
-    height: 38px;
+    width: 38px;
+    height: 36px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   .ot-controls-filters-row {
     grid-template-columns: 1fr;
   }

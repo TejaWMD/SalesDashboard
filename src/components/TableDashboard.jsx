@@ -118,10 +118,12 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
       {/* Top Filter and Controls Bar */}
       <div className="table-top-bar">
         <div className="table-info">
-          <h2 className="table-title">Outlets</h2>
-          <span className="table-subtitle">
-            {filteredRows.length} / {rows.length}
-          </span>
+          <div className="table-info-left">
+            <h2 className="table-title">Outlets</h2>
+            <span className="table-subtitle">
+              {filteredRows.length} / {rows.length}
+            </span>
+          </div>
         </div>
 
         <div className="table-actions">
@@ -173,7 +175,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
         <table className="master-data-table">
           <thead>
             <tr>
-              <th onClick={() => handleSort('store')} className="sortable text-left">
+              <th onClick={() => handleSort('store')} className="sortable text-left table-sticky-col">
                 STORE {sortBy === 'store' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
               </th>
               <th onClick={() => handleSort('person')} className="sortable text-left">
@@ -213,7 +215,7 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
 
                 return (
                   <tr key={r.id || i}>
-                    <td className="store-name-cell font-semibold">
+                    <td className="store-name-cell font-semibold table-sticky-col">
                       {r.store}
                     </td>
                     <td>
@@ -237,9 +239,10 @@ function TableDashboard({ rows = [], teamMode = 'am' }) {
           {filteredRows.length > 0 && (
             <tfoot>
               <tr className="table-summary-row">
-                <td colSpan="3" className="font-bold text-left">
+                <td className="font-bold text-left table-sticky-col">
                   TOTAL ({filteredRows.length})
                 </td>
+                <td colSpan="2" />
                 <td className="text-right font-mono font-bold text-primary">
                   {formatCurrency(filteredSummary.targetTotal)}
                 </td>

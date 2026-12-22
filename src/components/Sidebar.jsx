@@ -47,6 +47,7 @@ function Sidebar({
   isCollapsed,
   onToggleCollapse,
   isMobileOpen,
+  onOpenMobile,
   onCloseMobile,
   currentUserEmail,
   isAdmin,
@@ -64,6 +65,11 @@ function Sidebar({
   };
 
   const visibleNavItems = NAV_ITEMS.filter((item) => canAccessView(roleGroup, item.id));
+
+  // Primary quick-access tabs for the phone bottom bar (up to 4 direct views + Menu drawer)
+  const mobileBottomItems = visibleNavItems.slice(0, 4);
+  const mobilePrimaryIds = new Set(mobileBottomItems.map((i) => i.id));
+  const isOverflowViewActive = !mobilePrimaryIds.has(activeView);
 
   const roleBadgeText =
     isAdmin
@@ -204,30 +210,9 @@ function Sidebar({
           )}
         </nav>
 
-        {/* Bottom Logged-In User Account Pill, Portal & Logout */}
+        {/* Bottom Logged-In User Account Pill */}
         {currentUserEmail && (
           <div className="app-sidebar__footer">
-            <div className="app-sidebar__footer-actions">
-              
-
-              {/* {onLockDashboard && (
-                <button
-                  type="button"
-                  className="app-sidebar__logout-btn"
-                  onClick={onLockDashboard}
-                  title="Sign Out"
-                  aria-label="Sign Out"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" y1="12" x2="9" y2="12" />
-                  </svg>
-                  <span>Logout</span>
-                </button>
-              )} */}
-            </div>
-
             <div
               className={`app-sidebar__user-card ${
                 isAdmin ? 'app-sidebar__user-card--admin' : ''
@@ -260,6 +245,48 @@ function Sidebar({
           </div>
         )}
       </aside>
+
+      {/* Thumb-friendly Mobile Bottom Navigation Bar (phones <= 768px) */}
+      <nav className="mobile-bottom-nav" aria-label="Quick Navigation">
+        {mobileBottomItems.map((item) => {
+          const isActive = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`mobile-bottom-nav__btn ${isActive ? 'active' : ''}`}
+              onClick={() => handleSelect(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <span className="mobile-bottom-nav__icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="mobile-bottom-nav__label">
+                {item.id === 'credit-note' ? 'CN' : item.label}
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav__btn ${
+            isMobileOpen || isOverflowViewActive ? 'active' : ''
+          }`}
+          onClick={() => {
+            if (isMobileOpen && onCloseMobile) onCloseMobile();
+            else if (onOpenMobile) onOpenMobile();
+          }}
+          aria-label="Open full navigation menu"
+          aria-expanded={isMobileOpen}
+        >
+          <span className="mobile-bottom-nav__icon" aria-hidden="true">
+            ☰
+          </span>
+          <span className="mobile-bottom-nav__label">More</span>
+          {isOverflowViewActive && <span className="mobile-bottom-nav__dot" />}
+        </button>
+      </nav>
     </>
   );
 }

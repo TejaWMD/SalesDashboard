@@ -693,6 +693,22 @@
   }
 }
 
+/* Tablet Sticky Sidebar (769px to 1024px) — stays reachable while page scrolls naturally */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app-sidebar {
+    position: sticky;
+    top: 8px;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    align-self: flex-start;
+  }
+
+  .app-sidebar--expanded {
+    width: 162px;
+    padding: 9px 7px;
+  }
+}
+
 /* ========================================================
    MOBILE RESPONSIVE DRAWER (<= 768px)
    ======================================================== */
@@ -834,5 +850,90 @@
     height: 42px;
     border-radius: 10px;
     font-size: 1rem;
+  }
+}
+
+/* ========================================================
+   MOBILE BOTTOM NAVIGATION BAR (Phones <= 768px)
+   Native-app feel for effortless one-thumb navigation
+   ======================================================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid rgba(7, 43, 97, 0.14);
+    box-shadow: 0 -6px 24px rgba(7, 43, 97, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .mobile-bottom-nav__btn {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-bottom-nav__btn:active {
+    transform: scale(0.95);
+  }
+
+  .mobile-bottom-nav__btn.active {
+    background: linear-gradient(135deg, #072b61 0%, #0d4394 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(7, 43, 97, 0.28);
+  }
+
+  .mobile-bottom-nav__icon {
+    font-size: 1.05rem;
+    line-height: 1.1;
+  }
+
+  .mobile-bottom-nav__label {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-nav__dot {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 14px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbe546;
+    box-shadow: 0 0 6px rgba(251, 229, 70, 0.9);
   }
 }

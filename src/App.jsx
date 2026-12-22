@@ -222,8 +222,26 @@ function App() {
   );
 
   // Collapsible Sidebar states (Desktop/TV collapse & Mobile drawer)
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // Default collapsed on tablet widths (769px–1180px) so main workspace has maximum breathing room
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth > 768 && window.innerWidth <= 1180
+  );
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // Close mobile sidebar on Escape key and lock background scroll while drawer is open
+  useEffect(() => {
+    if (!isMobileSidebarOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMobileSidebarOpen]);
 
   // Sales data states (hydrated immediately from session cache when available)
   const [salesRows, setSalesRows] = useState(() => initialDashboardCache?.salesRows || []);
@@ -1161,6 +1179,7 @@ function App() {
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
         isMobileOpen={isMobileSidebarOpen}
+        onOpenMobile={() => setIsMobileSidebarOpen(true)}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         currentUserEmail={currentUserEmail}
         isAdmin={isAdmin}
@@ -1193,30 +1212,6 @@ function App() {
         <div className="app-topbar">
           <header className="app-header">
             <div className="app-header__branding">
-              {/* Mobile Sidebar Trigger Button */}
-              <button
-                type="button"
-                className="mobile-sidebar-trigger"
-                onClick={() => setIsMobileSidebarOpen(true)}
-                aria-label="Open Navigation Menu"
-                title="Open Menu"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-              </button>
-
               <div className="app-header__logo-icon">
                 {activeView === 'homepage' && '🏠'}
                 {activeView === 'kpi' && '🎯'}
@@ -1228,7 +1223,7 @@ function App() {
                 {activeView === 'order-tracking' && '📦'}
                 {activeView === 'admin' && '🛡️'}
               </div>
-              <div>
+              <div className="app-header__title-wrap">
                 <h1 className="app-header__title">
                   {activeView === 'homepage' && 'Home'}
                   {activeView === 'kpi' && 'KPI'}
@@ -1243,15 +1238,72 @@ function App() {
               </div>
             </div>
 
-            <button
-              type="button"
-              className="app-header__mobile-logo"
-              onClick={handleReturnToMainApp}
-              title="Return to MainApp Portal"
-              aria-label="Return to MainApp Portal"
-            >
-              <img src={wmdLogo} alt="WMD Company Logo" />
-            </button>
+            <div className="app-header__mobile-actions">
+              <div
+                className="app-header__mobile-sync"
+                title={
+                  (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                    ? activeView === 'order-tracking'
+                      ? 'Syncing orders...'
+                      : 'Syncing Google Sheets...'
+                    : `Last synced: ${(activeView === 'order-tracking' ? orderTrackingLastUpdated || lastUpdated : lastUpdated) || 'Just now'}`
+                }
+              >
+                <span
+                  className={`tv-controls__live-dot ${
+                    (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                      ? 'pulsing'
+                      : ''
+                  }`}
+                />
+                <span className="app-header__mobile-sync-text">
+                  {(activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                    ? 'Sync...'
+                    : (activeView === 'order-tracking'
+                        ? orderTrackingLastUpdated || lastUpdated
+                        : lastUpdated) || 'Live'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="app-header__mobile-refresh"
+                onClick={handleManualRefresh}
+                disabled={activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading}
+                title="Refresh data"
+                aria-label="Refresh data"
+              >
+                <svg
+                  className={`tv-btn__icon ${
+                    (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                      ? 'spin'
+                      : ''
+                  }`}
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="23 4 23 10 17 10" />
+                  <polyline points="1 20 1 14 7 14" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="app-header__mobile-logo"
+                onClick={handleReturnToMainApp}
+                title="Return to MainApp Portal"
+                aria-label="Return to MainApp Portal"
+              >
+                <img src={wmdLogo} alt="WMD Company Logo" />
+              </button>
+            </div>
           </header>
 
           <TvControls

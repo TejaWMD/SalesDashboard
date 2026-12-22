@@ -50,6 +50,10 @@
   background: linear-gradient(90deg, #64748b, #94a3b8);
 }
 
+.kpi-card--purple::before {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+}
+
 .kpi-card__header {
   display: flex;
   align-items: center;
@@ -103,27 +107,40 @@
 }
 
 .kpi-card__badge--primary {
-  background: rgba(0, 155, 214, 0.18);
-  color: #00c0f0;
-  border: 1px solid rgba(0, 155, 214, 0.4);
+  background: #e6eefb;
+  color: #072b61;
+  border: 1px solid #c3d5f2;
 }
 
 .kpi-card__badge--success {
-  background: rgba(86, 142, 70, 0.2);
-  color: #79d863;
-  border: 1px solid rgba(86, 142, 70, 0.4);
+  background: #e9f3e4;
+  color: #266c39;
+  border: 1px solid #c8dfbd;
 }
 
 .kpi-card__badge--warning {
-  background: rgba(255, 196, 82, 0.18);
-  color: #ffd97a;
-  border: 1px solid rgba(255, 196, 82, 0.4);
+  background: #fff3ce;
+  color: #8b6500;
+  border: 1px solid #f0d88c;
 }
 
 .kpi-card__badge--danger {
-  background: rgba(229, 67, 48, 0.2);
-  color: #ff7d6e;
-  border: 1px solid rgba(229, 67, 48, 0.4);
+  background: #fae9e5;
+  color: #a73f35;
+  border: 1px solid #edc5bd;
+}
+
+.kpi-card__badge--purple {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #c4b5fd;
+}
+
+.kpi-card__badge--neutral,
+.kpi-card__badge--default {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
 .kpi-card__subtitle {
@@ -188,41 +205,42 @@
   }
 }
 
-/* Mobile spacious sizing (<= 768px) */
+/* Mobile compact-yet-readable sizing (<= 768px) */
 @media (max-width: 768px) {
   .kpi-card {
-    padding: 12px 13px;
-    border-radius: 14px;
+    padding: 10px 12px;
+    border-radius: 13px;
   }
   .kpi-card__header {
-    margin-bottom: 5px;
-    gap: 6px;
+    margin-bottom: 4px;
+    gap: 5px;
   }
   .kpi-card__title {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     letter-spacing: 0.04em;
     line-height: 1.2;
   }
   .kpi-card__icon {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     line-height: 1;
     flex-shrink: 0;
   }
   .kpi-card__value {
-    font-size: clamp(1rem, 4.2vw, 1.35rem);
+    font-size: clamp(0.92rem, 3.8vw, 1.22rem);
     line-height: 1.2;
+    overflow-wrap: anywhere;
     word-break: break-word;
   }
   .kpi-card__footer {
-    gap: 6px;
-    margin-top: 6px;
+    gap: 5px;
+    margin-top: 5px;
   }
   .kpi-card__badge {
-    font-size: 0.72rem;
-    padding: 2px 8px;
+    font-size: 0.66rem;
+    padding: 2px 7px;
   }
   .kpi-card__subtitle {
-    font-size: 0.74rem;
+    font-size: 0.69rem;
     line-height: 1.25;
   }
 }

@@ -138,6 +138,9 @@ function PaymentUpdateTable({
       <div className="pu-top-bar">
         <div className="pu-title-group">
           <h2 className="pu-title">Updates</h2>
+          <span className="pu-count-chip">
+            {filteredRows.length} / {rows.length}
+          </span>
         </div>
 
         <div className="pu-controls-actions">
@@ -206,7 +209,7 @@ function PaymentUpdateTable({
           <thead>
             <tr>
               {/* Column 1: Customer Name (Col A) */}
-              <th className="pu-col-customer">CUSTOMER</th>
+              <th className="pu-col-customer pu-sticky-col">CUSTOMER</th>
 
               {/* Column 2: Outlet Name (Col B) */}
               <th className="pu-col-outlet">OUTLET</th>
@@ -275,7 +278,7 @@ function PaymentUpdateTable({
                     className={`pu-table-row ${isFirstOfCustomer ? 'pu-row--new-customer' : ''}`}
                   >
                     {/* Column 1: Customer Name */}
-                    <td className="pu-cell-customer">
+                    <td className="pu-cell-customer pu-sticky-col">
                       <div className="pu-customer-pill" title={row.customer}>
                         <span className="pu-customer-icon" aria-hidden="true">🏢</span>
                         <span className="pu-customer-name">{row.customer}</span>

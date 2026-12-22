@@ -238,9 +238,11 @@ function AdminActivityDashboard({ currentUserEmail }) {
         {/* Left Panel: All Authorized Users */}
         <section className="admin-panel admin-panel--users">
           <div className="admin-panel__header">
-            <h2 className="admin-panel__title">
-              <span>👤</span> Users
-            </h2>
+            <div className="admin-panel__title-group">
+              <h2 className="admin-panel__title">
+                <span>👤</span> Users
+              </h2>
+            </div>
             <div className="admin-panel__actions">
               {selectedUserFilter !== 'ALL' && (
                 <button
@@ -267,7 +269,7 @@ function AdminActivityDashboard({ currentUserEmail }) {
             <table className="admin-users-table">
               <thead>
                 <tr>
-                  <th>ACCOUNT</th>
+                  <th className="admin-sticky-col">ACCOUNT</th>
                   <th>STATUS</th>
                   <th>PAGE</th>
                   <th>LAST ACTION</th>
@@ -295,7 +297,7 @@ function AdminActivityDashboard({ currentUserEmail }) {
                       }
                       title="Click to filter activity logs for this user"
                     >
-                      <td>
+                      <td className="admin-sticky-col">
                         <div className="admin-user-cell">
                           <span className="admin-user-email">{user.email}</span>
                           <div className="admin-user-badges">

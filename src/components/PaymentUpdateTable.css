@@ -29,8 +29,9 @@
 
 .pu-title-group {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .pu-title {
@@ -39,6 +40,31 @@
   color: var(--text-main);
   margin: 0;
   letter-spacing: 0.02em;
+}
+
+.pu-count-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.pu-scroll-hint {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0a387d;
+  background: #e6eefb;
+  border: 1px solid rgba(10, 56, 125, 0.2);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
 }
 
 .pu-subtitle {
@@ -227,6 +253,7 @@
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
   background: var(--bg-card-translucent);
@@ -294,9 +321,10 @@
   text-overflow: ellipsis;
 }
 
-/* Table Body Cells */
+/* Table Body Cells — opaque backgrounds keep sticky Customer column crisp */
 .pu-master-table td {
   padding: 9px 14px;
+  background: #ffffff;
   border-bottom: 1px solid rgba(7, 43, 97, 0.08);
   vertical-align: top;
   transition: background 0.15s ease;
@@ -304,7 +332,7 @@
 }
 
 .pu-master-table tr:hover td {
-  background: rgba(251, 229, 70, 0.14);
+  background: #fefce8;
 }
 
 /* Customer grouping divider line */
@@ -589,101 +617,193 @@
   }
 }
 
+/* Tablet & Mobile Natural Scroll + Proper Scrollable Table (<= 1024px) */
+@media (max-width: 1024px) {
+  .pu-dashboard {
+    height: auto;
+    flex: none;
+    overflow: visible;
+    gap: 10px;
+    padding-bottom: 18px;
+  }
+  .pu-scroll-hint {
+    display: inline-flex;
+  }
+  .pu-table-wrapper {
+    flex: none;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+  }
+  .pu-master-table {
+    min-width: 840px;
+  }
+  /* Sticky Customer column for effortless horizontal reading */
+  .pu-master-table .pu-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    box-shadow: 2px 0 6px rgba(7, 43, 97, 0.09);
+  }
+  .pu-master-table th.pu-sticky-col {
+    z-index: 12;
+    background: #072b61;
+  }
+  .pu-col-customer,
+  .pu-cell-customer {
+    width: 165px;
+    min-width: 145px;
+    max-width: 175px;
+  }
+  .pu-col-outlet {
+    width: 155px;
+    min-width: 140px;
+  }
+  .pu-col-update {
+    width: auto;
+    min-width: 180px;
+  }
+}
+
 /* Mobile & Small Tablets (<= 768px) */
 @media (max-width: 768px) {
   .pu-dashboard {
-    height: auto;
-    overflow: visible;
-    gap: 14px;
-    padding-bottom: 20px;
+    gap: 10px;
+    padding-bottom: 18px;
   }
   .pu-top-bar {
     flex-direction: column;
     align-items: stretch;
-    padding: 14px 16px;
-    gap: 12px;
-    border-radius: 16px;
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  .pu-title-group {
+    width: 100%;
+  }
+  .pu-scroll-hint {
+    margin-left: auto;
   }
   .pu-title {
-    font-size: 1.05rem;
+    font-size: 0.96rem;
   }
   .pu-controls-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: 10px;
+    gap: 7px;
+    width: 100%;
   }
   .pu-search-box {
     width: 100%;
     max-width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 10px;
   }
   .pu-search-input {
     width: 100%;
     min-width: 0;
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
   .pu-clear-search {
-    min-width: 32px;
-    min-height: 32px;
-    font-size: 0.9rem;
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 0.82rem;
   }
   .pu-customer-select-wrap,
   .pu-customer-select,
   .pu-scroll-toggle {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
   }
   .pu-customer-select {
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 1rem;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.88rem;
   }
   .pu-section-pills {
+    grid-column: 1 / -1;
     width: 100%;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
     justify-content: flex-start;
   }
   .pu-section-pill {
     flex-shrink: 0;
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 0.875rem;
-  }
-  .pu-table-wrapper {
-    max-height: 68dvh;
-    border-radius: 14px;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
   .pu-master-table {
-    min-width: 760px;
-    font-size: 0.875rem;
+    min-width: 740px;
+    font-size: 0.8rem;
   }
   .pu-master-table th {
-    font-size: 0.8rem;
-    padding: 12px 14px;
+    font-size: 0.72rem;
+    padding: 10px 10px;
   }
   .pu-th-tag {
-    font-size: 0.7rem;
+    font-size: 0.62rem;
   }
   .pu-th-title {
-    font-size: 0.82rem;
+    font-size: 0.74rem;
   }
   .pu-master-table td {
-    padding: 12px 14px;
-    font-size: 0.875rem;
+    padding: 9px 10px;
+    font-size: 0.8rem;
   }
-  .pu-customer-name,
+  .pu-col-customer,
+  .pu-cell-customer {
+    width: 138px;
+    min-width: 126px;
+    max-width: 146px;
+  }
+  .pu-col-outlet {
+    width: 135px;
+    min-width: 125px;
+  }
+  .pu-col-update {
+    min-width: 160px;
+  }
+  .pu-customer-pill {
+    padding: 4px 7px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .pu-customer-icon {
+    display: none;
+  }
+  .pu-customer-name {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
   .pu-outlet-name,
   .pu-cell-update {
-    font-size: 0.875rem;
+    font-size: 0.78rem;
   }
   .pu-update-text {
-    padding: 8px 10px;
+    padding: 6px 8px;
+    line-height: 1.4;
   }
   .pu-reset-filters-btn {
-    min-height: 44px;
-    padding: 10px 18px;
-    font-size: 0.9rem;
+    min-height: 38px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .pu-controls-actions {
+    grid-template-columns: 1fr;
+  }
+  .pu-col-customer,
+  .pu-cell-customer {
+    width: 122px;
+    min-width: 114px;
+    max-width: 130px;
   }
 }

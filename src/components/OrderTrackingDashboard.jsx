@@ -96,6 +96,7 @@ function StageBadgeMenu({
   meta,
   isSaving,
   isOpen,
+  openUpward = false,
   onToggleOpen,
   onSelectStage,
 }) {
@@ -157,7 +158,11 @@ function StageBadgeMenu({
       </button>
 
       {isOpen && (
-        <div className="ot-status-menu" role="listbox" aria-label="Change order stage">
+        <div
+          className={`ot-status-menu ${openUpward ? 'ot-status-menu--up' : ''}`}
+          role="listbox"
+          aria-label="Change order stage"
+        >
           {ORDER_STAGE_OPTIONS.map((opt) => {
             const isSelected = meta.effectiveStage === opt.value;
             return (
@@ -849,15 +854,20 @@ function OrderTrackingDashboard({
         </div>
       )}
 
-      {/* Main Card: Desktop Table + Mobile Card List */}
+      {/* Main Card: Responsive Scrollable Table across all screen sizes */}
       <div className="ot-table-card">
-        {/* Desktop & Tablet Table View (> 768px) */}
-        <div className="ot-table-scroll ot-desktop-only">
+        <div className="ot-table-mobile-hint" aria-hidden="true">
+          <span>
+            Orders ({startIdx}–{endIdx} of {filteredAndSorted.length})
+          </span>
+        </div>
+
+        <div className={`ot-table-scroll ${openMenuOrderId ? 'ot-table-scroll--menu-open' : ''}`}>
           <table className="ot-table">
             <thead>
               <tr>
-                <th className="ot-col-expand" aria-label="Expand" />
-                <th className="ot-col-so">Sales Order No</th>
+                <th className="ot-col-expand ot-sticky-expand" aria-label="Expand" />
+                <th className="ot-col-so ot-sticky-so">Sales Order No</th>
                 <th className="ot-col-date">SO Date</th>
                 <th className="ot-col-date">Est. Delivery</th>
                 <th className="ot-col-company">Company</th>
@@ -898,6 +908,7 @@ function OrderTrackingDashboard({
                   const isExpanded = expandedIds.has(order.id);
                   const isSaving = savingOrderIds.has(order.id);
                   const isSavingRemark = savingRemarkIds.has(order.id);
+                  const openUpward = pageRows.length > 3 && idx >= pageRows.length - 3;
                   const prevRow = idx > 0 ? pageRows[idx - 1] : null;
                   const showCompletedDivider =
                     meta.isCompleted &&
@@ -934,12 +945,12 @@ function OrderTrackingDashboard({
                         onClick={() => toggleExpand(order.id)}
                         aria-expanded={isExpanded}
                       >
-                        <td className="ot-col-expand">
+                        <td className="ot-col-expand ot-sticky-expand">
                           <span className={`ot-chevron ${isExpanded ? 'expanded' : ''}`}>
                             ▸
                           </span>
                         </td>
-                        <td className="ot-col-so">
+                        <td className="ot-col-so ot-sticky-so">
                           <div className="ot-so-primary">
                             <span className="ot-so-no">{order.doc_no}</span>
                             <span className={`ot-db-tag ot-db-tag--${order.source_label.toLowerCase()}`}>
@@ -981,6 +992,7 @@ function OrderTrackingDashboard({
                             meta={meta}
                             isSaving={isSaving}
                             isOpen={openMenuOrderId === order.id}
+                            openUpward={openUpward}
                             onToggleOpen={setOpenMenuOrderId}
                             onSelectStage={handleStageChange}
                           />
@@ -1005,136 +1017,6 @@ function OrderTrackingDashboard({
               )}
             </tbody>
           </table>
-        </div>
-
-        {/* Mobile Native Card List View (<= 768px) */}
-        <div className="ot-mobile-list ot-mobile-only">
-          {loading && orders.length === 0 ? (
-            <div className="ot-empty-state ot-empty-state--mobile">
-              <div className="ot-empty-title">Loading Sales Orders...</div>
-              <div className="ot-empty-sub">Fetching synced orders from Nov 2026 onward</div>
-            </div>
-          ) : pageRows.length === 0 ? (
-            <div className="ot-empty-state ot-empty-state--mobile">
-              <div className="ot-empty-title">
-                {orders.length === 0
-                  ? 'No Sales Orders synced yet (Nov 2026+)'
-                  : 'No matching orders found'}
-              </div>
-              <div className="ot-empty-sub">
-                {orders.length === 0
-                  ? 'Orders from Nov 2026 onward will appear here once synced from SQL.'
-                  : 'Try clearing your search or filters.'}
-              </div>
-            </div>
-          ) : (
-            pageRows.map(({ order, meta }, idx) => {
-              const isExpanded = expandedIds.has(order.id);
-              const isSaving = savingOrderIds.has(order.id);
-              const isSavingRemark = savingRemarkIds.has(order.id);
-              const prevRow = idx > 0 ? pageRows[idx - 1] : null;
-              const showCompletedDivider =
-                meta.isCompleted &&
-                (prevRow
-                  ? !prevRow.meta.isCompleted
-                  : safePage > 1 &&
-                    !filteredAndSorted[(safePage - 1) * pageSize - 1]?.meta.isCompleted);
-              const hasRemark = Boolean(order.delivery_remark && order.delivery_remark.trim());
-
-              const cardClasses = [
-                'ot-mobile-card',
-                isExpanded ? 'ot-mobile-card--expanded' : '',
-                meta.isHighlightedRed ? 'ot-mobile-card--overdue' : '',
-                meta.isCompleted ? 'ot-mobile-card--completed' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-
-              return (
-                <React.Fragment key={order.id}>
-                  {showCompletedDivider && (
-                    <div className="ot-mobile-section-divider">
-                      Completed Orders (Delivered)
-                    </div>
-                  )}
-
-                  <div className={cardClasses}>
-                    <div
-                      className="ot-mobile-card-main"
-                      onClick={() => toggleExpand(order.id)}
-                      role="button"
-                      tabIndex={0}
-                      aria-expanded={isExpanded}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          toggleExpand(order.id);
-                        }
-                      }}
-                    >
-                      <div className="ot-mobile-card-top">
-                        <div className="ot-so-primary">
-                          <span className={`ot-chevron ${isExpanded ? 'expanded' : ''}`}>▸</span>
-                          <span className="ot-so-no">{order.doc_no}</span>
-                          <span className={`ot-db-tag ot-db-tag--${order.source_label.toLowerCase()}`}>
-                            {order.source_label}
-                          </span>
-                          {hasRemark && <span className="ot-remark-indicator">💬</span>}
-                        </div>
-                        <span className="ot-mobile-amount">{formatRM(order.amount)}</span>
-                      </div>
-
-                      <div className="ot-mobile-company">
-                        {order.company_name || order.company_code || '—'}
-                      </div>
-
-                      <div className="ot-mobile-dates">
-                        <span>
-                          SO: <strong>{formatDateDisplay(order.doc_date)}</strong>
-                        </span>
-                        <span>
-                          Est. Delivery:{' '}
-                          <strong>
-                            {meta.estDeliveryDate ? formatDateDisplay(meta.estDeliveryDate) : '—'}
-                          </strong>
-                        </span>
-                      </div>
-
-                      {hasRemark && (
-                        <div className="ot-mobile-remark-preview">
-                          💬 {order.delivery_remark}
-                        </div>
-                      )}
-
-                      <div className="ot-mobile-status-row">
-                        <DispatchSlaBadge meta={meta} />
-                        <StageBadgeMenu
-                          order={order}
-                          meta={meta}
-                          isSaving={isSaving}
-                          isOpen={openMenuOrderId === order.id}
-                          onToggleOpen={setOpenMenuOrderId}
-                          onSelectStage={handleStageChange}
-                        />
-                      </div>
-                    </div>
-
-                    {isExpanded && (
-                      <div className="ot-mobile-card-detail">
-                        <OrderDetailContent
-                          order={order}
-                          meta={meta}
-                          isSavingRemark={isSavingRemark}
-                          onSaveRemark={handleSaveRemark}
-                          compactMobile
-                        />
-                      </div>
-                    )}
-                  </div>
-                </React.Fragment>
-              );
-            })
-          )}
         </div>
 
         {/* Pagination Footer with Prev / Next Arrows */}

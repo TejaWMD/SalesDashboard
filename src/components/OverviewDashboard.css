@@ -42,7 +42,7 @@
 .tv-panel-title {
   font-size: 0.95rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-main);
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -311,7 +311,7 @@
 .tv-pic-card__name {
   font-size: 0.875rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-main);
   margin: 0;
 }
 
@@ -362,7 +362,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  background: rgba(0, 0, 0, 0.4);
+  background: #edf3fc;
   padding: 6px 10px;
   border-radius: 10px;
 }
@@ -400,14 +400,15 @@
 .tv-metric-value {
   font-size: 0.775rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-main);
   font-family: 'JetBrains Mono', monospace;
   white-space: nowrap;
 }
 
-.text-primary { color: #00c0f0 !important; }
-.text-success { color: #79d863 !important; }
-.text-danger { color: #ff7d6e !important; }
+.text-primary { color: #0a387d !important; }
+.text-success { color: #266c39 !important; }
+.text-danger { color: #b8463a !important; }
+.text-warning { color: #966b00 !important; }
 
 .tv-pic-progress-track {
   width: 100%;
@@ -784,29 +785,37 @@
   }
 }
 
-/* Tablet Layout — 2 KPI cards per row */
+/* Tablet Layout — natural flow, 2 KPI cards per row */
 @media (max-width: 1024px) and (min-width: 769px) {
   .tv-overview {
-    overflow-y: auto;
+    height: auto;
+    flex: none;
+    overflow: visible;
   }
   .tv-overview__kpis {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .tv-overview__main {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
     flex: none;
     overflow: visible;
   }
   .tv-overview__left {
-    max-height: 400px;
+    max-height: none;
+    overflow: visible;
+  }
+  .tv-pic-list {
+    overflow: visible;
+    padding-right: 0;
   }
   .tv-overview__right {
     grid-template-rows: auto auto;
+    overflow: visible;
   }
   .tv-chart-box {
-    height: 280px;
+    height: 290px;
   }
 }
 
@@ -944,19 +953,24 @@
   }
   .tv-pic-card__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 12px;
-    padding: 12px 14px;
-    border-radius: 12px;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
   }
   .tv-pic-card__metrics--three .tv-metric-item:last-child {
     grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(7, 43, 97, 0.14);
   }
   .tv-metric-label {
-    font-size: 0.75rem;
-    margin-bottom: 2px;
+    font-size: 0.68rem;
+    margin-bottom: 1px;
   }
   .tv-metric-value {
-    font-size: 0.95rem;
+    font-size: clamp(0.84rem, 3.6vw, 0.94rem);
   }
   .tv-pic-progress-track {
     height: 6px;
@@ -1003,17 +1017,28 @@
   }
 }
 
-/* Mobile Phone Layout (<= 520px) — Stack KPIs cleanly & give pills full room */
+/* Mobile Phone Layout (<= 520px) — Keep sleek 2-col KPI grid so cards stay scannable */
 @media (max-width: 520px) {
   .tv-overview__kpis {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .tv-overview__left,
+  .tv-chart-box {
+    padding: 13px;
+    border-radius: 14px;
+  }
+
+  .tv-pic-card {
+    padding: 12px 13px;
+    gap: 10px;
   }
 
   .tv-pic-card__top {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
   .tv-pic-card__identity {
@@ -1024,30 +1049,37 @@
     width: 100%;
     display: flex;
     flex-direction: row;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
   }
 
   .tv-pill {
     width: 100%;
     min-width: 0;
-    flex: 1 1 130px;
-    height: 34px;
-    padding: 0 12px;
-    gap: 8px;
+    flex: 1 1 125px;
+    height: 31px;
+    padding: 0 10px;
+    gap: 6px;
   }
 
   .tv-pill__label {
-    font-size: 0.76rem;
+    font-size: 0.7rem;
   }
 
   .tv-pill__value {
-    font-size: 0.84rem;
-    padding: 3px 8px;
+    font-size: 0.78rem;
+    padding: 2px 7px;
   }
 
   .tv-chart-container {
-    height: 230px;
-    min-height: 230px;
+    height: 225px;
+    min-height: 225px;
+  }
+}
+
+/* Ultra-narrow screens (<= 330px): single-column KPI fallback */
+@media (max-width: 330px) {
+  .tv-overview__kpis {
+    grid-template-columns: 1fr;
   }
 }

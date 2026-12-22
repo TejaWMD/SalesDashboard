@@ -560,20 +560,43 @@
   line-height: 1.2;
 }
 
-/* ── Tablet ─────────────────────────────────────────────── */
+/* ── Compact Laptop Tuning (1181px–1366px) ──────────────── */
+@media (min-width: 1181px) and (max-width: 1366px) {
+  .bubble-card {
+    padding: 14px 15px;
+    gap: 10px;
+  }
+  .pill {
+    padding: 6px 8px;
+  }
+  .pill-top {
+    gap: 4px;
+  }
+  .pill-title {
+    font-size: 0.66rem;
+    letter-spacing: 0.01em;
+  }
+  .pill-rate {
+    font-size: 0.8rem;
+  }
+  .pill-nums {
+    font-size: 0.69rem;
+  }
+}
+
+/* ── Tablet (769px–1099px): natural page scroll & clean 2-col cards ── */
 @media (max-width: 1099px) {
   .kpi-page {
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    height: 100%;
+    overflow: visible;
+    height: auto;
     min-height: 0;
-    padding: 14px;
+    padding: 8px 4px 20px;
   }
   .bubble-card { height: auto; }
   .bubble-grid--three .bubble-card,
   .bubble-grid--two-centered .bubble-card,
   .bubble-grid--one-centered .bubble-card {
-    min-height: 340px;
+    min-height: auto;
   }
 }
 
@@ -583,21 +606,21 @@
     height: auto;
     min-height: 0;
     overflow: visible;
-    padding: 4px 0 24px;
-    gap: 18px;
+    padding: 4px 0 18px;
+    gap: 16px;
   }
 
   .kpi-section {
-    gap: 14px;
+    gap: 12px;
   }
 
   .kpi-section-title {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 
   .kpi-section-badge {
-    font-size: 0.82rem;
-    padding: 4px 12px;
+    font-size: 0.78rem;
+    padding: 3px 10px;
   }
 
   .bubble-grid--three,
@@ -605,7 +628,7 @@
   .bubble-grid--one-centered {
     grid-template-columns: 1fr;
     max-width: 100%;
-    gap: 16px;
+    gap: 14px;
   }
 
   .bubble-grid--one-centered > .bubble-card {
@@ -613,9 +636,9 @@
   }
 
   .bubble-card {
-    padding: 16px;
-    border-radius: 20px;
-    gap: 14px;
+    padding: 14px;
+    border-radius: 18px;
+    gap: 12px;
   }
 
   .bubble-grid--three .bubble-card,
@@ -626,31 +649,31 @@
   }
 
   .bubble-name {
-    font-size: 1.15rem;
+    font-size: clamp(1rem, 4.4vw, 1.15rem);
   }
 
   .bubble-role {
-    font-size: 0.875rem;
+    font-size: 0.82rem;
   }
 
   .bubble-avatar {
-    width: 44px;
-    height: 44px;
-    font-size: 1.3rem;
-    border-radius: 14px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    border-radius: 13px;
   }
 
   .bubble-hero {
-    gap: 12px;
-    padding: 14px;
-    min-height: 156px;
+    gap: 10px;
+    padding: 12px;
+    min-height: 144px;
   }
 
   .bubble-hero-metrics {
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    min-width: 100px;
+    gap: 6px;
+    min-width: 96px;
   }
 
   .bubble-hero-avatar {
@@ -659,60 +682,60 @@
   }
 
   .bubble-hero-label {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
   }
 
   .bubble-mood {
-    font-size: 0.85rem;
-    padding: 4px 12px;
+    font-size: 0.78rem;
+    padding: 3px 10px;
   }
 
   .donut-wrap {
-    width: 84px;
-    height: 84px;
+    width: 80px;
+    height: 80px;
   }
 
   .donut-value {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
 
   .donut-unit {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
   }
 
   .bubble-pills {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 9px;
   }
 
   .pill {
-    padding: 12px 14px;
-    gap: 8px;
+    padding: 10px 12px;
+    gap: 7px;
   }
 
   .pill-title {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
 
   .pill-rate {
-    font-size: 0.98rem;
+    font-size: 0.92rem;
   }
 
   .pill-bar {
-    height: 8px;
+    height: 7px;
   }
 
   .pill-nums {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 6px 12px;
-    font-size: 0.875rem;
+    gap: 4px 10px;
+    font-size: clamp(0.76rem, 3.3vw, 0.85rem);
   }
 
   .chip {
-    font-size: 0.875rem;
-    padding: 6px 12px;
+    font-size: 0.8rem;
+    padding: 5px 10px;
   }
 }
 
