@@ -43,7 +43,7 @@ export function columnLetterToIndex(column) {
  * Current 3 weeks: ['S', 'T', 'U']
  * When next week is added, simply change this array to: ['T', 'U', 'V']
  */
-export const ACTIVE_UPDATE_COLUMNS = ['T', 'U', 'V'];
+export const ACTIVE_UPDATE_COLUMNS = ['U', 'V', 'W'];
 
 // Resolved 0-based indices
 export const ACTIVE_UPDATE_COLUMN_INDICES = ACTIVE_UPDATE_COLUMNS.map(columnLetterToIndex);
