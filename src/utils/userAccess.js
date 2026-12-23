@@ -61,16 +61,16 @@ export function getUserRoleGroup(session) {
  */
 export function getAllowedViewsForRole(roleGroup) {
   if (roleGroup === 'admin') {
-    return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
+    return ['homepage', 'kpi', 'sales', 'listing', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
   }
   if (roleGroup === 'ar') {
     return ['homepage', 'kpi', 'collection', 'credit-note', 'payment-update'];
   }
   if (roleGroup === 'se') {
-    return ['homepage', 'kpi', 'sales'];
+    return ['homepage', 'kpi', 'sales', 'listing'];
   }
   // Account Managers (including Awi)
-  return ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update'];
+  return ['homepage', 'kpi', 'sales', 'listing', 'collection', 'credit-note', 'payment-update'];
 }
 
 export function canAccessView(roleGroup, viewId) {

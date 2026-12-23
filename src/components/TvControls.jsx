@@ -29,6 +29,8 @@ function TvControls({
   onKpiTeamTabChange,
   salesTeamTab = 'am',
   onSalesTeamTabChange,
+  listingTeamTab = 'am',
+  onListingTeamTabChange,
   collectionTeamTab = 'am',
   onCollectionTeamTabChange,
   lastUpdated,
@@ -40,6 +42,7 @@ function TvControls({
 }) {
   const showHeaderTabs =
     activeView === 'sales' ||
+    activeView === 'listing' ||
     activeView === 'collection' ||
     activeView === 'credit-note';
 
@@ -60,6 +63,7 @@ function TvControls({
     ((activeView === 'homepage' && Boolean(onHomepageTeamTabChange)) ||
       (activeView === 'kpi' && Boolean(onKpiTeamTabChange)) ||
       (activeView === 'sales' && Boolean(onSalesTeamTabChange)) ||
+      (activeView === 'listing' && Boolean(onListingTeamTabChange)) ||
       (activeView === 'collection' && !isCnCompareSubTab && Boolean(onCollectionTeamTabChange)));
 
   const hasLeftControls = hasMonthSelect || hasTeamSwitcher || showHeaderTabs;
@@ -300,6 +304,32 @@ function TvControls({
           </div>
         )}
 
+        {/* Admin-only Listing Team Switcher: AM vs SE */}
+        {activeView === 'listing' && isAdmin && onListingTeamTabChange && (
+          <div className="tv-view-switcher tv-view-switcher--team" role="tablist" aria-label="Listing Team Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={listingTeamTab === 'am'}
+              className={`tv-view-btn ${listingTeamTab === 'am' ? 'active' : ''}`}
+              onClick={() => onListingTeamTabChange('am')}
+              title="Account Manager Listing"
+            >
+              AM
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={listingTeamTab === 'se'}
+              className={`tv-view-btn ${listingTeamTab === 'se' ? 'active' : ''}`}
+              onClick={() => onListingTeamTabChange('se')}
+              title="Sales Executive Listing"
+            >
+              SE
+            </button>
+          </div>
+        )}
+
         {/* Admin-only Collection Team Switcher: Account Manager vs AR Team (hidden on CN vs Collection) */}
         {activeView === 'collection' &&
           !isCnCompareSubTab &&
@@ -329,7 +359,7 @@ function TvControls({
           </div>
         )}
 
-        {/* Header Tabs for Sales & Collection: Dashboard vs Table */}
+        {/* Header Tabs for Sales, Listing, Collection & Credit Note */}
         {showHeaderTabs && (
           <div
             className={`tv-view-switcher tv-view-switcher--tabs ${
@@ -342,48 +372,85 @@ function TvControls({
             role="tablist"
             aria-label="View Mode Tabs"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubTab === 'dashboard'}
-              className={`tv-view-btn ${activeSubTab === 'dashboard' ? 'active' : ''}`}
-              onClick={() => onSubTabChange('dashboard')}
-              title="Dashboard View"
-            >
-              Dashboard
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubTab === 'table'}
-              className={`tv-view-btn ${activeSubTab === 'table' ? 'active' : ''}`}
-              onClick={() => onSubTabChange('table')}
-              title="Table View"
-            >
-              Table
-            </button>
-            {activeView === 'collection' && (
+            {activeView === 'listing' ? (
               <>
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={activeSubTab === 'cn-vs-collection'}
-                  className={`tv-view-btn ${activeSubTab === 'cn-vs-collection' ? 'active' : ''}`}
-                  onClick={() => onSubTabChange('cn-vs-collection')}
-                  title="CN vs Collection Comparison"
+                  aria-selected={activeSubTab === 'dashboard'}
+                  className={`tv-view-btn ${activeSubTab === 'dashboard' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('dashboard')}
+                  title="Dashboard View"
                 >
-                  CN vs Collection
+                  Dashboard
                 </button>
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={activeSubTab === 'payment-update'}
-                  className={`tv-view-btn ${activeSubTab === 'payment-update' ? 'active' : ''}`}
-                  onClick={() => onSubTabChange('payment-update')}
-                  title="Payment Updates"
+                  aria-selected={activeSubTab === 'table'}
+                  className={`tv-view-btn ${activeSubTab === 'table' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('table')}
+                  title="Table View"
                 >
-                  Updates
+                  Table
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSubTab === 'sku'}
+                  className={`tv-view-btn ${activeSubTab === 'sku' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('sku')}
+                  title="SKU View"
+                >
+                  SKU
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSubTab === 'dashboard'}
+                  className={`tv-view-btn ${activeSubTab === 'dashboard' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('dashboard')}
+                  title="Dashboard View"
+                >
+                  Dashboard
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSubTab === 'table'}
+                  className={`tv-view-btn ${activeSubTab === 'table' ? 'active' : ''}`}
+                  onClick={() => onSubTabChange('table')}
+                  title="Table View"
+                >
+                  Table
+                </button>
+                {activeView === 'collection' && (
+                  <>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSubTab === 'cn-vs-collection'}
+                      className={`tv-view-btn ${activeSubTab === 'cn-vs-collection' ? 'active' : ''}`}
+                      onClick={() => onSubTabChange('cn-vs-collection')}
+                      title="CN vs Collection Comparison"
+                    >
+                      CN vs Collection
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSubTab === 'payment-update'}
+                      className={`tv-view-btn ${activeSubTab === 'payment-update' ? 'active' : ''}`}
+                      onClick={() => onSubTabChange('payment-update')}
+                      title="Payment Updates"
+                    >
+                      Updates
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -398,7 +465,9 @@ function TvControls({
             isLoading
               ? activeView === 'order-tracking'
                 ? 'Syncing orders...'
-                : 'Syncing Google Sheets...'
+                : activeView === 'listing'
+                  ? 'Syncing listing...'
+                  : 'Syncing Google Sheets...'
               : `Last synced: ${lastUpdated || 'Just now'}`
           }
         >

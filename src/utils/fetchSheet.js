@@ -381,24 +381,46 @@ export function mergePaymentDataList(dataList = []) {
 }
 
 /**
- * Fetches all configured collection month tabs concurrently and indexes them
+ * Fetches configured collection month tabs concurrently and indexes them
  * by normalized 3-letter month code (e.g. 'OCT', 'NOV') and by GID.
+ * Optimization: when `existingByMonth` is supplied and `forceAll = false`,
+ * past closed months already cached in memory are reused without re-fetching.
  */
-export async function fetchAllCollectionMonths(collectionMonths = COLLECTION_MONTHS) {
+export async function fetchAllCollectionMonths(
+  collectionMonths = COLLECTION_MONTHS,
+  { existingByMonth = null, forceAll = true } = {}
+) {
   if (!Array.isArray(collectionMonths) || collectionMonths.length === 0) {
     return { byMonth: {}, byGid: {} };
   }
 
+  const currentCode = getCurrentMonthCode();
+  const latestEntry = collectionMonths[collectionMonths.length - 1];
+  const latestCode = getCollectionMonthCode(latestEntry);
+
+  const byMonth = {};
+  const byGid = {};
+  const toFetch = [];
+
+  collectionMonths.forEach((entry) => {
+    const monthCode = getCollectionMonthCode(entry);
+    const isLiveMonth = monthCode === currentCode || monthCode === latestCode;
+    const cached = !forceAll && !isLiveMonth && existingByMonth?.[monthCode];
+    if (cached && Array.isArray(cached.rows) && cached.rows.length > 0) {
+      byMonth[monthCode] = cached;
+      if (entry?.gid != null) byGid[String(entry.gid)] = cached;
+    } else {
+      toFetch.push(entry);
+    }
+  });
+
   const results = await Promise.allSettled(
-    collectionMonths.map(async (entry) => ({
+    toFetch.map(async (entry) => ({
       entry,
       monthCode: getCollectionMonthCode(entry),
       data: await fetchPaymentData(entry),
     }))
   );
-
-  const byMonth = {};
-  const byGid = {};
 
   results.forEach((res) => {
     if (res.status === 'fulfilled' && res.value) {

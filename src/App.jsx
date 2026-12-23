@@ -30,6 +30,7 @@ const PaymentUpdateTable = lazy(() => import('./components/PaymentUpdateTable'))
 const CreditNoteDashboard = lazy(() => import('./components/CreditNoteDashboard'));
 const CreditNoteTableDashboard = lazy(() => import('./components/CreditNoteTableDashboard'));
 const OnlineSalesDashboard = lazy(() => import('./components/OnlineSalesDashboard'));
+const ListingDashboard = lazy(() => import('./components/ListingDashboard'));
 const OrderTrackingDashboard = lazy(() => import('./components/OrderTrackingDashboard'));
 const AdminActivityDashboard = lazy(() => import('./components/AdminActivityDashboard'));
 const MonthlyReportModal = lazy(() => import('./components/MonthlyReportModal'));
@@ -60,6 +61,10 @@ import {
   writeCachedOrderTracking,
 } from './utils/fetchOrderTracking';
 import {
+  fetchListingSnapshot,
+  readCachedListingSnapshot,
+} from './utils/fetchListing';
+import {
   fetchAllCreditNoteData,
   getDefaultCnMonth,
   CN_MONTHS,
@@ -73,37 +78,44 @@ import {
 } from './utils/activityTracker';
 import './styles.css';
 
-const AUTO_REFRESH_INTERVAL_MS = 60000; // 60 seconds auto-sync
+const AUTO_REFRESH_INTERVAL_MS = 60000; // 60 seconds auto-sync for live operational views
+const LISTING_REFRESH_INTERVAL_MS = 180000; // 3 minutes delta check (80 bytes) for Listing
 const HEARTBEAT_INTERVAL_MS = 12000; // 12 seconds presence heartbeat
-const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
+const VALID_VIEWS = ['homepage', 'kpi', 'sales', 'listing', 'collection', 'credit-note', 'payment-update', 'online', 'order-tracking', 'admin'];
 const VIEW_STATE_STORAGE_KEY = 'wmd_sales_dashboard_view_state';
-const DASHBOARD_CACHE_KEY = 'wmd_sales_dashboard_core_cache_v2';
-const DASHBOARD_CACHE_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes stale-while-revalidate
+const DASHBOARD_CACHE_KEY = 'wmd_sales_dashboard_core_cache_v3';
+const DASHBOARD_CACHE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes stale-while-revalidate
 
 function readDashboardCache() {
   if (typeof window === 'undefined') return null;
-  try {
-    window.sessionStorage.removeItem('wmd_sales_dashboard_core_cache_v1');
-    const raw = window.sessionStorage.getItem(DASHBOARD_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || Date.now() - (Number(parsed.savedAt) || 0) > DASHBOARD_CACHE_MAX_AGE_MS) {
-      return null;
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    try {
+      storage.removeItem('wmd_sales_dashboard_core_cache_v1');
+      storage.removeItem('wmd_sales_dashboard_core_cache_v2');
+      const raw = storage.getItem(DASHBOARD_CACHE_KEY);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (!parsed || Date.now() - (Number(parsed.savedAt) || 0) > DASHBOARD_CACHE_MAX_AGE_MS) {
+        continue;
+      }
+      return parsed;
+    } catch {
+      // Ignore storage errors
     }
-    return parsed;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function writeDashboardCache(patch) {
   if (typeof window === 'undefined' || !patch) return;
   try {
     const prev = readDashboardCache() || {};
-    window.sessionStorage.setItem(
-      DASHBOARD_CACHE_KEY,
-      JSON.stringify({ ...prev, ...patch, savedAt: Date.now() })
-    );
+    const serialized = JSON.stringify({ ...prev, ...patch, savedAt: Date.now() });
+    try {
+      window.localStorage.setItem(DASHBOARD_CACHE_KEY, serialized);
+    } catch {
+      window.sessionStorage.setItem(DASHBOARD_CACHE_KEY, serialized);
+    }
   } catch {
     // Ignore storage quota errors
   }
@@ -162,6 +174,7 @@ function App() {
   const initialSavedState = useMemo(() => readSavedViewState(), []);
   const initialDashboardCache = useMemo(() => readDashboardCache(), []);
   const initialOrdersCache = useMemo(() => readCachedOrderTracking(), []);
+  const initialListingCache = useMemo(() => readCachedListingSnapshot(), []);
 
   // Active view: 'homepage' | 'kpi' | 'sales' | 'collection' | 'payment-update' | 'online' | 'admin'
   const [activeView, setActiveView] = useState(() => {
@@ -198,8 +211,13 @@ function App() {
       ? initialSavedState.cnSubTab
       : 'dashboard'
   );
+  const [listingSubTab, setListingSubTab] = useState(() =>
+    ['dashboard', 'table', 'sku'].includes(initialSavedState.listingSubTab)
+      ? initialSavedState.listingSubTab
+      : 'dashboard'
+  );
   // Admin-only team switchers for Homepage ('am' | 'ar' | 'se'), KPI ('am' | 'ar' | 'se'),
-  // Sales ('am' | 'se'), and Collection ('am' | 'ar')
+  // Sales ('am' | 'se'), Listing ('am' | 'se'), and Collection ('am' | 'ar')
   const [homepageTeamTab, setHomepageTeamTab] = useState(() =>
     ['am', 'ar', 'se'].includes(initialSavedState.homepageTeamTab)
       ? initialSavedState.homepageTeamTab
@@ -213,6 +231,11 @@ function App() {
   const [salesTeamTab, setSalesTeamTab] = useState(() =>
     ['am', 'se'].includes(initialSavedState.salesTeamTab)
       ? initialSavedState.salesTeamTab
+      : 'am'
+  );
+  const [listingTeamTab, setListingTeamTab] = useState(() =>
+    ['am', 'se'].includes(initialSavedState.listingTeamTab)
+      ? initialSavedState.listingTeamTab
       : 'am'
   );
   const [collectionTeamTab, setCollectionTeamTab] = useState(() =>
@@ -266,6 +289,10 @@ function App() {
   const [paymentDataByMonth, setPaymentDataByMonth] = useState(
     () => initialDashboardCache?.paymentDataByMonth || {}
   );
+  const paymentDataByMonthRef = useRef(paymentDataByMonth);
+  useEffect(() => {
+    paymentDataByMonthRef.current = paymentDataByMonth;
+  }, [paymentDataByMonth]);
   const [paymentUpdateData, setPaymentUpdateData] = useState(
     () => initialDashboardCache?.paymentUpdateData || { rows: [], columns: [], sections: [] }
   );
@@ -312,6 +339,10 @@ function App() {
         storeMappingCount: 0,
       }
   );
+  const cnByMonthRef = useRef(cnData.byMonth || {});
+  useEffect(() => {
+    cnByMonthRef.current = cnData.byMonth || {};
+  }, [cnData.byMonth]);
   const [selectedCnMonth, setSelectedCnMonth] = useState(() =>
     initialSavedState.hasManualCnMonth && initialSavedState.selectedCnMonth
       ? initialSavedState.selectedCnMonth
@@ -326,11 +357,27 @@ function App() {
   );
 
   const [isLoading, setIsLoading] = useState(
-    () => !(initialDashboardCache?.salesRows?.length > 0)
+    () =>
+      !(
+        initialDashboardCache?.salesRows?.length > 0 ||
+        initialDashboardCache?.seSalesRows?.length > 0 ||
+        Object.keys(initialDashboardCache?.paymentDataByMonth || {}).length > 0
+      )
   );
   const [lastUpdated, setLastUpdated] = useState('');
   const [error, setError] = useState(null);
   const isLoadingDataRef = useRef(false);
+  const isLoadingCnRef = useRef(false);
+  const isLoadingPaymentUpdateRef = useRef(false);
+  const isLoadingOnlineRef = useRef(false);
+
+  // SKU Listing (Google Sheet -> Sales Supabase, Admin / AM / SE)
+  const [listingSnapshot, setListingSnapshot] = useState(() => initialListingCache);
+  const [listingNotSetup, setListingNotSetup] = useState(false);
+  const [isListingLoading, setIsListingLoading] = useState(false);
+  const [listingLastUpdated, setListingLastUpdated] = useState('');
+  const [listingError, setListingError] = useState(null);
+  const isLoadingListingRef = useRef(false);
 
   // Order Tracking (SQL Accounting -> Sales Supabase, Admin only)
   const [orderTrackingData, setOrderTrackingData] = useState(
@@ -357,9 +404,10 @@ function App() {
         collectionSubTab,
         selectedMonth,
         cnSubTab,
-        selectedCnMonth
+        selectedCnMonth,
+        listingSubTab
       ),
-    [activeView, salesSubTab, collectionSubTab, selectedMonth, cnSubTab, selectedCnMonth]
+    [activeView, salesSubTab, collectionSubTab, selectedMonth, cnSubTab, selectedCnMonth, listingSubTab]
   );
 
   // Start cross-device cloud activity sync on mount
@@ -413,121 +461,207 @@ function App() {
     };
   }, [currentUserEmail, currentLocationLabel]);
 
-  // Two-phase real-time fetch from Google Sheets:
-  // Phase 1 (critical): AM Sales, SE Sales, Collection — immediately unblocks UI spinner.
-  // Phase 2 (background): Credit Notes, Payment Update, Online Sales — never stall initial load.
-  const loadData = useCallback(async (isSilent = false) => {
-    if (isLoadingDataRef.current) return;
-    isLoadingDataRef.current = true;
+  // Role-gated core fetch (only downloads spreadsheets the current role can view,
+  // and reuses cached closed Collection months on silent refreshes).
+  const loadData = useCallback(
+    async (isSilent = false, { forceAllMonths = false } = {}) => {
+      if (isLoadingDataRef.current) return;
+      isLoadingDataRef.current = true;
+      if (!isSilent) setIsLoading(true);
+      setError(null);
+
+      const needsAmSales = roleGroup === 'admin' || roleGroup === 'am';
+      const needsSeSales = roleGroup === 'admin' || roleGroup === 'se';
+      const needsCollection =
+        roleGroup === 'admin' || roleGroup === 'am' || roleGroup === 'ar';
+
+      try {
+        const [salesRes, seSalesRes, allCollectionRes] = await Promise.all([
+          needsAmSales
+            ? fetchSalesData()
+            : Promise.resolve(null),
+          needsSeSales
+            ? fetchSeSalesData().catch((err) => {
+                console.warn('Failed to fetch SE sales sheet:', err);
+                return { rows: [], availableMonths: [] };
+              })
+            : Promise.resolve(null),
+          needsCollection
+            ? fetchAllCollectionMonths(COLLECTION_MONTHS, {
+                existingByMonth: paymentDataByMonthRef.current,
+                forceAll: forceAllMonths || !isSilent,
+              })
+            : Promise.resolve(null),
+        ]);
+
+        const cachePatch = {};
+
+        if (salesRes) {
+          setSalesRows(salesRes.rows);
+          setAvailableMonths(salesRes.availableMonths);
+          cachePatch.salesRows = salesRes.rows;
+          cachePatch.availableMonths = salesRes.availableMonths;
+          if (salesRes.availableMonths.length > 0 && !hasManuallySelectedSalesMonthRef.current) {
+            setSelectedMonth(getDefaultSalesMonth(salesRes.availableMonths));
+          }
+        }
+
+        if (seSalesRes) {
+          const activeSeSet = new Set(SE_TEAM_NAMES);
+          const activeSeRows = (seSalesRes.rows || []).filter((r) =>
+            activeSeSet.has(normalizePersonName(r.person))
+          );
+          const activeSeMonths = Array.from(
+            new Set(activeSeRows.map((r) => normalizeMonth(r.month)).filter(Boolean))
+          );
+          setSeSalesRows(activeSeRows);
+          setSeAvailableMonths(activeSeMonths);
+          cachePatch.seSalesRows = activeSeRows;
+          cachePatch.seAvailableMonths = activeSeMonths;
+          if (!salesRes && activeSeMonths.length > 0 && !hasManuallySelectedSalesMonthRef.current) {
+            setSelectedMonth(getDefaultSalesMonth(activeSeMonths));
+          }
+        }
+
+        if (allCollectionRes) {
+          const activeCollectionGid = String(selectedCollectionGidRef.current || '');
+          let activePaymentRes = allCollectionRes?.byGid?.[activeCollectionGid];
+          if (!activePaymentRes) {
+            activePaymentRes = await fetchPaymentData(selectedCollectionGidRef.current);
+          }
+          setPaymentDataByMonth(allCollectionRes.byMonth || {});
+          setPaymentData(activePaymentRes);
+          cachePatch.paymentDataByMonth = allCollectionRes.byMonth || {};
+          cachePatch.paymentData = activePaymentRes;
+        }
+
+        if (Object.keys(cachePatch).length > 0) {
+          writeDashboardCache(cachePatch);
+        }
+
+        const now = new Date();
+        setLastUpdated(
+          now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
+      } catch (err) {
+        console.error('Failed to fetch data from Google Sheets:', err);
+        setError('Unable to load data. Check your connection.');
+      } finally {
+        setIsLoading(false);
+        isLoadingDataRef.current = false;
+      }
+    },
+    [roleGroup]
+  );
+
+  // On-demand secondary dataset loaders (only run when user visits those views!)
+  const loadCreditNoteData = useCallback(
+    async ({ isSilent = false, forceAllMonths = false } = {}) => {
+      if (isLoadingCnRef.current) return;
+      isLoadingCnRef.current = true;
+      if (!isSilent) setIsLoading(true);
+      try {
+        const creditNoteRes = await fetchAllCreditNoteData(CN_MONTHS, {
+          existingByMonth: cnByMonthRef.current,
+          forceAll: forceAllMonths || !isSilent,
+        });
+        if (creditNoteRes) {
+          setCnData(creditNoteRes);
+          writeDashboardCache({ cnData: creditNoteRes });
+          if (
+            creditNoteRes.availableMonths.length > 0 &&
+            !hasManuallySelectedCnMonthRef.current
+          ) {
+            setSelectedCnMonth(getDefaultCnMonth(creditNoteRes.availableMonths));
+          }
+          const now = new Date();
+          setLastUpdated(
+            now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          );
+        }
+      } catch (err) {
+        console.warn('Failed to fetch Credit Note spreadsheet:', err);
+      } finally {
+        if (!isSilent) setIsLoading(false);
+        isLoadingCnRef.current = false;
+      }
+    },
+    []
+  );
+
+  const loadPaymentUpdateData = useCallback(async (isSilent = false) => {
+    if (isLoadingPaymentUpdateRef.current) return;
+    isLoadingPaymentUpdateRef.current = true;
     if (!isSilent) setIsLoading(true);
-    setError(null);
-
     try {
-      // Phase 1: Core dashboard data (fast direct gviz fetches)
-      const [salesRes, seSalesRes, allCollectionRes] = await Promise.all([
-        fetchSalesData(),
-        fetchSeSalesData().catch((err) => {
-          console.warn('Failed to fetch SE sales sheet:', err);
-          return { rows: [], availableMonths: [] };
-        }),
-        fetchAllCollectionMonths(COLLECTION_MONTHS),
-      ]);
-
-      const activeCollectionGid = String(selectedCollectionGidRef.current || '');
-      let activePaymentRes = allCollectionRes?.byGid?.[activeCollectionGid];
-      if (!activePaymentRes) {
-        activePaymentRes = await fetchPaymentData(selectedCollectionGidRef.current);
+      const paymentUpdateRes = await fetchPaymentUpdateData();
+      if (paymentUpdateRes) {
+        setPaymentUpdateData(paymentUpdateRes);
+        writeDashboardCache({ paymentUpdateData: paymentUpdateRes });
+        const now = new Date();
+        setLastUpdated(
+          now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
       }
+    } catch (err) {
+      console.warn('Failed to fetch Payment Update sheet:', err);
+    } finally {
+      if (!isSilent) setIsLoading(false);
+      isLoadingPaymentUpdateRef.current = false;
+    }
+  }, []);
 
-      const activeSeSet = new Set(SE_TEAM_NAMES);
-      const activeSeRows = (seSalesRes?.rows || []).filter((r) =>
-        activeSeSet.has(normalizePersonName(r.person))
-      );
-      const activeSeMonths = Array.from(
-        new Set(activeSeRows.map((r) => normalizeMonth(r.month)).filter(Boolean))
-      );
-
-      setSalesRows(salesRes.rows);
-      setSeSalesRows(activeSeRows);
-      setAvailableMonths(salesRes.availableMonths);
-      setSeAvailableMonths(activeSeMonths);
-      setPaymentDataByMonth(allCollectionRes?.byMonth || {});
-      setPaymentData(activePaymentRes);
-
-      // Default Sales month to current calendar month (or latest available) until user manually picks one
-      if (salesRes.availableMonths.length > 0 && !hasManuallySelectedSalesMonthRef.current) {
-        const preferred = getDefaultSalesMonth(salesRes.availableMonths);
-        setSelectedMonth(preferred);
+  const loadOnlineData = useCallback(async (isSilent = false) => {
+    if (isLoadingOnlineRef.current) return;
+    isLoadingOnlineRef.current = true;
+    if (!isSilent) setIsLoading(true);
+    try {
+      const tabs = await fetchOnlineTabs(onlineTabsRef.current);
+      if (tabs.length === 0) return;
+      let tab = selectedOnlineTabRef.current;
+      if (!tabs.includes(tab)) {
+        tab = getDefaultOnlineTab(tabs);
       }
-
-      writeDashboardCache({
-        salesRows: salesRes.rows,
-        seSalesRows: activeSeRows,
-        availableMonths: salesRes.availableMonths,
-        seAvailableMonths: activeSeMonths,
-        paymentDataByMonth: allCollectionRes?.byMonth || {},
-        paymentData: activePaymentRes,
-      });
-
+      const data = await fetchOnlineData(tab);
+      onlineTabsRef.current = tabs;
+      selectedOnlineTabRef.current = tab;
+      setOnlineTabs(tabs);
+      setSelectedOnlineTab(tab);
+      setOnlineData(data);
       const now = new Date();
       setLastUpdated(
         now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       );
-
-      // Unblock UI immediately once core sales & collection data are ready!
-      setIsLoading(false);
-
-      // Phase 2: Secondary datasets run concurrently in the background
-      await Promise.allSettled([
-        fetchPaymentUpdateData()
-          .then((paymentUpdateRes) => {
-            if (paymentUpdateRes) {
-              setPaymentUpdateData(paymentUpdateRes);
-              writeDashboardCache({ paymentUpdateData: paymentUpdateRes });
-            }
-          })
-          .catch((err) => {
-            console.warn('Failed to fetch Payment Update sheet:', err);
-          }),
-        fetchAllCreditNoteData()
-          .then((creditNoteRes) => {
-            if (creditNoteRes) {
-              setCnData(creditNoteRes);
-              writeDashboardCache({ cnData: creditNoteRes });
-              if (
-                creditNoteRes.availableMonths.length > 0 &&
-                !hasManuallySelectedCnMonthRef.current
-              ) {
-                setSelectedCnMonth(getDefaultCnMonth(creditNoteRes.availableMonths));
-              }
-            }
-          })
-          .catch((err) => {
-            console.warn('Failed to fetch Credit Note spreadsheet:', err);
-          }),
-        (async () => {
-          const tabs = await fetchOnlineTabs(onlineTabsRef.current);
-          if (tabs.length === 0) return;
-          let tab = selectedOnlineTabRef.current;
-          if (!tabs.includes(tab)) {
-            tab = getDefaultOnlineTab(tabs);
-          }
-          const data = await fetchOnlineData(tab);
-          onlineTabsRef.current = tabs;
-          selectedOnlineTabRef.current = tab;
-          setOnlineTabs(tabs);
-          setSelectedOnlineTab(tab);
-          setOnlineData(data);
-        })().catch((err) => {
-          console.warn('Failed to fetch Online Sales sheet:', err);
-        }),
-      ]);
     } catch (err) {
-      console.error('Failed to fetch data from Google Sheets:', err);
-      setError('Unable to load data. Check your connection.');
+      console.warn('Failed to fetch Online Sales sheet:', err);
     } finally {
-      setIsLoading(false);
-      isLoadingDataRef.current = false;
+      if (!isSilent) setIsLoading(false);
+      isLoadingOnlineRef.current = false;
+    }
+  }, []);
+
+  // Fetch SKU Listing snapshot from Sales Supabase (80-byte delta check on silent polls)
+  const loadListingData = useCallback(async (isSilent = false, force = false) => {
+    if (isLoadingListingRef.current) return;
+    isLoadingListingRef.current = true;
+    if (!isSilent) setIsListingLoading(true);
+    setListingError(null);
+    try {
+      const res = await fetchListingSnapshot({ force });
+      setListingNotSetup(Boolean(res.notSetup));
+      if (res.snapshot) {
+        setListingSnapshot(res.snapshot);
+      }
+      const now = new Date();
+      setListingLastUpdated(
+        now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      );
+    } catch (err) {
+      console.error('Failed to fetch Listing data:', err);
+      setListingError(err?.message || 'Unable to load listing data.');
+    } finally {
+      setIsListingLoading(false);
+      isLoadingListingRef.current = false;
     }
   }, []);
 
@@ -578,20 +712,94 @@ function App() {
     return () => clearInterval(timer);
   }, [isAuthenticated, isAdmin, activeView, loadOrderTracking]);
 
-  // Initial load & automatic refresh every 60s (pauses when tab hidden)
+  // Load Listing on demand when user opens it & run lightweight 80-byte delta check every 3m
   useEffect(() => {
-    if (isAuthenticated) {
-      const hasCached = Boolean(initialDashboardCache?.salesRows?.length > 0);
-      loadData(hasCached);
-      const refreshTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          loadData(true);
-        }
-      }, AUTO_REFRESH_INTERVAL_MS);
-      return () => clearInterval(refreshTimer);
+    if (!isAuthenticated || activeView !== 'listing' || !canAccessView(roleGroup, 'listing')) {
+      return undefined;
     }
-    return undefined;
-  }, [isAuthenticated, loadData, initialDashboardCache]);
+    const hasCached = Boolean(listingSnapshot?.synced_at);
+    loadListingData(hasCached, false);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadListingData(true, false);
+      }
+    }, LISTING_REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, roleGroup, activeView, loadListingData]);
+
+  // On-demand loaders for secondary Google Sheet views (Credit Note, Payment Update, Online)
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const needsCn =
+      activeView === 'credit-note' ||
+      (activeView === 'collection' && collectionSubTab === 'cn-vs-collection');
+    if (!needsCn) return undefined;
+
+    const hasCached = (cnData.rows || []).length > 0;
+    loadCreditNoteData({ isSilent: hasCached, forceAllMonths: !hasCached });
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadCreditNoteData({ isSilent: true, forceAllMonths: false });
+      }
+    }, LISTING_REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, activeView, collectionSubTab, loadCreditNoteData]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const needsPaymentUpdate =
+      activeView === 'payment-update' ||
+      (activeView === 'collection' && collectionSubTab === 'payment-update');
+    if (!needsPaymentUpdate) return undefined;
+
+    const hasCached = (paymentUpdateData.rows || []).length > 0;
+    loadPaymentUpdateData(hasCached);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadPaymentUpdateData(true);
+      }
+    }, LISTING_REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, activeView, collectionSubTab, loadPaymentUpdateData]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin || activeView !== 'online') return undefined;
+    const hasCached = onlineTabsRef.current.length > 0;
+    loadOnlineData(hasCached);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadOnlineData(true);
+      }
+    }, AUTO_REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, isAdmin, activeView, loadOnlineData]);
+
+  // Initial core load (role-gated) & active-view-only 60s refresh (pauses when tab hidden or on Supabase views)
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const isCoreView =
+      activeView === 'homepage' ||
+      activeView === 'kpi' ||
+      activeView === 'sales' ||
+      activeView === 'collection';
+    const hasCached = Boolean(
+      initialDashboardCache?.salesRows?.length > 0 ||
+        initialDashboardCache?.seSalesRows?.length > 0 ||
+        Object.keys(initialDashboardCache?.paymentDataByMonth || {}).length > 0
+    );
+
+    if (isCoreView || !hasCached) {
+      loadData(hasCached, { forceAllMonths: !hasCached });
+    }
+
+    if (!isCoreView) return undefined;
+    const refreshTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadData(true, { forceAllMonths: false });
+      }
+    }, AUTO_REFRESH_INTERVAL_MS);
+    return () => clearInterval(refreshTimer);
+  }, [isAuthenticated, activeView, loadData, initialDashboardCache]);
 
   // Fullscreen event listener
   useEffect(() => {
@@ -658,9 +866,11 @@ function App() {
       salesSubTab,
       collectionSubTab,
       cnSubTab,
+      listingSubTab,
       homepageTeamTab,
       kpiTeamTab,
       salesTeamTab,
+      listingTeamTab,
       collectionTeamTab,
       selectedMonth,
       hasManualMonth: hasManuallySelectedSalesMonthRef.current,
@@ -688,9 +898,11 @@ function App() {
     salesSubTab,
     collectionSubTab,
     cnSubTab,
+    listingSubTab,
     homepageTeamTab,
     kpiTeamTab,
     salesTeamTab,
+    listingTeamTab,
     collectionTeamTab,
     selectedMonth,
     selectedCnMonth,
@@ -722,7 +934,8 @@ function App() {
         collectionSubTab,
         selectedMonth,
         cnSubTab,
-        selectedCnMonth
+        selectedCnMonth,
+        listingSubTab
       );
       recordUserActivity({
         email: currentUserEmail,
@@ -795,6 +1008,11 @@ function App() {
     : roleGroup === 'se'
       ? 'se'
       : 'am';
+  const effectiveListingTeamTab = isAdmin
+    ? listingTeamTab
+    : roleGroup === 'se'
+      ? 'se'
+      : 'am';
   const effectiveCollectionTeamTab = isAdmin
     ? collectionTeamTab
     : roleGroup === 'ar'
@@ -852,6 +1070,19 @@ function App() {
     }
   };
 
+  const handleListingTeamTabChange = (nextTeamTab) => {
+    if (!isAdmin) return;
+    setListingTeamTab(nextTeamTab);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'SUBTAB_CHANGE',
+        location: currentLocationLabel,
+        details: `Switched Listing team tab to ${nextTeamTab === 'se' ? 'SE' : 'AM'}`,
+      });
+    }
+  };
+
   const handleCollectionTeamTabChange = (nextTeamTab) => {
     if (!isAdmin) return;
     setCollectionTeamTab(nextTeamTab);
@@ -868,12 +1099,16 @@ function App() {
   const activeSubTab =
     activeView === 'sales'
       ? salesSubTab
-      : activeView === 'credit-note'
-        ? cnSubTab
-        : collectionSubTab;
+      : activeView === 'listing'
+        ? listingSubTab
+        : activeView === 'credit-note'
+          ? cnSubTab
+          : collectionSubTab;
   const handleSubTabChange = (tab) => {
     if (activeView === 'sales') {
       setSalesSubTab(tab);
+    } else if (activeView === 'listing') {
+      setListingSubTab(tab);
     } else if (activeView === 'collection') {
       setCollectionSubTab(tab);
     } else if (activeView === 'credit-note') {
@@ -886,22 +1121,27 @@ function App() {
         activeView === 'collection' ? tab : collectionSubTab,
         selectedMonth,
         activeView === 'credit-note' ? tab : cnSubTab,
-        selectedCnMonth
+        selectedCnMonth,
+        activeView === 'listing' ? tab : listingSubTab
       );
       const subTabTitle =
         tab === 'table'
           ? 'Table View'
-          : tab === 'cn-vs-collection'
-            ? 'CN vs Collection View'
-            : tab === 'payment-update'
-              ? 'Payment Update View'
-              : 'Dashboard View';
+          : tab === 'sku'
+            ? 'SKU View'
+            : tab === 'cn-vs-collection'
+              ? 'CN vs Collection View'
+              : tab === 'payment-update'
+                ? 'Payment Update View'
+                : 'Dashboard View';
       const sectionLabel =
         activeView === 'sales'
           ? 'Sales Performance'
-          : activeView === 'credit-note'
-            ? 'Credit Note'
-            : 'Collection Tracking';
+          : activeView === 'listing'
+            ? 'SKU Listing'
+            : activeView === 'credit-note'
+              ? 'Credit Note'
+              : 'Collection Tracking';
       recordUserActivity({
         email: currentUserEmail,
         actionType: 'SUBTAB_CHANGE',
@@ -1073,7 +1313,32 @@ function App() {
       }
       return;
     }
-    loadData(false);
+    if (activeView === 'listing') {
+      loadListingData(false, true);
+      if (currentUserEmail) {
+        recordUserActivity({
+          email: currentUserEmail,
+          actionType: 'DATA_REFRESH',
+          location: currentLocationLabel,
+          details: 'Triggered manual Listing data sync',
+        });
+      }
+      return;
+    }
+    if (activeView === 'credit-note') {
+      loadCreditNoteData({ isSilent: false, forceAllMonths: true });
+    } else if (activeView === 'payment-update') {
+      loadPaymentUpdateData(false);
+    } else if (activeView === 'online' && isAdmin) {
+      loadOnlineData(false);
+    } else {
+      loadData(false, { forceAllMonths: true });
+      if (activeView === 'collection' && collectionSubTab === 'cn-vs-collection') {
+        loadCreditNoteData({ isSilent: false, forceAllMonths: true });
+      } else if (activeView === 'collection' && collectionSubTab === 'payment-update') {
+        loadPaymentUpdateData(false);
+      }
+    }
     if (currentUserEmail) {
       recordUserActivity({
         email: currentUserEmail,
@@ -1216,6 +1481,7 @@ function App() {
                 {activeView === 'homepage' && '🏠'}
                 {activeView === 'kpi' && '🎯'}
                 {activeView === 'sales' && '💰'}
+                {activeView === 'listing' && '📋'}
                 {activeView === 'collection' && '💵'}
                 {activeView === 'credit-note' && '🧾'}
                 {activeView === 'payment-update' && '📝'}
@@ -1228,6 +1494,7 @@ function App() {
                   {activeView === 'homepage' && 'Home'}
                   {activeView === 'kpi' && 'KPI'}
                   {activeView === 'sales' && 'Sales'}
+                  {activeView === 'listing' && 'Listing'}
                   {activeView === 'collection' && 'Collection'}
                   {activeView === 'credit-note' && 'Credit Note'}
                   {activeView === 'payment-update' && 'Updates'}
@@ -1242,26 +1509,46 @@ function App() {
               <div
                 className="app-header__mobile-sync"
                 title={
-                  (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                  (activeView === 'order-tracking'
+                    ? isOrderTrackingLoading
+                    : activeView === 'listing'
+                      ? isListingLoading
+                      : isLoading)
                     ? activeView === 'order-tracking'
                       ? 'Syncing orders...'
-                      : 'Syncing Google Sheets...'
-                    : `Last synced: ${(activeView === 'order-tracking' ? orderTrackingLastUpdated || lastUpdated : lastUpdated) || 'Just now'}`
+                      : activeView === 'listing'
+                        ? 'Syncing listing...'
+                        : 'Syncing Google Sheets...'
+                    : `Last synced: ${(activeView === 'order-tracking'
+                        ? orderTrackingLastUpdated || lastUpdated
+                        : activeView === 'listing'
+                          ? listingLastUpdated || lastUpdated
+                          : lastUpdated) || 'Just now'}`
                 }
               >
                 <span
                   className={`tv-controls__live-dot ${
-                    (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                    (activeView === 'order-tracking'
+                      ? isOrderTrackingLoading
+                      : activeView === 'listing'
+                        ? isListingLoading
+                        : isLoading)
                       ? 'pulsing'
                       : ''
                   }`}
                 />
                 <span className="app-header__mobile-sync-text">
-                  {(activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                  {(activeView === 'order-tracking'
+                    ? isOrderTrackingLoading
+                    : activeView === 'listing'
+                      ? isListingLoading
+                      : isLoading)
                     ? 'Sync...'
                     : (activeView === 'order-tracking'
                         ? orderTrackingLastUpdated || lastUpdated
-                        : lastUpdated) || 'Live'}
+                        : activeView === 'listing'
+                          ? listingLastUpdated || lastUpdated
+                          : lastUpdated) || 'Live'}
                 </span>
               </div>
 
@@ -1269,13 +1556,23 @@ function App() {
                 type="button"
                 className="app-header__mobile-refresh"
                 onClick={handleManualRefresh}
-                disabled={activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading}
+                disabled={
+                  activeView === 'order-tracking'
+                    ? isOrderTrackingLoading
+                    : activeView === 'listing'
+                      ? isListingLoading
+                      : isLoading
+                }
                 title="Refresh data"
                 aria-label="Refresh data"
               >
                 <svg
                   className={`tv-btn__icon ${
-                    (activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading)
+                    (activeView === 'order-tracking'
+                      ? isOrderTrackingLoading
+                      : activeView === 'listing'
+                        ? isListingLoading
+                        : isLoading)
                       ? 'spin'
                       : ''
                   }`}
@@ -1332,15 +1629,25 @@ function App() {
             onKpiTeamTabChange={handleKpiTeamTabChange}
             salesTeamTab={effectiveSalesTeamTab}
             onSalesTeamTabChange={handleSalesTeamTabChange}
+            listingTeamTab={effectiveListingTeamTab}
+            onListingTeamTabChange={handleListingTeamTabChange}
             collectionTeamTab={effectiveCollectionTeamTab}
             onCollectionTeamTabChange={handleCollectionTeamTabChange}
             lastUpdated={
               activeView === 'order-tracking'
                 ? orderTrackingLastUpdated || lastUpdated
-                : lastUpdated
+                : activeView === 'listing'
+                  ? listingLastUpdated || lastUpdated
+                  : lastUpdated
             }
             onManualRefresh={handleManualRefresh}
-            isLoading={activeView === 'order-tracking' ? isOrderTrackingLoading : isLoading}
+            isLoading={
+              activeView === 'order-tracking'
+                ? isOrderTrackingLoading
+                : activeView === 'listing'
+                  ? isListingLoading
+                  : isLoading
+            }
             isFullscreen={isFullscreen}
             onToggleFullscreen={handleToggleFullscreen}
             onLockDashboard={handleLockDashboard}
@@ -1395,6 +1702,16 @@ function App() {
                 activeTeamTab={effectiveHomepageTeamTab}
                 roleGroup={roleGroup}
                 isLoading={isLoading}
+              />
+            ) : activeView === 'listing' && canAccessView(roleGroup, 'listing') ? (
+              <ListingDashboard
+                snapshot={listingSnapshot}
+                notSetup={listingNotSetup}
+                loading={isListingLoading}
+                error={listingError}
+                teamMode={effectiveListingTeamTab}
+                subTab={listingSubTab}
+                onSubTabChange={setListingSubTab}
               />
             ) : activeView === 'order-tracking' && isAdmin ? (
               <OrderTrackingDashboard

@@ -64,7 +64,8 @@ export function formatDashboardLocation(
   collectionSubTab,
   selectedMonth,
   cnSubTab = 'dashboard',
-  selectedCnMonth = 'ALL'
+  selectedCnMonth = 'ALL',
+  listingSubTab = 'dashboard'
 ) {
   switch (activeView) {
     case 'homepage':
@@ -98,6 +99,15 @@ export function formatDashboardLocation(
       return 'Payment Update Tracking';
     case 'online':
       return 'Online Sales (Shopee & TikTok)';
+    case 'listing': {
+      const mode =
+        listingSubTab === 'table'
+          ? 'Table View'
+          : listingSubTab === 'sku'
+            ? 'SKU View'
+            : 'Dashboard View';
+      return `SKU Listing • ${mode}`;
+    }
     case 'order-tracking':
       return 'Order Tracking';
     case 'admin':

@@ -351,25 +351,49 @@ export async function fetchCnMonthTab(monthConfig, storeMap = new Map()) {
   return records;
 }
 
+let cachedCnStoreMap = null;
+
 /**
- * Fetches Store Names (T) and all configured CN monthly tabs concurrently.
- * Returns flat rows, indexed by month code, plus ordered available month codes.
+ * Fetches Store Names (T) and configured CN monthly tabs concurrently.
+ * Optimization: when `existingByMonth` is provided and `forceAll = false`,
+ * closed past months already in memory are reused without re-downloading CSVs.
  */
-export async function fetchAllCreditNoteData(monthsConfig = CN_MONTHS) {
-  // Fetch Store Names (T) and all monthly CN tabs in parallel (instead of waterfall)
+export async function fetchAllCreditNoteData(
+  monthsConfig = CN_MONTHS,
+  { existingByMonth = null, forceAll = true } = {}
+) {
+  const latestCode = monthsConfig[monthsConfig.length - 1]?.code || '';
+  const currentCode = MONTH_ORDER[new Date().getMonth()] || '';
+
+  const byMonth = {};
+  const toFetch = [];
+  monthsConfig.forEach((cfg) => {
+    const isLive = cfg.code === currentCode || cfg.code === latestCode;
+    const cached = !forceAll && !isLive && existingByMonth?.[cfg.code];
+    if (Array.isArray(cached) && cached.length > 0) {
+      byMonth[cfg.code] = cached;
+    } else {
+      toFetch.push(cfg);
+    }
+  });
+
+  const storeMapPromise =
+    !forceAll && cachedCnStoreMap && cachedCnStoreMap.size > 0
+      ? Promise.resolve(cachedCnStoreMap)
+      : fetchStoreNameMapping().then((m) => {
+          if (m && m.size > 0) cachedCnStoreMap = m;
+          return m;
+        });
+
   const [storeMap, results] = await Promise.all([
-    fetchStoreNameMapping(),
+    storeMapPromise,
     Promise.allSettled(
-      monthsConfig.map(async (monthCfg) => ({
+      toFetch.map(async (monthCfg) => ({
         monthCfg,
         rows: await fetchCnMonthTab(monthCfg),
       }))
     ),
   ]);
-
-  const byMonth = {};
-  const allRows = [];
-  const availableMonths = [];
 
   results.forEach((res) => {
     if (res.status === 'fulfilled' && res.value) {
@@ -384,19 +408,18 @@ export async function fetchAllCreditNoteData(monthsConfig = CN_MONTHS) {
             })
           : rows;
       byMonth[monthCfg.code] = mappedRows;
-      allRows.push(...mappedRows);
-      availableMonths.push(monthCfg.code);
     } else if (res.status === 'rejected') {
       console.warn('Failed to load CN month tab:', res.reason);
     }
   });
 
-  availableMonths.sort((a, b) => {
+  const availableMonths = Object.keys(byMonth).sort((a, b) => {
     const ia = MONTH_ORDER.indexOf(a);
     const ib = MONTH_ORDER.indexOf(b);
     if (ia !== -1 && ib !== -1) return ia - ib;
     return a.localeCompare(b);
   });
+  const allRows = availableMonths.flatMap((m) => byMonth[m] || []);
 
   return {
     rows: allRows,

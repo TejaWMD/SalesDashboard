@@ -20,6 +20,11 @@ const NAV_ITEMS = [
     icon: '💰',
   },
   {
+    id: 'listing',
+    label: 'Listing',
+    icon: '📋',
+  },
+  {
     id: 'collection',
     label: 'Collection',
     icon: '💵',
