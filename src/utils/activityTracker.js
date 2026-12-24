@@ -65,7 +65,8 @@ export function formatDashboardLocation(
   selectedMonth,
   cnSubTab = 'dashboard',
   selectedCnMonth = 'ALL',
-  listingSubTab = 'dashboard'
+  listingSubTab = 'dashboard',
+  ordersSubTab = 'dashboard'
 ) {
   switch (activeView) {
     case 'homepage':
@@ -108,8 +109,10 @@ export function formatDashboardLocation(
             : 'Dashboard View';
       return `SKU Listing • ${mode}`;
     }
-    case 'order-tracking':
-      return 'Order Tracking';
+    case 'order-tracking': {
+      const mode = ordersSubTab === 'table' ? 'Table View' : 'Dashboard View';
+      return `Order Tracking • ${mode}`;
+    }
     case 'admin':
       return 'Admin Activity Tracker';
     default:

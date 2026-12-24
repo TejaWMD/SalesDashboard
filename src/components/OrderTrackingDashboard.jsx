@@ -67,7 +67,7 @@ function DispatchSlaBadge({ meta }) {
     tooltip = `Late: ${daysElapsed} calendar days since SO and not yet dispatched (target: ≤${LATE_THRESHOLD_DAYS}d)`;
   } else {
     subText = `Day ${Math.max(0, daysElapsed)}/${LATE_THRESHOLD_DAYS}`;
-    tooltip = `On Track: ${daysElapsed} calendar day${
+    tooltip = `Pending: ${daysElapsed} calendar day${
       daysElapsed === 1 ? '' : 's'
     } since SO (target: ≤${LATE_THRESHOLD_DAYS}d)`;
   }
@@ -415,10 +415,14 @@ function OrderTrackingDashboard({
   error = null,
   onOrderUpdated,
   currentUserEmail = '',
+  selectedMonth,
+  sourceFilter: controlledSourceFilter,
+  onSourceFilterChange,
+  drillPreset = null,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sourceFilter, setSourceFilter] = useState('ALL'); // 'ALL' | 'ACC-0002' | 'ACC-0006'
-  const [monthFilter, setMonthFilter] = useState('ALL'); // 'ALL' | 'YYYY-MM' (auto-grows into 2027+)
+  const [localSourceFilter, setLocalSourceFilter] = useState('ALL'); // 'ALL' | 'ACC-0002' | 'ACC-0006'
+  const [localMonthFilter, setLocalMonthFilter] = useState('ALL'); // 'ALL' | 'YYYY-MM'
   const [stageFilter, setStageFilter] = useState('ALL'); // 'ALL' | 'order_received' | 'out_for_delivery' | 'delivered'
   const [dispatchFilter, setDispatchFilter] = useState('ALL'); // 'ALL' | 'on_track' | 'on_time' | 'late' | 'missing_invoice'
   const [expandedIds, setExpandedIds] = useState(() => new Set());
@@ -428,6 +432,23 @@ function OrderTrackingDashboard({
   const [toastError, setToastError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const isMonthControlled = selectedMonth !== undefined;
+  const monthFilter = isMonthControlled ? selectedMonth : localMonthFilter;
+  const sourceFilter =
+    controlledSourceFilter !== undefined ? controlledSourceFilter : localSourceFilter;
+  const setSourceFilter = (next) => {
+    if (onSourceFilterChange) onSourceFilterChange(next);
+    else setLocalSourceFilter(next);
+  };
+
+  // Apply drill-down filters when clicking a KPI card or Customer card on the Dashboard tab
+  useEffect(() => {
+    if (!drillPreset) return;
+    if (drillPreset.stageFilter !== undefined) setStageFilter(drillPreset.stageFilter);
+    if (drillPreset.dispatchFilter !== undefined) setDispatchFilter(drillPreset.dispatchFilter);
+    if (drillPreset.searchQuery !== undefined) setSearchQuery(drillPreset.searchQuery);
+  }, [drillPreset]);
 
   const todayIso = getLocalTodayIso();
 
@@ -450,12 +471,17 @@ function OrderTrackingDashboard({
     return Array.from(set).sort((a, b) => b.localeCompare(a)); // Newest month first
   }, [enrichedOrders]);
 
-  // Keep monthFilter valid if available months change
+  // Keep local monthFilter valid if uncontrolled
   useEffect(() => {
-    if (monthFilter !== 'ALL' && availableYearMonths.length > 0 && !availableYearMonths.includes(monthFilter)) {
-      setMonthFilter('ALL');
+    if (
+      !isMonthControlled &&
+      localMonthFilter !== 'ALL' &&
+      availableYearMonths.length > 0 &&
+      !availableYearMonths.includes(localMonthFilter)
+    ) {
+      setLocalMonthFilter('ALL');
     }
-  }, [availableYearMonths, monthFilter]);
+  }, [isMonthControlled, availableYearMonths, localMonthFilter]);
 
   // Summary counts (respecting source DB & month filters)
   const summaryStats = useMemo(() => {
@@ -687,81 +713,6 @@ function OrderTrackingDashboard({
     <div className="ot-dashboard">
       {/* Top Control & Filter Bar */}
       <div className="ot-top-bar">
-        <div className="ot-summary-pills">
-          <button
-            type="button"
-            className={`ot-stat-pill ${stageFilter === 'ALL' && dispatchFilter === 'ALL' ? 'active' : ''}`}
-            onClick={() => {
-              setStageFilter('ALL');
-              setDispatchFilter('ALL');
-            }}
-          >
-            All <strong>{summaryStats.total}</strong>
-          </button>
-          <button
-            type="button"
-            className={`ot-stat-pill ${stageFilter === 'order_received' ? 'active' : ''}`}
-            onClick={() =>
-              setStageFilter((prev) => (prev === 'order_received' ? 'ALL' : 'order_received'))
-            }
-          >
-            Order Received <strong>{summaryStats.byStage.order_received}</strong>
-          </button>
-          <button
-            type="button"
-            className={`ot-stat-pill ot-stat-pill--transit ${
-              stageFilter === 'out_for_delivery' ? 'active' : ''
-            }`}
-            onClick={() =>
-              setStageFilter((prev) => (prev === 'out_for_delivery' ? 'ALL' : 'out_for_delivery'))
-            }
-          >
-            Out for Delivery <strong>{summaryStats.byStage.out_for_delivery}</strong>
-          </button>
-          <button
-            type="button"
-            className={`ot-stat-pill ot-stat-pill--completed ${
-              stageFilter === 'delivered' ? 'active' : ''
-            }`}
-            onClick={() =>
-              setStageFilter((prev) => (prev === 'delivered' ? 'ALL' : 'delivered'))
-            }
-          >
-            Delivered <strong>{summaryStats.byStage.delivered}</strong>
-          </button>
-
-          <span className="ot-pill-divider" aria-hidden="true" />
-
-          <button
-            type="button"
-            className={`ot-stat-pill ot-stat-pill--late ${
-              dispatchFilter === 'late' ? 'active' : ''
-            }`}
-            onClick={() => setDispatchFilter((prev) => (prev === 'late' ? 'ALL' : 'late'))}
-            title="Orders that took >7 calendar days to leave the warehouse (or un-dispatched >7 days)"
-          >
-            Late (&gt;7d) <strong>{summaryStats.byDispatch.late}</strong>
-          </button>
-
-          <button
-            type="button"
-            className={`ot-stat-pill ot-stat-pill--ontime ${
-              dispatchFilter === 'on_time' ? 'active' : ''
-            }`}
-            onClick={() => setDispatchFilter((prev) => (prev === 'on_time' ? 'ALL' : 'on_time'))}
-            title={
-              summaryStats.onTimeRate !== null
-                ? `${summaryStats.onTimeRate}% of dispatched orders left the warehouse within 7 days`
-                : 'Orders dispatched within 7 calendar days'
-            }
-          >
-            On Time <strong>{summaryStats.byDispatch.on_time}</strong>
-            {summaryStats.onTimeRate !== null && (
-              <span className="ot-rate-chip">{summaryStats.onTimeRate}%</span>
-            )}
-          </button>
-        </div>
-
         <div className="ot-controls-actions">
           {/* Search Input */}
           <div className="ot-search-box">
@@ -786,20 +737,22 @@ function OrderTrackingDashboard({
           </div>
 
           <div className="ot-controls-filters-row">
-            {/* Dynamic Month Dropdown (Nov 2026 onward, auto-updates into 2027+) */}
-            <select
-              className="ot-status-filter-select ot-month-select"
-              value={monthFilter}
-              onChange={(e) => setMonthFilter(e.target.value)}
-              aria-label="Filter by month"
-            >
-              <option value="ALL">All Months (Nov 2026+)</option>
-              {availableYearMonths.map((ym) => (
-                <option key={ym} value={ym}>
-                  {formatYearMonthLabel(ym)}
-                </option>
-              ))}
-            </select>
+            {/* Dynamic Month Dropdown (only shown when not controlled by top header bar) */}
+            {!isMonthControlled && (
+              <select
+                className="ot-status-filter-select ot-month-select"
+                value={monthFilter}
+                onChange={(e) => setLocalMonthFilter(e.target.value)}
+                aria-label="Filter by month"
+              >
+                <option value="ALL">All Months (Nov 2026+)</option>
+                {availableYearMonths.map((ym) => (
+                  <option key={ym} value={ym}>
+                    {formatYearMonthLabel(ym)}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {/* Source DB Toggle */}
             <div className="ot-source-pills" role="group" aria-label="Filter by SQL database">
@@ -819,6 +772,23 @@ function OrderTrackingDashboard({
               ))}
             </div>
 
+            {/* Order Stage Dropdown */}
+            <select
+              className="ot-status-filter-select"
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value)}
+              aria-label="Filter by order stage"
+            >
+              <option value="ALL">All Stages ({summaryStats.total})</option>
+              <option value="order_received">
+                Order Received ({summaryStats.byStage.order_received})
+              </option>
+              <option value="out_for_delivery">
+                Out for Delivery ({summaryStats.byStage.out_for_delivery})
+              </option>
+              <option value="delivered">Delivered ({summaryStats.byStage.delivered})</option>
+            </select>
+
             {/* Dispatch SLA Dropdown */}
             <select
               className="ot-status-filter-select"
@@ -827,7 +797,7 @@ function OrderTrackingDashboard({
               aria-label="Filter by dispatch status"
             >
               <option value="ALL">All Dispatch ({summaryStats.total})</option>
-              <option value="on_track">On Track ≤7d ({summaryStats.byDispatch.on_track})</option>
+              <option value="on_track">Pending ≤7d ({summaryStats.byDispatch.on_track})</option>
               <option value="on_time">On Time ≤7d ({summaryStats.byDispatch.on_time})</option>
               <option value="late">Late &gt;7d ({summaryStats.byDispatch.late})</option>
               <option value="missing_invoice">

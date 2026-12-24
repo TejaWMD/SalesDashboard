@@ -36,7 +36,7 @@ export const ORDER_STAGE_LABEL_MAP = ORDER_STAGE_OPTIONS.reduce((acc, opt) => {
 }, {});
 
 export const DISPATCH_STATUS_LABEL_MAP = {
-  on_track: 'On Track',
+  on_track: 'Pending',
   on_time: 'On Time',
   late: 'Late',
 };
@@ -161,9 +161,9 @@ export function computeOrderStatusMeta(order, todayIso = getLocalTodayIso()) {
     autoStageLabel: ORDER_STAGE_LABEL_MAP[autoStage] || 'Order Received',
     isManualStage: Boolean(manualStage),
 
-    // Dispatch SLA (On Track / On Time / Late)
+    // Dispatch SLA (Pending / On Time / Late)
     dispatchStatus,
-    dispatchLabel: DISPATCH_STATUS_LABEL_MAP[dispatchStatus] || 'On Track',
+    dispatchLabel: DISPATCH_STATUS_LABEL_MAP[dispatchStatus] || 'Pending',
     dispatchSource,
     dispatchDate,
     dispatchDays,

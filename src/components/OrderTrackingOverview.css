@@ -1,0 +1,247 @@
+/* src/components/OrderTrackingOverview.css */
+
+.ot-overview {
+  gap: 12px;
+}
+
+.ot-overview__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  background: var(--bg-card-translucent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 7px 14px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.ot-overview__source-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ot-overview__source-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ot-overview__source-btn:hover {
+  color: var(--text-main);
+}
+
+.ot-overview__source-btn.active {
+  background: var(--color-blue);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.ot-overview__meta-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ot-overview__meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ot-overview__meta-pill strong {
+  color: var(--text-main);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+}
+
+/* 3 Equal-Width KPI Cards Row */
+.ot-overview__kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.ot-overview__kpis .kpi-card {
+  padding: 16px 20px;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.ot-overview__kpis .kpi-card__value {
+  font-size: 1.75rem;
+}
+
+/* Transparent button wrapper so clicking a KPI card drills into Table without changing KpiCard style */
+.ot-kpi-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ot-kpi-trigger > .kpi-card {
+  width: 100%;
+}
+
+.ot-kpi-trigger:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+
+/* 2 Balanced Side-by-Side Chart Cards filling remaining viewport height */
+.ot-overview__charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ot-overview__chart-card {
+  padding: 14px 18px;
+  min-height: 0;
+}
+
+/* TV scaling (1080p Full HD >= 1920px) */
+@media (min-width: 1920px) {
+  .ot-overview {
+    gap: 16px;
+  }
+
+  .ot-overview__kpis {
+    gap: 16px;
+  }
+
+  .ot-overview__kpis .kpi-card {
+    padding: 20px 24px;
+  }
+
+  .ot-overview__kpis .kpi-card__value {
+    font-size: 2.25rem;
+  }
+
+  .ot-overview__charts {
+    gap: 16px;
+  }
+
+  .ot-overview__chart-card {
+    padding: 18px 22px;
+  }
+}
+
+/* TV scaling (4K UHD >= 2560px) */
+@media (min-width: 2560px) {
+  .ot-overview__kpis .kpi-card {
+    padding: 26px 30px;
+  }
+
+  .ot-overview__kpis .kpi-card__value {
+    font-size: 3.1rem;
+  }
+}
+
+/* Tablet Layout (<= 1024px) */
+@media (max-width: 1024px) {
+  .ot-overview__kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ot-overview__kpis .kpi-card {
+    padding: 13px 15px;
+  }
+
+  .ot-overview__kpis .kpi-card__value {
+    font-size: 1.45rem;
+  }
+
+  .ot-overview__charts {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+    overflow: visible;
+    gap: 12px;
+  }
+
+  .ot-overview__chart-card {
+    height: 310px;
+  }
+}
+
+/* Mobile Layout (<= 768px) */
+@media (max-width: 768px) {
+  .ot-overview__toolbar {
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+
+  .ot-overview__kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ot-overview__kpis .kpi-card {
+    padding: 10px 10px;
+  }
+
+  .ot-overview__kpis .kpi-card__value {
+    font-size: clamp(1rem, 4.2vw, 1.35rem);
+  }
+
+  .ot-overview__charts {
+    gap: 12px;
+  }
+
+  .ot-overview__chart-card {
+    height: auto;
+    min-height: 290px;
+    padding: 14px;
+  }
+}
+
+/* Very narrow mobile (<= 430px) */
+@media (max-width: 430px) {
+  .ot-overview__kpis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ot-overview__kpis .kpi-card {
+    padding: 11px 14px;
+  }
+
+  .ot-overview__kpis .kpi-card__value {
+    font-size: 1.35rem;
+  }
+}

@@ -31,6 +31,7 @@ const CreditNoteDashboard = lazy(() => import('./components/CreditNoteDashboard'
 const CreditNoteTableDashboard = lazy(() => import('./components/CreditNoteTableDashboard'));
 const OnlineSalesDashboard = lazy(() => import('./components/OnlineSalesDashboard'));
 const ListingDashboard = lazy(() => import('./components/ListingDashboard'));
+const OrderTrackingOverview = lazy(() => import('./components/OrderTrackingOverview'));
 const OrderTrackingDashboard = lazy(() => import('./components/OrderTrackingDashboard'));
 const AdminActivityDashboard = lazy(() => import('./components/AdminActivityDashboard'));
 const MonthlyReportModal = lazy(() => import('./components/MonthlyReportModal'));
@@ -216,6 +217,11 @@ function App() {
       ? initialSavedState.listingSubTab
       : 'dashboard'
   );
+  const [ordersSubTab, setOrdersSubTab] = useState(() =>
+    ['dashboard', 'table'].includes(initialSavedState.ordersSubTab)
+      ? initialSavedState.ordersSubTab
+      : 'dashboard'
+  );
   // Admin-only team switchers for Homepage ('am' | 'ar' | 'se'), KPI ('am' | 'ar' | 'se'),
   // Sales ('am' | 'se'), Listing ('am' | 'se'), and Collection ('am' | 'ar')
   const [homepageTeamTab, setHomepageTeamTab] = useState(() =>
@@ -386,7 +392,48 @@ function App() {
   const [isOrderTrackingLoading, setIsOrderTrackingLoading] = useState(false);
   const [orderTrackingLastUpdated, setOrderTrackingLastUpdated] = useState('');
   const [orderTrackingError, setOrderTrackingError] = useState(null);
+  const [selectedOrdersMonth, setSelectedOrdersMonth] = useState(
+    () => initialSavedState.selectedOrdersMonth || 'ALL'
+  );
+  const [ordersSourceFilter, setOrdersSourceFilter] = useState('ALL');
+  const [ordersDrillPreset, setOrdersDrillPreset] = useState(null);
   const isLoadingOrdersRef = useRef(false);
+
+  const availableOrdersMonths = useMemo(() => {
+    const set = new Set();
+    for (const order of orderTrackingData.orders || []) {
+      const ym = order?.doc_date ? String(order.doc_date).slice(0, 7) : '';
+      if (ym && ym >= '2026-11') set.add(ym);
+    }
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [orderTrackingData.orders]);
+
+  useEffect(() => {
+    if (
+      selectedOrdersMonth !== 'ALL' &&
+      availableOrdersMonths.length > 0 &&
+      !availableOrdersMonths.includes(selectedOrdersMonth)
+    ) {
+      setSelectedOrdersMonth('ALL');
+    }
+  }, [availableOrdersMonths, selectedOrdersMonth]);
+
+  const handleOrdersMonthChange = (nextMonth) => {
+    setSelectedOrdersMonth(nextMonth);
+    if (currentUserEmail) {
+      recordUserActivity({
+        email: currentUserEmail,
+        actionType: 'FILTER_CHANGE',
+        location: currentLocationLabel,
+        details: `Changed Orders Month filter to ${nextMonth === 'ALL' ? 'All Months' : nextMonth}`,
+      });
+    }
+  };
+
+  const handleOrdersDrillDown = (preset) => {
+    setOrdersDrillPreset({ ...(preset || {}), nonce: Date.now() });
+    setOrdersSubTab('table');
+  };
 
   // Fullscreen state
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -405,9 +452,10 @@ function App() {
         selectedMonth,
         cnSubTab,
         selectedCnMonth,
-        listingSubTab
+        listingSubTab,
+        ordersSubTab
       ),
-    [activeView, salesSubTab, collectionSubTab, selectedMonth, cnSubTab, selectedCnMonth, listingSubTab]
+    [activeView, salesSubTab, collectionSubTab, selectedMonth, cnSubTab, selectedCnMonth, listingSubTab, ordersSubTab]
   );
 
   // Start cross-device cloud activity sync on mount
@@ -867,6 +915,7 @@ function App() {
       collectionSubTab,
       cnSubTab,
       listingSubTab,
+      ordersSubTab,
       homepageTeamTab,
       kpiTeamTab,
       salesTeamTab,
@@ -879,6 +928,7 @@ function App() {
       selectedCnCompareMonth,
       selectedCollectionGid,
       selectedOnlineTab,
+      selectedOrdersMonth,
     });
 
     try {
@@ -899,6 +949,7 @@ function App() {
     collectionSubTab,
     cnSubTab,
     listingSubTab,
+    ordersSubTab,
     homepageTeamTab,
     kpiTeamTab,
     salesTeamTab,
@@ -909,6 +960,7 @@ function App() {
     selectedCnCompareMonth,
     selectedCollectionGid,
     selectedOnlineTab,
+    selectedOrdersMonth,
   ]);
 
   // Record SSO login presence on entry
@@ -935,7 +987,8 @@ function App() {
         selectedMonth,
         cnSubTab,
         selectedCnMonth,
-        listingSubTab
+        listingSubTab,
+        ordersSubTab
       );
       recordUserActivity({
         email: currentUserEmail,
@@ -1103,7 +1156,9 @@ function App() {
         ? listingSubTab
         : activeView === 'credit-note'
           ? cnSubTab
-          : collectionSubTab;
+          : activeView === 'order-tracking'
+            ? ordersSubTab
+            : collectionSubTab;
   const handleSubTabChange = (tab) => {
     if (activeView === 'sales') {
       setSalesSubTab(tab);
@@ -1113,6 +1168,8 @@ function App() {
       setCollectionSubTab(tab);
     } else if (activeView === 'credit-note') {
       setCnSubTab(tab);
+    } else if (activeView === 'order-tracking') {
+      setOrdersSubTab(tab);
     }
     if (currentUserEmail) {
       const nextLoc = formatDashboardLocation(
@@ -1122,7 +1179,8 @@ function App() {
         selectedMonth,
         activeView === 'credit-note' ? tab : cnSubTab,
         selectedCnMonth,
-        activeView === 'listing' ? tab : listingSubTab
+        activeView === 'listing' ? tab : listingSubTab,
+        activeView === 'order-tracking' ? tab : ordersSubTab
       );
       const subTabTitle =
         tab === 'table'
@@ -1141,7 +1199,9 @@ function App() {
             ? 'SKU Listing'
             : activeView === 'credit-note'
               ? 'Credit Note'
-              : 'Collection Tracking';
+              : activeView === 'order-tracking'
+                ? 'Order Tracking'
+                : 'Collection Tracking';
       recordUserActivity({
         email: currentUserEmail,
         actionType: 'SUBTAB_CHANGE',
@@ -1619,6 +1679,9 @@ function App() {
             collectionMonths={COLLECTION_MONTHS}
             selectedCollectionGid={selectedCollectionGid}
             onCollectionMonthChange={handleCollectionMonthChange}
+            ordersMonths={availableOrdersMonths}
+            selectedOrdersMonth={selectedOrdersMonth}
+            onOrdersMonthChange={handleOrdersMonthChange}
             activeView={activeView}
             activeSubTab={activeSubTab}
             onSubTabChange={handleSubTabChange}
@@ -1714,13 +1777,29 @@ function App() {
                 onSubTabChange={setListingSubTab}
               />
             ) : activeView === 'order-tracking' && isAdmin ? (
-              <OrderTrackingDashboard
-                orders={orderTrackingData.orders}
-                loading={isOrderTrackingLoading}
-                error={orderTrackingError}
-                onOrderUpdated={handleOrderTrackingUpdated}
-                currentUserEmail={currentUserEmail}
-              />
+              ordersSubTab === 'dashboard' ? (
+                <OrderTrackingOverview
+                  orders={orderTrackingData.orders}
+                  loading={isOrderTrackingLoading}
+                  error={orderTrackingError}
+                  selectedMonth={selectedOrdersMonth}
+                  sourceFilter={ordersSourceFilter}
+                  onSourceFilterChange={setOrdersSourceFilter}
+                  onDrillDown={handleOrdersDrillDown}
+                />
+              ) : (
+                <OrderTrackingDashboard
+                  orders={orderTrackingData.orders}
+                  loading={isOrderTrackingLoading}
+                  error={orderTrackingError}
+                  onOrderUpdated={handleOrderTrackingUpdated}
+                  currentUserEmail={currentUserEmail}
+                  selectedMonth={selectedOrdersMonth}
+                  sourceFilter={ordersSourceFilter}
+                  onSourceFilterChange={setOrdersSourceFilter}
+                  drillPreset={ordersDrillPreset}
+                />
+              )
             ) : activeView === 'admin' && isAdmin ? (
               <AdminActivityDashboard currentUserEmail={currentUserEmail} />
             ) : isLoading && salesRows.length === 0 && seSalesRows.length === 0 ? (
