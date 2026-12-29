@@ -38,6 +38,7 @@ const MonthlyReportModal = lazy(() => import('./components/MonthlyReportModal'))
 import {
   fetchSalesData,
   fetchSeSalesData,
+  fetchCustomerOutletsData,
   fetchPaymentData,
   fetchAllCollectionMonths,
   fetchOnlineData,
@@ -275,6 +276,9 @@ function App() {
   // Sales data states (hydrated immediately from session cache when available)
   const [salesRows, setSalesRows] = useState(() => initialDashboardCache?.salesRows || []);
   const [seSalesRows, setSeSalesRows] = useState(() => initialDashboardCache?.seSalesRows || []);
+  const [customerOutletsData, setCustomerOutletsData] = useState(
+    () => initialDashboardCache?.customerOutletsData || null
+  );
   const [availableMonths, setAvailableMonths] = useState(
     () => initialDashboardCache?.availableMonths || [getCurrentMonthCode()]
   );
@@ -524,7 +528,7 @@ function App() {
         roleGroup === 'admin' || roleGroup === 'am' || roleGroup === 'ar';
 
       try {
-        const [salesRes, seSalesRes, allCollectionRes] = await Promise.all([
+        const [salesRes, seSalesRes, outletsRes, allCollectionRes] = await Promise.all([
           needsAmSales
             ? fetchSalesData()
             : Promise.resolve(null),
@@ -532,6 +536,12 @@ function App() {
             ? fetchSeSalesData().catch((err) => {
                 console.warn('Failed to fetch SE sales sheet:', err);
                 return { rows: [], availableMonths: [] };
+              })
+            : Promise.resolve(null),
+          needsAmSales || needsSeSales
+            ? fetchCustomerOutletsData().catch((err) => {
+                console.warn('Failed to fetch OUTLETS (AM & SE) sheet:', err);
+                return null;
               })
             : Promise.resolve(null),
           needsCollection
@@ -543,6 +553,11 @@ function App() {
         ]);
 
         const cachePatch = {};
+
+        if (outletsRes) {
+          setCustomerOutletsData(outletsRes);
+          cachePatch.customerOutletsData = outletsRes;
+        }
 
         if (salesRes) {
           setSalesRows(salesRes.rows);
@@ -1829,6 +1844,7 @@ function App() {
                     <TableDashboard
                       rows={activeSalesRows}
                       teamMode={effectiveSalesTeamTab}
+                      customerOutletsData={customerOutletsData}
                     />
                   ))}
                 {activeView === 'collection' &&

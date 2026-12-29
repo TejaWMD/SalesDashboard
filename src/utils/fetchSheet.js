@@ -36,6 +36,12 @@ export const ONLINE_SHEET = {
   tab: 'NOVEMBER 2026',
 };
 
+export const OUTLETS_SHEET = {
+  id: '1TaW5_E-9nDcZgpQ1Oc5zfePXFbU8oI7D6yODgYQNenQ',
+  gid: '565394578',
+  tab: 'OUTLETS (AM & SE)',
+};
+
 // Backward-compatibility aliases
 export const SHEET_ID = SALES_SHEET.id;
 export const SHEET_GID = SALES_SHEET.gid;
@@ -1454,6 +1460,234 @@ export async function fetchOnlineData(tab = ONLINE_SHEET.tab) {
       error: (err) => reject(err),
     });
   });
+}
+
+/**
+ * Customer name normalization & alias map to reconcile Sales sheet store names
+ * against the Listing Google Sheet's "OUTLETS (AM & SE)" tab.
+ */
+const CUSTOMER_OUTLET_ALIASES = {
+  CAREYS: "CAREY'S",
+  CB: 'CB WHOLESALES',
+  CMART: 'C MART',
+  'CS BROTHER': 'CS BROTHERS',
+  'FAMILY STORE N9': 'FAMILY STORE',
+  'GT PENANG WINNIE': 'GT PENANG',
+  HM: 'HOCK MEI',
+  'LS MART': 'LSMART',
+  NSK: 'NSK TRADE',
+  'PAK TORI': 'PAKTORI',
+  SC: 'SOON CHEONG MARINE',
+  SEGI: 'SEGI FRESH',
+  AUMORI: 'AOMORI',
+  BORONGDIN: 'BORONG DIN',
+  VG: 'VILLAGE GROCER',
+  'HERO MARKET': 'HERO',
+  '7-ELEVEN': '7 ELEVEN',
+  'TMG - UPCOMING': 'TMG',
+  ECONSAV: 'ECONSAVE',
+  ZEMAR: 'ZEMART',
+};
+
+const SE_BRANCH_CUSTOMER_PREFIXES = [
+  'BILLION ',
+  'BIG 10 ',
+  'BSK ',
+  'CLC ',
+  'CS BROTHER ',
+  'CS BROTHERS ',
+  'CS GROCER ',
+  'HOCK MEI ',
+  'NSK ',
+  'NSK GROCER ',
+  'NSK TRADE ',
+  'STAR GROCER ',
+  'SC WHOLESALER ',
+  'SOON CHEONG ',
+  'ECONSAVE ',
+];
+
+function normalizeCustomerLookupKey(str) {
+  return String(str || '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+}
+
+function compactCustomerLookupKey(str) {
+  return normalizeCustomerLookupKey(str).replace(/[^A-Z0-9]/g, '');
+}
+
+/**
+ * Fetches the "OUTLETS (AM & SE)" tab from the Listing Google Sheet and
+ * aggregates outlet counts per customer (and per AM / SE).
+ * Columns:
+ * A (0) = CUSTOMERS (forward-filled when blank)
+ * B (1) = OUTLETS
+ * C (2) = AM
+ * D (3) = SE
+ */
+export async function fetchCustomerOutletsData() {
+  const timestamp = Date.now();
+  const encodedTab = encodeURIComponent(OUTLETS_SHEET.tab);
+  const candidateUrls = [
+    `https://docs.google.com/spreadsheets/d/${OUTLETS_SHEET.id}/export?format=csv&gid=${OUTLETS_SHEET.gid}&_t=${timestamp}`,
+    `https://docs.google.com/spreadsheets/d/${OUTLETS_SHEET.id}/gviz/tq?tqx=out:csv&gid=${OUTLETS_SHEET.gid}&_t=${timestamp}`,
+    `https://docs.google.com/spreadsheets/d/${OUTLETS_SHEET.id}/gviz/tq?tqx=out:csv&sheet=${encodedTab}&_t=${timestamp}`,
+  ];
+
+  let csvText = '';
+  let lastError = null;
+  for (const url of candidateUrls) {
+    try {
+      const text = await fetchTextWithTimeout(url);
+      if (text && text.trim()) {
+        csvText = text;
+        break;
+      }
+    } catch (err) {
+      lastError = err;
+      console.warn('OUTLETS (AM & SE) fetch attempt failed:', err);
+    }
+  }
+
+  if (!csvText) {
+    throw lastError || new Error('Failed to fetch OUTLETS (AM & SE) sheet');
+  }
+
+  return new Promise((resolve, reject) => {
+    Papa.parse(csvText, {
+      header: false,
+      skipEmptyLines: 'greedy',
+      complete: (results) => {
+        try {
+          const rawRows = results.data || [];
+          const byCustomer = {};
+          const byCompactKey = {};
+          const outletCompactSet = new Set();
+
+          let curCustomer = '';
+          for (let i = 0; i < rawRows.length; i++) {
+            const row = rawRows[i] || [];
+            const rawCust = String(row[0] ?? '').trim();
+            const rawOutlet = String(row[1] ?? '').trim();
+            const rawAm = normalizeCustomerLookupKey(row[2]);
+            const rawSe = normalizeCustomerLookupKey(row[3]);
+
+            if (
+              i === 0 &&
+              (normalizeCustomerLookupKey(rawCust) === 'CUSTOMERS' ||
+                normalizeCustomerLookupKey(rawCust) === 'CUSTOMER' ||
+                normalizeCustomerLookupKey(rawOutlet) === 'OUTLETS')
+            ) {
+              continue;
+            }
+
+            if (rawCust) curCustomer = rawCust;
+            if (!curCustomer) continue;
+            if (!rawCust && !rawOutlet && !rawAm && !rawSe) continue;
+
+            const custKey = normalizeCustomerLookupKey(curCustomer);
+            if (!byCustomer[custKey]) {
+              byCustomer[custKey] = {
+                name: curCustomer,
+                outletCount: 0,
+                byAm: {},
+                bySe: {},
+              };
+              const compactKey = compactCustomerLookupKey(custKey);
+              if (compactKey) byCompactKey[compactKey] = custKey;
+            }
+
+            byCustomer[custKey].outletCount += 1;
+            if (rawAm) {
+              byCustomer[custKey].byAm[rawAm] = (byCustomer[custKey].byAm[rawAm] || 0) + 1;
+            }
+            if (rawSe) {
+              byCustomer[custKey].bySe[rawSe] = (byCustomer[custKey].bySe[rawSe] || 0) + 1;
+            }
+            if (rawOutlet) {
+              const compOutlet = compactCustomerLookupKey(rawOutlet);
+              if (compOutlet) outletCompactSet.add(compOutlet);
+            }
+          }
+
+          resolve({
+            byCustomer,
+            byCompactKey,
+            outletCompactList: Array.from(outletCompactSet),
+          });
+        } catch (error) {
+          reject(error);
+        }
+      },
+      error: (err) => reject(err),
+    });
+  });
+}
+
+/**
+ * Resolves the outlet count for a Sales table row using data from "OUTLETS (AM & SE)".
+ * - In AM mode: returns the customer's total outlet count.
+ * - In SE mode: returns the SE's outlet count for that customer when assigned,
+ *   falling back to the customer's total count, or 1 if the row represents a single outlet.
+ * Returns null when the customer is not listed in "OUTLETS (AM & SE)".
+ */
+export function resolveCustomerOutletCount(
+  storeName,
+  outletsData,
+  { teamMode = 'am', person = '' } = {}
+) {
+  if (!storeName || !outletsData || !outletsData.byCustomer) return null;
+
+  const normStore = normalizeCustomerLookupKey(storeName);
+  if (!normStore) return null;
+
+  // Distinct 1-outlet sub-account (the 3 rows under FAMILY STORE in OUTLETS are N9 branches)
+  if (normStore === 'FAMILY STORE MELAKA') return 1;
+
+  const aliased = CUSTOMER_OUTLET_ALIASES[normStore] || normStore;
+  let entry = outletsData.byCustomer[aliased];
+
+  if (!entry && outletsData.byCompactKey) {
+    const compact = compactCustomerLookupKey(aliased);
+    const matchedKey = compact ? outletsData.byCompactKey[compact] : null;
+    if (matchedKey) entry = outletsData.byCustomer[matchedKey];
+  }
+
+  if (entry) {
+    if (teamMode === 'se') {
+      const seKey = normalizeCustomerLookupKey(person);
+      if (seKey && entry.bySe && entry.bySe[seKey] > 0) {
+        return entry.bySe[seKey];
+      }
+    }
+    return entry.outletCount > 0 ? entry.outletCount : null;
+  }
+
+  // In SE mode, many rows represent individual outlets (e.g. "10004 SEMENYIH (SM)", "BSK JERANTUT")
+  if (teamMode === 'se') {
+    if (/^\d{5,6}\b/.test(normStore)) return 1;
+    if (SE_BRANCH_CUSTOMER_PREFIXES.some((prefix) => normStore.startsWith(prefix))) {
+      return 1;
+    }
+    const compStore = compactCustomerLookupKey(normStore);
+    const compWithoutParens = compactCustomerLookupKey(normStore.replace(/\([^)]*\)/g, ''));
+    const outletList = Array.isArray(outletsData.outletCompactList)
+      ? outletsData.outletCompactList
+      : [];
+    if (
+      (compStore && outletList.includes(compStore)) ||
+      (compWithoutParens &&
+        compWithoutParens.length >= 4 &&
+        outletList.some((o) => o === compWithoutParens || o.includes(compWithoutParens)))
+    ) {
+      return 1;
+    }
+  }
+
+  return null;
 }
 
 /**
