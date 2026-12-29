@@ -27,6 +27,9 @@ export default defineConfig({
             if (id.includes('jspdf') || id.includes('html2canvas')) {
               return 'pdf-vendor';
             }
+            if (id.includes('exceljs')) {
+              return 'excel-vendor';
+            }
           }
           return undefined;
         },

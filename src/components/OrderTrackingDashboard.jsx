@@ -9,6 +9,11 @@ import {
   updateOrderManualStatus,
   updateOrderRemark,
 } from '../utils/fetchOrderTracking';
+import {
+  buildOrderReceivedFilename,
+  exportOrderReceivedExcel,
+  getPendingOrderReceivedRows,
+} from '../utils/exportOrderReceivedExcel';
 import './OrderTrackingDashboard.css';
 
 const PAGE_SIZE_OPTIONS = [15, 25, 50];
@@ -429,6 +434,7 @@ function OrderTrackingDashboard({
   const [openMenuOrderId, setOpenMenuOrderId] = useState(null);
   const [savingOrderIds, setSavingOrderIds] = useState(() => new Set());
   const [savingRemarkIds, setSavingRemarkIds] = useState(() => new Set());
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [toastError, setToastError] = useState(null);
   const [pageSize, setPageSize] = useState(25);
   const [currentPage, setCurrentPage] = useState(1);
@@ -459,6 +465,28 @@ function OrderTrackingDashboard({
       meta: computeOrderStatusMeta(order, todayIso),
     }));
   }, [orders, todayIso]);
+
+  // Orders eligible for the Order Received Excel export (respects active Month & WMG/WMD filter,
+  // strictly no Invoice & no DO, and excludes manually marked Delivered / Out for Delivery)
+  const pendingOrderReceivedRows = useMemo(
+    () =>
+      getPendingOrderReceivedRows(enrichedOrders, {
+        sourceFilter,
+        monthFilter,
+        todayIso,
+      }),
+    [enrichedOrders, sourceFilter, monthFilter, todayIso]
+  );
+
+  const exportPreviewFilename = useMemo(
+    () =>
+      buildOrderReceivedFilename({
+        sourceFilter,
+        monthFilter,
+        todayIso,
+      }),
+    [sourceFilter, monthFilter, todayIso]
+  );
 
   // Dynamic YYYY-MM month list built automatically from synced SQL orders (Nov 2026 -> Dec 2026 -> Jan 2027 -> ...)
   const availableYearMonths = useMemo(() => {
@@ -706,6 +734,24 @@ function OrderTrackingDashboard({
     }
   };
 
+  const handleExportOrderReceivedExcel = async () => {
+    if (isExportingExcel || pendingOrderReceivedRows.length === 0) return;
+    setToastError(null);
+    setIsExportingExcel(true);
+    try {
+      await exportOrderReceivedExcel(enrichedOrders, {
+        sourceFilter,
+        monthFilter,
+        todayIso,
+      });
+    } catch (err) {
+      console.error('Excel export failed:', err);
+      setToastError(err?.message || 'Failed to export Order Received Excel file.');
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
   const startIdx = filteredAndSorted.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
   const endIdx = Math.min(safePage * pageSize, filteredAndSorted.length);
 
@@ -804,6 +850,41 @@ function OrderTrackingDashboard({
                 Invoice Not Issued ({summaryStats.byDispatch.missing_invoice})
               </option>
             </select>
+
+            {/* Export Order Received (no Invoice & no DO) to Excel */}
+            <button
+              type="button"
+              className="ot-export-excel-btn"
+              onClick={handleExportOrderReceivedExcel}
+              disabled={isExportingExcel || pendingOrderReceivedRows.length === 0}
+              title={
+                pendingOrderReceivedRows.length > 0
+                  ? `Export ${pendingOrderReceivedRows.length} Order Received order${
+                      pendingOrderReceivedRows.length === 1 ? '' : 's'
+                    } (no Invoice & no DO, excluding Delivered / Out for Delivery) as ${exportPreviewFilename}`
+                  : 'No Order Received orders (without Invoice/DO) in the current Month & Entity filter'
+              }
+            >
+              <svg
+                className="ot-export-excel-icon"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 18v-6" />
+                <path d="m9 15 3 3 3-3" />
+              </svg>
+              <span>{isExportingExcel ? 'Exporting...' : 'Order Received (.xlsx)'}</span>
+              <span className="ot-export-excel-count">{pendingOrderReceivedRows.length}</span>
+            </button>
           </div>
         </div>
       </div>
