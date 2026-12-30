@@ -42,6 +42,12 @@ export const OUTLETS_SHEET = {
   tab: 'OUTLETS (AM & SE)',
 };
 
+export const AR_OUTLETS_SHEET = {
+  id: PAYMENT_SHEET.id,
+  gid: '1641977075',
+  tab: 'SUMMARY DECEMBER',
+};
+
 // Backward-compatibility aliases
 export const SHEET_ID = SALES_SHEET.id;
 export const SHEET_GID = SALES_SHEET.gid;
@@ -1684,6 +1690,159 @@ export function resolveCustomerOutletCount(
         outletList.some((o) => o === compWithoutParens || o.includes(compWithoutParens)))
     ) {
       return 1;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Validates that a fetched CSV belongs to the Collection Targeting "SUMMARY DECEMBER"
+ * tab (gid=1641977075) containing customer outlet counts in Column B.
+ */
+function isValidArOutletsCsv(csvText) {
+  if (!csvText || !String(csvText).trim()) return false;
+  const preview = Papa.parse(csvText, {
+    header: false,
+    preview: 10,
+    skipEmptyLines: 'greedy',
+  });
+  const rows = preview.data || [];
+  return rows.some((row) => {
+    const cells = (row || []).map((c) => String(c || '').trim().toUpperCase());
+    const hasCustomer = cells.some((c) => c === 'CUSTOMER' || c.includes('CUSTOMER'));
+    const hasCustNoOrAr = cells.some(
+      (c) => c === 'CUST NO' || c.includes('CUST NO') || c === 'AR'
+    );
+    return hasCustomer && hasCustNoOrAr;
+  });
+}
+
+/**
+ * Fetches AR customer outlet counts from Collection Targeting spreadsheet
+ * (gid=1641977075, "SUMMARY DECEMBER", Column B = outlet count per customer).
+ */
+export async function fetchArOutletsData() {
+  const timestamp = Date.now();
+  const encodedTab = encodeURIComponent(AR_OUTLETS_SHEET.tab);
+  const candidateUrls = [
+    `https://docs.google.com/spreadsheets/d/${AR_OUTLETS_SHEET.id}/export?format=csv&gid=${AR_OUTLETS_SHEET.gid}&_t=${timestamp}`,
+    `https://docs.google.com/spreadsheets/d/${AR_OUTLETS_SHEET.id}/gviz/tq?tqx=out:csv&gid=${AR_OUTLETS_SHEET.gid}&_t=${timestamp}`,
+    `https://docs.google.com/spreadsheets/d/${AR_OUTLETS_SHEET.id}/gviz/tq?tqx=out:csv&sheet=${encodedTab}&_t=${timestamp}`,
+  ];
+
+  let csvText = '';
+  let lastError = null;
+  for (const url of candidateUrls) {
+    try {
+      const text = await fetchTextWithTimeout(url);
+      if (!isValidArOutletsCsv(text)) {
+        throw new Error(`Unexpected sheet structure for AR outlets (${AR_OUTLETS_SHEET.gid})`);
+      }
+      csvText = text;
+      break;
+    } catch (err) {
+      lastError = err;
+      console.warn('AR outlets sheet fetch attempt failed:', err);
+    }
+  }
+
+  if (!csvText) {
+    throw lastError || new Error('Failed to fetch AR outlets sheet');
+  }
+
+  return new Promise((resolve, reject) => {
+    Papa.parse(csvText, {
+      header: false,
+      skipEmptyLines: 'greedy',
+      complete: (results) => {
+        try {
+          const rawRows = results.data || [];
+          const byAr = {};
+          const byCustomer = {};
+          const byCompactKey = {};
+
+          // Default column layout in SUMMARY DECEMBER: B=1 (CUST NO), C=2 (CUSTOMER), E=4 (AR)
+          let countIdx = 1;
+          let customerIdx = 2;
+          let arIdx = 4;
+
+          for (let i = 0; i < rawRows.length; i++) {
+            const row = rawRows[i] || [];
+            const upperCells = row.map((c) => String(c ?? '').trim().toUpperCase());
+
+            // Detect header rows (IKA / LKA / SKA / GT) and dynamically lock indices if needed
+            const foundCustomerIdx = upperCells.indexOf('CUSTOMER');
+            if (foundCustomerIdx !== -1) {
+              customerIdx = foundCustomerIdx;
+              if (foundCustomerIdx > 0) countIdx = foundCustomerIdx - 1;
+              const foundArIdx = upperCells.indexOf('AR');
+              if (foundArIdx !== -1) {
+                arIdx = foundArIdx;
+              } else {
+                arIdx = customerIdx + 2;
+              }
+              continue;
+            }
+
+            const countVal = parseSheetValue(row[countIdx]);
+            const rawCustomer = String(row[customerIdx] ?? '').trim();
+            const rawAr = String(row[arIdx] ?? '').trim();
+
+            if (countVal.isBlank || countVal.num === null || countVal.num <= 0) continue;
+            if (!rawCustomer || !rawAr) continue;
+
+            const customerUpper = rawCustomer.toUpperCase();
+            const arUpper = rawAr.toUpperCase();
+            if (customerUpper === 'CUSTOMER' || arUpper === 'AR') continue;
+
+            const arKey = normalizeOwnerKey(rawAr);
+            const custKey = normalizeCustomerLookupKey(rawCustomer);
+            const compactKey = compactCustomerLookupKey(rawCustomer);
+
+            if (arKey) {
+              byAr[arKey] = (byAr[arKey] || 0) + countVal.num;
+            }
+            if (custKey) {
+              byCustomer[custKey] = countVal.num;
+            }
+            if (compactKey) {
+              byCompactKey[compactKey] = countVal.num;
+            }
+          }
+
+          resolve({
+            byAr,
+            byCustomer,
+            byCompactKey,
+          });
+        } catch (error) {
+          reject(error);
+        }
+      },
+      error: (err) => reject(err),
+    });
+  });
+}
+
+/**
+ * Resolves the outlet count for an AR customer row using Collection Targeting
+ * (gid=1641977075, Column B). Returns null if the customer is not listed.
+ */
+export function resolveArCustomerOutletCount(customerName, arOutletsData) {
+  if (!customerName || !arOutletsData || !arOutletsData.byCustomer) return null;
+
+  const normCust = normalizeCustomerLookupKey(customerName);
+  if (!normCust) return null;
+
+  if (arOutletsData.byCustomer[normCust] != null) {
+    return arOutletsData.byCustomer[normCust];
+  }
+
+  if (arOutletsData.byCompactKey) {
+    const compact = compactCustomerLookupKey(normCust);
+    if (compact && arOutletsData.byCompactKey[compact] != null) {
+      return arOutletsData.byCompactKey[compact];
     }
   }
 

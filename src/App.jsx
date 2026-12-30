@@ -39,6 +39,7 @@ import {
   fetchSalesData,
   fetchSeSalesData,
   fetchCustomerOutletsData,
+  fetchArOutletsData,
   fetchPaymentData,
   fetchAllCollectionMonths,
   fetchOnlineData,
@@ -278,6 +279,9 @@ function App() {
   const [seSalesRows, setSeSalesRows] = useState(() => initialDashboardCache?.seSalesRows || []);
   const [customerOutletsData, setCustomerOutletsData] = useState(
     () => initialDashboardCache?.customerOutletsData || null
+  );
+  const [arOutletsData, setArOutletsData] = useState(
+    () => initialDashboardCache?.arOutletsData || null
   );
   const [availableMonths, setAvailableMonths] = useState(
     () => initialDashboardCache?.availableMonths || [getCurrentMonthCode()]
@@ -524,11 +528,12 @@ function App() {
 
       const needsAmSales = roleGroup === 'admin' || roleGroup === 'am';
       const needsSeSales = roleGroup === 'admin' || roleGroup === 'se';
+      const needsArOutlets = roleGroup === 'admin' || roleGroup === 'ar';
       const needsCollection =
         roleGroup === 'admin' || roleGroup === 'am' || roleGroup === 'ar';
 
       try {
-        const [salesRes, seSalesRes, outletsRes, allCollectionRes] = await Promise.all([
+        const [salesRes, seSalesRes, outletsRes, arOutletsRes, allCollectionRes] = await Promise.all([
           needsAmSales
             ? fetchSalesData()
             : Promise.resolve(null),
@@ -541,6 +546,12 @@ function App() {
           needsAmSales || needsSeSales
             ? fetchCustomerOutletsData().catch((err) => {
                 console.warn('Failed to fetch OUTLETS (AM & SE) sheet:', err);
+                return null;
+              })
+            : Promise.resolve(null),
+          needsArOutlets
+            ? fetchArOutletsData().catch((err) => {
+                console.warn('Failed to fetch AR outlets sheet:', err);
                 return null;
               })
             : Promise.resolve(null),
@@ -557,6 +568,11 @@ function App() {
         if (outletsRes) {
           setCustomerOutletsData(outletsRes);
           cachePatch.customerOutletsData = outletsRes;
+        }
+
+        if (arOutletsRes) {
+          setArOutletsData(arOutletsRes);
+          cachePatch.arOutletsData = arOutletsRes;
         }
 
         if (salesRes) {
@@ -1829,6 +1845,7 @@ function App() {
                     salesRows={filteredSalesRows}
                     seSalesRows={filteredSeSalesRows}
                     paymentData={activeMonthPaymentData}
+                    arOutletsData={arOutletsData}
                     selectedMonth={selectedMonth}
                     activeTeamTab={effectiveKpiTeamTab}
                     roleGroup={roleGroup}

@@ -1,6 +1,10 @@
 // src/components/KpiDashboard.jsx
 import React, { useMemo } from 'react';
-import { formatCurrency, formatPercent } from '../utils/fetchSheet';
+import {
+  formatCurrency,
+  formatPercent,
+  resolveArCustomerOutletCount,
+} from '../utils/fetchSheet';
 import {
   ACCOUNT_MANAGER_NAMES,
   AR_TEAM_NAMES,
@@ -31,6 +35,7 @@ function KpiDashboard({
   salesRows = [],
   seSalesRows = [],
   paymentData = {},
+  arOutletsData = null,
   selectedMonth = '',
   activeTeamTab = null,
   roleGroup = 'admin',
@@ -76,11 +81,27 @@ function KpiDashboard({
 
       const arName = normalizePersonName(row.ar);
       if (arName) {
-        const m = (arCollectionMap[arName] ||= { target: 0, collected: 0, pending: 0, customerCount: 0 });
+        const m = (arCollectionMap[arName] ||= {
+          target: 0,
+          collected: 0,
+          pending: 0,
+          customerCount: 0,
+          outletCount: 0,
+          seenCustomers: new Set(),
+        });
         if (row.target != null && !isNaN(row.target)) m.target += row.target;
         if (row.collected != null && !isNaN(row.collected)) m.collected += row.collected;
         if (row.pending != null && !isNaN(row.pending)) m.pending += row.pending;
         m.customerCount += 1;
+
+        const custKey = String(row.customer || '').trim().toUpperCase();
+        const shouldCountOutlets =
+          selectedMonth !== 'ALL' || !custKey || !m.seenCustomers.has(custKey);
+        if (shouldCountOutlets) {
+          if (custKey) m.seenCustomers.add(custKey);
+          const resolvedOutlets = resolveArCustomerOutletCount(row.customer, arOutletsData);
+          m.outletCount += resolvedOutlets != null ? resolvedOutlets : 1;
+        }
       }
     });
 
@@ -166,7 +187,13 @@ function KpiDashboard({
     // 5. Build AR Team KPI cards (Collection only; 95% counts as 100%, capped at 100%)
     const arList = AR_TEAM_NAMES.map((name) => {
       const profile = MEMBER_PROFILES[name];
-      const c = arCollectionMap[name] || { target: 0, collected: 0, pending: 0, customerCount: 0 };
+      const c = arCollectionMap[name] || {
+        target: 0,
+        collected: 0,
+        pending: 0,
+        customerCount: 0,
+        outletCount: 0,
+      };
 
       const rawCollectionRate = c.target > 0
         ? (c.collected / c.target) * 100
@@ -195,6 +222,7 @@ function KpiDashboard({
         collectionPending: c.pending > 0 ? c.pending : Math.max(0, c.target - c.collected),
         collectionRate: rawCollectionRate,
         customerCount: c.customerCount,
+        outletCount: c.outletCount,
         averageKpi: scaledKpi,
         mood: getMood(scaledKpi, hasData),
         avatarStage: resolveAvatarStage({
@@ -268,7 +296,7 @@ function KpiDashboard({
       arCards: rankedArs,
       seCards: rankedSes,
     };
-  }, [salesRows, seSalesRows, paymentRows, effectiveTeamTab, selectedMonth]);
+  }, [salesRows, seSalesRows, paymentRows, arOutletsData, effectiveTeamTab, selectedMonth]);
 
   const { awiCard, amCards, arCards, seCards } = kpiCards;
 
@@ -404,11 +432,15 @@ function KpiDashboard({
 
         {/* Footer chips */}
         <footer className="bubble-foot">
-          {member.kind !== 'ar' && (
-            <span className="chip">🏪 {member.storeCount} outlets</span>
-          )}
-          {member.kind !== 'se' && (
-            <span className="chip">🫶 {member.customerCount} customers</span>
+          {member.kind === 'ar' ? (
+            <span className="chip">🏪 {member.outletCount} outlets</span>
+          ) : (
+            <>
+              <span className="chip">🏪 {member.storeCount} outlets</span>
+              {member.kind !== 'se' && (
+                <span className="chip">🫶 {member.customerCount} customers</span>
+              )}
+            </>
           )}
         </footer>
       </article>
